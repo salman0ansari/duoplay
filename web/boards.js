@@ -1,0 +1,131 @@
+const range = (n) => Array.from({ length: n }, (_, i) => i);
+function rotate(x, y, q) {
+  while (q-- > 0) [x, y] = [14 - y, x];
+  return [x, y];
+}
+const quarter = [
+  ...range(5).map((i) => [1 + i, 6]),
+  ...range(6).map((i) => [6, 5 - i]),
+  [7, 0],
+  [8, 0],
+];
+const track = range(52).map((i) =>
+  rotate(...quarter[i % 13], Math.floor(i / 13)),
+);
+function pos(p, v, i) {
+  if (v < 0)
+    return rotate(1.3 + 2.4 * (i % 2), 1.3 + 2.4 * Math.floor(i / 2), 2 * p);
+  if (v > 50) return rotate(v - 50, 7, 2 * p);
+  return track[(v + 26 * p) % 52];
+}
+function square(n) {
+  if (!n) return [0, 9];
+  const y = Math.floor((n - 1) / 10),
+    x = (n - 1) % 10;
+  return [y % 2 ? 9 - x : x, 9 - y];
+}
+function pieces(el, r, move, prev, size, point, count) {
+  const spots = {};
+  for (const p of [0, 1])
+    for (const i of range(count)) {
+      const v = r.Pieces[p][i],
+        xy = point(p, v, i);
+      (spots[xy] ??= []).push({ p, i, v, xy });
+    }
+  for (const stack of Object.values(spots))
+    stack.forEach(({ p, i, v, xy: [x, y] }, j) => {
+      const playable = move && p === r.Turn && r.Legal.includes(i);
+      const b = document.createElement(playable ? "button" : "div");
+      const n = stack.length,
+        cols = Math.ceil(Math.sqrt(n));
+      const dx = ((j % cols) - (cols - 1) / 2) / cols,
+        dy = (Math.floor(j / cols) - (Math.ceil(n / cols) - 1) / 2) / cols;
+      b.className = "pawn p" + p;
+      b.style.cssText = `left:${(100 * (x + 0.5 + dx)) / size}%;top:${(100 * (y + 0.5 + dy)) / size}%;width:${(v < 0 ? 135 : 87) / size / cols}%`;
+      if (playable) {
+        b.onclick = () => move(i);
+        b.setAttribute("aria-label", "Move pawn " + (i + 1));
+      }
+      el.append(b);
+      const before = prev?.Pieces[p][i];
+      if (
+        before === undefined ||
+        prev.Round !== r.Round ||
+        before === v ||
+        matchMedia("(prefers-reduced-motion: reduce)").matches
+      )
+        return;
+      const path = [before];
+      if (count === 1) {
+        const end = before + r.Die;
+        for (let t = before + 1; t <= end; t++) path.push(t);
+      } else if (v >= 0) {
+        for (let t = before + 1; t < v; t++) path.push(t);
+      }
+      if (path.at(-1) !== v) path.push(v);
+      b.animate(
+        path.map((t) => {
+          const [a, c] = point(p, t, i);
+          return {
+            left: (100 * (a + 0.5 + dx)) / size + "%",
+            top: (100 * (c + 0.5 + dy)) / size + "%",
+          };
+        }),
+        { duration: Math.min(750, path.length * 115), easing: "ease-in-out" },
+      );
+    });
+}
+function ludo(el, r, move, prev) {
+  el.className = "ludoBoard";
+  const cell = (x, y, c = "", t = "") =>
+    `<div class="cell ${c}" style="grid-area:${y + 1}/${x + 1}">${t}</div>`;
+  let html = '<div class="goal"></div>';
+  for (const q of range(4)) {
+    const [x, y] = rotate(0, 0, q);
+    html += `<div class="base c${q}" style="grid-area:${y ? 10 : 1}/${x ? 10 : 1}/span 6/span 6"><div>${"<i></i>".repeat(4)}</div></div>`;
+    for (let j = 1; j <= 5; j++) html += cell(...rotate(j, 7, q), "c" + q);
+  }
+  track.forEach(
+    ([x, y], i) =>
+      (html += cell(
+        x,
+        y,
+        i % 13 === 0 ? "c" + i / 13 : "",
+        i % 13 === 8 || i % 13 === 0 ? "★" : "",
+      )),
+  );
+  el.innerHTML = html;
+  pieces(el, r, move, prev, 15, pos, 4);
+}
+function snakes(el, r, move, prev) {
+  el.className = "snakeBoard";
+  let art = "";
+  el.innerHTML = range(100)
+    .map((i) => {
+      const [x, y] = square(i + 1);
+      return `<div style="grid-area:${y + 1}/${x + 1};background:${(x + y) % 2 ? "#fff3cf" : "#bce8ce"}">${i + 1}</div>`;
+    })
+    .join("");
+  for (const [from, to] of Object.entries(r.Jumps)) {
+    const [a, b] = square(+from),
+      [x, y] = square(to),
+      length = Math.hypot(x - a, y - b) * 100;
+    art += `<g transform="translate(${a * 100 + 56} ${b * 100 + 57}) rotate(${(Math.atan2(y - b, x - a) * 180) / Math.PI})" stroke-linecap="round">`;
+    if (to > +from) {
+      let d = `M0 -16H${length} M0 16H${length}`;
+      for (let i = 13; i < length; i += 28) d += ` M${i} -16v32`;
+      art += `<path d="${d}" stroke="#8c4a20" stroke-width="12"/><path d="${d}" stroke="#ffb442" stroke-width="6"/>`;
+    } else {
+      const d = `M0 0 C${length * 0.35} -94 ${length * 0.65} 94 ${length} 0`;
+      const color = from % 2 ? "#9447bb" : "#e04c69";
+      art += `<path d="${d}" fill="none" stroke="${color}" stroke-width="23"/><path d="${d}" fill="none" stroke="#ffccba" stroke-width="7" stroke-dasharray="2 19"/><ellipse rx="25" ry="20" fill="${color}"/>${[-9, 9].map((c) => `<circle cx="-8" cy="${c}" r="7" fill="white"/><circle cx="-10" cy="${c}" r="4" fill="#231738"/>`).join("")}`;
+    }
+    art += "</g>";
+  }
+  el.insertAdjacentHTML(
+    "beforeend",
+    `<svg viewBox="0 0 1000 1000">${art}</svg>`,
+  );
+  pieces(el, r, null, prev, 10, (_, v) => square(v), 1);
+}
+export const boards = { ludo, snakes };
