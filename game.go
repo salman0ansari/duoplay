@@ -1,8 +1,13 @@
 package main
 
-import "fmt"
+import (
+	"fmt"
+	"math/rand/v2"
+)
 
 type Match struct {
+	Extra
+	Private                  Secret `json:"-"`
 	Game                     string
 	Turn, Die, Winner, Sixes int
 	Pieces                   [2][4]int
@@ -17,6 +22,9 @@ type rules struct {
 }
 
 var games = map[string]rules{
+	"connect": {setup: setupGrid}, "dots": {setup: setupGrid},
+	"know": {setup: setupQuiz}, "mind": {setup: setupQuiz},
+	"draw": {setup: setupQuiz}, "emoji": {setup: setupQuiz},
 	"ludo":   {setupLudo, rollLudo, moveLudo},
 	"snakes": {setupSnakes, rollSnakes, nil},
 }
@@ -50,7 +58,30 @@ func (m *Match) act(player int, action string, piece, d int) bool {
 func (m *Match) pass() { m.Turn = 1 - m.Turn; m.Sixes = 0 }
 
 func setupSnakes(m *Match) {
-	m.Jumps = map[int]int{3: 22, 8: 29, 17: 37, 28: 55, 40: 59, 49: 72, 66: 87, 77: 96, 25: 5, 35: 13, 53: 32, 64: 43, 74: 54, 88: 68, 98: 79}
+	// Randomize within disjoint lanes so endpoints never overlap or chain.
+	m.Jumps = map[int]int{}
+	cell := func(x, y int) int {
+		if y%2 == 1 {
+			x = 9 - x
+		}
+		return y*10 + x + 1
+	}
+	for band := 0; band < 3; band++ {
+		order := rand.Perm(4)
+		for i, lane := range order {
+			x := lane*2 + 1
+			y := band * 3
+			if band == 2 {
+				y += rand.IntN(2)
+			}
+			a, b := cell(x+rand.IntN(2), y), cell(x+rand.IntN(2), y+2)
+			if i < 2 {
+				m.Jumps[a] = b
+			} else {
+				m.Jumps[b] = a
+			}
+		}
+	}
 }
 func rollSnakes(m *Match) {
 	p := &m.Pieces[m.Turn][0]

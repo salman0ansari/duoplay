@@ -35,6 +35,7 @@ func TestLudo(t *testing.T) {
 func TestSnakes(t *testing.T) {
 	for _, tc := range [][3]int{{0, 3, 22}, {23, 2, 5}, {99, 2, 99}, {99, 1, 100}} {
 		m := start("snakes", 0)
+		m.Jumps = map[int]int{3: 22, 25: 5}
 		m.Pieces[0][0] = tc[0]
 		m.act(0, "roll", 0, tc[1])
 		if m.Pieces[0][0] != tc[2] || (m.Winner == 0) != (tc[2] == 100) {
@@ -78,7 +79,7 @@ func TestRooms(t *testing.T) {
 	}
 }
 func TestFullMatches(t *testing.T) {
-	for id := range games {
+	for _, id := range []string{"ludo", "snakes"} {
 		rng := rand.New(rand.NewPCG(123, 9))
 		for n := range 500 {
 			m := start(id, n%2)
