@@ -122,7 +122,7 @@ func TestPersistenceAndSwitch(t *testing.T) {
 	if !p.play(0, Command{Action: "switch", Game: "connect"}) || p.Game != "draw" {
 		t.Fatal("vote")
 	}
-	accept := Command{Action: "accept", Game: "connect"}
+	accept := Command{Action: "accept", Game: "connect", ProposalID: p.ProposalID}
 	if p.play(0, accept) || !p.play(1, accept) || p.Game != "connect" || p.Code != c.Code || len(p.Chat) != 1 {
 		t.Fatal("switch")
 	}

@@ -22,7 +22,7 @@ export function switcher(r, games, modal, send, random = false) {
       .filter(([id]) => id !== r.Game)
       .map(
         ([id, g]) =>
-          `<button data-game="${id}"><img src="${id}.webp" alt="">${g.title}</button>`,
+          `<button data-game="${id}"><img src="${g.art || id + ".webp"}" alt="">${g.title}</button>`,
       )
       .join("")}</div><button class="primary" id="lucky">Surprise me</button>`,
   );
@@ -79,19 +79,34 @@ export function social(r, send, icon) {
   if (!$("#bubble")) {
     document.body.insertAdjacentHTML(
       "beforeend",
-      `<button id="bubble" aria-label="Chat">${icon("chat")}</button><aside id="chat" hidden><div class="flex"><strong>Room chat</strong><button aria-label="Close chat">×</button></div><div id="log" role="log"></div><div class="reactions">${["❤️", "😂", "🔥", "👏", "😮", "😘"].map((e) => "<button>" + e + "</button>").join("")}</div><form><input aria-label="Message" maxlength="300" placeholder="Message…" autocomplete="off"><button class="primary" aria-label="Send">${icon("arrow")}</button></form></aside>`,
+      `<button id="bubble" aria-label="Chat" aria-controls="chat" aria-expanded="false">${icon("chat")}</button><aside id="chat" hidden aria-label="Room chat"><div class="flex"><strong>Room chat</strong><button id="expandChat" aria-controls="log" aria-expanded="false">History</button><button id="closeChat" aria-label="Close chat">×</button></div><div id="log" role="log"></div><div class="reactions">${["❤️", "😂", "🔥", "👏", "😮", "😘"].map((e) => "<button>" + e + "</button>").join("")}</div><form><input aria-label="Message" maxlength="300" placeholder="Message…" autocomplete="off"><button class="primary" aria-label="Send">${icon("arrow")}</button></form></aside>`,
     );
-    $("#bubble").onclick = () => {
-      $("#chat").hidden = !$("#chat").hidden;
-      $("#bubble").classList.remove("unread");
+    const bubble = $("#bubble"),
+      chat = $("#chat"),
+      expand = $("#expandChat");
+    function historyMode(on) {
+      chat.classList.toggle("expanded", on);
+      expand.textContent = on ? "Compact" : "History";
+      expand.setAttribute("aria-expanded", String(on));
       $("#log").scrollTop = $("#log").scrollHeight;
+    }
+    function toggle(open) {
+      chat.hidden = !open;
+      bubble.setAttribute("aria-expanded", String(open));
+      bubble.classList.remove("unread");
+      historyMode(false);
+      if (!open) bubble.focus({ preventScroll: true });
+    }
+    bubble.onclick = () => toggle(chat.hidden);
+    expand.onclick = () => historyMode(!chat.classList.contains("expanded"));
+    $("#closeChat").onclick = () => toggle(false);
+    chat.onkeydown = (e) => {
+      if (e.key === "Escape") toggle(false);
     };
-    $("#chat .flex button").onclick = () => ($("#chat").hidden = true);
     document.querySelectorAll(".reactions button").forEach(
       (b) =>
         (b.onclick = () => {
-          send("react", 0, b.textContent);
-          $("#chat").hidden = true;
+          if (send("react", 0, b.textContent)) toggle(false);
         }),
     );
     $("#chat form").onsubmit = (e) => {
@@ -100,6 +115,9 @@ export function social(r, send, icon) {
       if (input.value.trim() && send("chat", 0, input.value)) input.value = "";
     };
   }
+  document
+    .querySelectorAll("#chat form button,.reactions button")
+    .forEach((b) => (b.disabled = !r.Online[r.You]));
   $("#log").replaceChildren();
   for (const msg of r.Chat || []) append(r, msg);
 }

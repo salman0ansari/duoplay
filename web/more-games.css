@@ -1,0 +1,145 @@
+#board.duo-grid {
+  aspect-ratio: 1;
+  box-sizing: border-box;
+  gap: 4px;
+  padding: clamp(5px, 2cqw, 12px);
+  border: 1px solid #ffffff26;
+  border-radius: clamp(12px, 4cqw, 22px);
+  background: #252044;
+}
+#board.duo-ttt {
+  grid-template: repeat(3, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr));
+  gap: clamp(5px, 1.75cqw, 10px);
+  background: linear-gradient(155deg, #422d61, #211936);
+}
+#board.duo-reversi {
+  grid-template: repeat(6, minmax(0, 1fr)) / repeat(6, minmax(0, 1fr));
+  gap: 2px;
+  background: #1c352f;
+}
+.duo-cell {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  padding: 0;
+  border: 1px solid #ffffff2b;
+  border-radius: clamp(3px, 2.3cqw, 13px);
+  background: #ffffff0d;
+}
+.duo-reversi .duo-cell {
+  border: 1px solid #a4e4cf38;
+  border-radius: 5px;
+  background: #255347;
+}
+.duo-cell:disabled {
+  opacity: 1;
+}
+.duo-cell:enabled:hover {
+  transform: none;
+  border-color: #ffffff88;
+  background: #ffffff24;
+}
+.duo-cell:focus-visible,
+.duo-hand-choices button:focus-visible {
+  outline: 3px solid #f5eea9;
+  outline-offset: -3px;
+}
+.duo-ttt .duo-piece {
+  font-size: clamp(32px, 20cqw, 112px);
+  line-height: 0.9;
+  font-weight: 750;
+}
+.duo-ttt .duo-seat-1 {
+  color: #ff9cbd;
+}
+.duo-ttt .duo-seat-2 {
+  color: #9acaef;
+}
+.duo-ttt .duo-win {
+  border: 2px solid #ecdf9b;
+  background: #ffe27b20;
+}
+.duo-reversi .duo-piece {
+  width: 76%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid #ffffff45;
+  box-shadow: 1px 3px 5px #091a16a6;
+}
+.duo-reversi .duo-seat-1 {
+  background: radial-gradient(circle at 35% 28%, #61716a, #181f1c 61%);
+}
+.duo-reversi .duo-seat-2 {
+  background: radial-gradient(circle at 35% 28%, #fff9e0, #afa994 80%);
+}
+.duo-cell.duo-legal {
+  background: #317560;
+}
+.duo-cell.duo-legal::after {
+  content: "";
+  width: 28%;
+  aspect-ratio: 1;
+  border: 1px solid #c5ffe3;
+  border-radius: 50%;
+  background: #a3fbdc80;
+}
+#board.duo-rps {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(12px, 4cqw, 22px);
+  aspect-ratio: auto;
+  min-height: min(70cqw, 300px);
+  padding: clamp(12px, 5cqw, 25px);
+  border: 1px solid #ffffff26;
+  border-radius: clamp(12px, 4cqw, 22px);
+  color: #fff5e9;
+  background: radial-gradient(ellipse at 52% 3%, #693b57, #332245 73%);
+}
+.duo-rps h2 {
+  font-size: clamp(21px, 6cqw, 32px);
+  line-height: 1.12;
+  text-wrap: balance;
+}
+.duo-round,
+.duo-hand-card small {
+  color: #f6cca9;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+.duo-hand-choices,
+.duo-hand-reveal {
+  width: 100%;
+  display: grid;
+  gap: 6px;
+}
+.duo-hand-choices {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.duo-hand-reveal {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.duo-hand-choices button,
+.duo-hand-card {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  min-height: 72px;
+  padding: 7px 2px;
+  gap: 5px;
+  border: 1px solid #fff1d63c;
+  border-radius: 12px;
+  background: #fff3da0e;
+  font-size: clamp(12px, 4cqw, 17px);
+}
+.duo-hand-choices button.duo-selected {
+  opacity: 1;
+  border-color: #ffe1a3;
+  background: #ffda8630;
+}
+.duo-hand-icon {
+  font-size: clamp(23px, 9cqw, 42px);
+  line-height: 1.1;
+}

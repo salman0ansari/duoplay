@@ -1,18 +1,26 @@
 package main
 
 import (
+	"bufio"
+	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"io"
+	"log"
 	"os"
 	"path/filepath"
+	"strings"
 )
 
 var dataDir string
 
 type snapshot struct {
-	Room    *Room
-	Keys    [2]string
-	Private Secret
+	Room                *Room
+	Keys                [2]string
+	Private             Secret
+	CreationHash        string `json:",omitempty"`
+	ProposalSeq, InkSeq uint64
 }
 type Record struct {
 	Wins                     [2]int
@@ -20,6 +28,8 @@ type Record struct {
 }
 
 func (r *Room) record() {
+	mu.Lock()
+	defer mu.Unlock()
 	result := r.Stats[r.Game]
 	result.Matches++
 	switch {
@@ -36,6 +46,8 @@ func (r *Room) record() {
 // Count completed matches between the same browser identities, even when
 // they have traded places in another room.
 func (r *Room) totals() map[string]Record {
+	mu.RLock()
+	defer mu.RUnlock()
 	all := map[string]Record{}
 	if r.keys[1] == "" {
 		return all
@@ -60,21 +72,183 @@ func (r *Room) totals() map[string]Record {
 	}
 	return all
 }
+
+// All disk operations for a live room are serialized by that room's update
+// lock. A failed write never replaces the previous complete snapshot.
+func writeSync(path string, flags int, data []byte) error {
+	f, err := os.OpenFile(path, os.O_CREATE|os.O_WRONLY|flags, 0600)
+	if err != nil {
+		return err
+	}
+	_, err = f.Write(data)
+	if err == nil {
+		err = f.Sync()
+	}
+	closeErr := f.Close()
+	if err != nil {
+		return err
+	}
+	return closeErr
+}
 func save(r *Room) error {
 	if dataDir == "" {
 		return nil
 	}
-	data, err := json.Marshal(snapshot{r, r.keys, r.Private})
+	data, err := json.Marshal(snapshot{Room: r, Keys: r.keys, Private: r.Private, CreationHash: r.creationHash, ProposalSeq: r.proposalSeq, InkSeq: r.inkSeq})
 	if err != nil {
 		return err
 	}
 	path := filepath.Join(dataDir, r.Code+".json")
 	tmp := path + ".tmp"
-	if err = os.WriteFile(tmp, data, 0600); err != nil {
+	if err = writeSync(tmp, os.O_TRUNC, data); err != nil {
 		return err
 	}
-	return os.Rename(tmp, path)
+	if err = os.Rename(tmp, path); err != nil {
+		return err
+	}
+	// After a crash between rename and journal cleanup, the persisted sequence
+	// number lets replay skip segments already represented by this snapshot.
+	if r.inkSeq != 0 || r.Game == "draw" {
+		if err = os.Remove(path + ".ink"); err != nil && !errors.Is(err, os.ErrNotExist) {
+			return err
+		}
+	}
+	return nil
 }
+
+type inkRecord struct {
+	Seq         uint64
+	Round, Step int
+	Stroke      Stroke
+}
+
+func validStroke(st Stroke) bool {
+	if st.Color < 0 || st.Color > 6 || st.Width < 1 || st.Width > 45 {
+		return false
+	}
+	for _, n := range st.XY {
+		if n < 0 || n > 1000 {
+			return false
+		}
+	}
+	return true
+}
+func appendInk(r *Room, st Stroke) error {
+	if dataDir == "" {
+		return nil
+	}
+	line, err := json.Marshal(inkRecord{r.inkSeq, r.Round, r.Step, st})
+	if err != nil {
+		return err
+	}
+	return writeSync(filepath.Join(dataDir, r.Code+".json.ink"), os.O_APPEND, append(line, '\n'))
+}
+func replayInk(path string, r *Room) error {
+	f, err := os.Open(path + ".ink")
+	if errors.Is(err, os.ErrNotExist) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	rd := bufio.NewReader(f)
+	for {
+		line, err := rd.ReadSlice('\n')
+		if errors.Is(err, io.EOF) {
+			return nil
+		} // No complete final record was committed.
+		if err != nil {
+			return err
+		}
+		var entry inkRecord
+		if err = json.Unmarshal(line, &entry); err != nil {
+			return err
+		}
+		if entry.Seq <= r.inkSeq {
+			continue
+		}
+		if entry.Seq != r.inkSeq+1 || entry.Round != r.Round || entry.Step != r.Step ||
+			r.Game != "draw" || r.Reveal || len(r.Ink) >= 6000 || !validStroke(entry.Stroke) {
+			return errors.New("inconsistent drawing journal")
+		}
+		r.Ink = append(r.Ink, entry.Stroke)
+		r.inkSeq = entry.Seq
+	}
+}
+func validateRoom(r *Room) error {
+	if len(r.Code) != 8 || strings.Trim(r.Code, "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567") != "" || games[r.Game].setup == nil ||
+		r.Turn < 0 || r.Turn > 1 || r.Winner < -1 || r.Winner > tie || r.Step < 0 || r.Round < 0 || r.Rev < 0 || len(r.Ink) > 6000 {
+		return errors.New("invalid match state")
+	}
+	for i, key := range r.keys {
+		if i == 1 && key == "" && r.Names[i] == "" {
+			continue
+		}
+		digest, err := hex.DecodeString(key)
+		if err != nil || len(digest) != 32 || r.Names[i] == "" {
+			return errors.New("invalid saved seat")
+		}
+	}
+	if r.Proposal != "" && (games[r.Proposal].setup == nil || r.From < 0 || r.From > 1) {
+		return errors.New("invalid proposed game")
+	}
+	limit := len(r.Grid)
+	if r.Game == "ludo" {
+		limit = len(r.Pieces[0])
+	}
+	for _, p := range r.Legal {
+		if p < 0 || p >= limit {
+			return errors.New("invalid move index")
+		}
+	}
+	if deck, ok := decks[r.Game]; ok {
+		if r.Step >= rounds || len(r.Private.Deck) != rounds {
+			return errors.New("invalid question state")
+		}
+		for _, index := range r.Private.Deck {
+			if index < 0 || index >= len(deck) {
+				return errors.New("invalid question index")
+			}
+		}
+	}
+	return nil
+}
+func readRoom(path string) (*Room, error) {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	var s snapshot
+	if err = json.Unmarshal(data, &s); err != nil {
+		return nil, err
+	}
+	r := s.Room
+	if r == nil || r.Code+".json" != filepath.Base(path) {
+		return nil, fmt.Errorf("invalid room file %s", filepath.Base(path))
+	}
+	r.Private, r.keys = s.Private, s.Keys
+	r.inkSeq, r.creationHash = s.InkSeq, s.CreationHash
+	r.proposalSeq = max(s.ProposalSeq, r.ProposalID)
+	if r.Proposal != "" && r.ProposalID == 0 { // Snapshot from before proposal IDs.
+		r.proposalSeq++
+		r.ProposalID = r.proposalSeq
+	}
+	if r.Stats == nil {
+		r.Stats = map[string]Record{}
+	}
+	r.Online = [2]bool{}
+	if err = validateRoom(r); err != nil {
+		return nil, err
+	}
+	if err = replayInk(path, r); err != nil {
+		return nil, err
+	}
+	return r, nil
+}
+
+// Startup only. Leave unreadable snapshots in place, reserve their codes and
+// let healthy rooms run; a missing/unreadable data directory remains fatal.
 func loadRooms(dir string) error {
 	if err := os.MkdirAll(dir, 0700); err != nil {
 		return err
@@ -83,27 +257,20 @@ func loadRooms(dir string) error {
 	if err != nil {
 		return err
 	}
+	restored := map[string]*Room{}
+	blocked := map[string]bool{}
 	for _, f := range files {
 		if filepath.Ext(f.Name()) != ".json" {
 			continue
 		}
-		data, err := os.ReadFile(filepath.Join(dir, f.Name()))
+		r, err := readRoom(filepath.Join(dir, f.Name()))
 		if err != nil {
-			return err
+			blocked[strings.TrimSuffix(f.Name(), ".json")] = true
+			log.Printf("Room %q unavailable; original file retained: %v", f.Name(), err)
+			continue
 		}
-		var s snapshot
-		if err = json.Unmarshal(data, &s); err != nil {
-			return err
-		}
-		r := s.Room
-		if r == nil || r.Code+".json" != f.Name() || games[r.Game].setup == nil {
-			return fmt.Errorf("invalid room %s", f.Name())
-		}
-		r.Private = s.Private
-		r.keys = s.Keys
-		r.Online = [2]bool{}
-		rooms[r.Code] = r
+		restored[r.Code] = r
 	}
-	dataDir = dir
+	rooms, unavailable, dataDir = restored, blocked, dir
 	return nil
 }

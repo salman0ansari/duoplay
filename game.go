@@ -25,6 +25,8 @@ var games = map[string]rules{
 	"connect": {setup: setupGrid}, "dots": {setup: setupGrid},
 	"know": {setup: setupQuiz}, "mind": {setup: setupQuiz},
 	"draw": {setup: setupQuiz}, "emoji": {setup: setupQuiz},
+	"ttt": {setup: setupGrid}, "reversi": {setup: setupReversi},
+	"rps":    {setup: setupRPS},
 	"ludo":   {setupLudo, rollLudo, moveLudo},
 	"snakes": {setupSnakes, rollSnakes, nil},
 }

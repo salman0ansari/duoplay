@@ -5,7 +5,7 @@
   </picture>
 </p>
 
-<h3 align="center">Eight games. One room for two.</h3>
+<h3 align="center">Eleven games. One room for two.</h3>
 <p align="center">Send one invite, play a few rounds and pick up where you left off.</p>
 
 <p align="center">
@@ -24,7 +24,7 @@
 
 ## Play
 
-1. Open DuoPlay on your phone or computer. Pick a game or tap **Surprise me**.
+1. Open DuoPlay on a phone or computer. **Ludo** and **Snakes & Ladders** are featured at the top. Choose any title under **More games**, or tap **Surprise me**.
 2. Enter a name and send the link or eight-character room code to your partner.
 3. Use **Switch** to suggest a new game, or **Random** to draw one. Once your partner accepts, the new game opens for both of you. The invite and chat stay the same.
 
@@ -45,6 +45,9 @@ Tap the speech bubble to chat or send a reaction. **Stats** shows wins and draws
 | 🔷 Dots & Boxes | Complete a box to score and play again. Claim the most boxes on a 4 × 4 board. |
 | 💜 Know Me Better | Pick a preference while your partner predicts it. Swap after each reveal. |
 | 💭 Same Mind | Answer independently and see how often you match in six rounds. |
+| ❌ Tic-Tac-Toe | Place X or O and complete a line of three before your partner. |
+| ◐ Reversi | Trap and flip discs on a 6×6 board. Most discs wins. |
+| ✊ Rock Paper Scissors | Pick in secret. First to three wins, or most wins after five rounds. |
 
 ## Build
 
@@ -72,7 +75,7 @@ PORT=8080 DUOPLAY_DATA=./duoplay-data ./duoplay
 | `PORT` | `8080` | HTTP and WebSocket listener on all interfaces |
 | `DUOPLAY_DATA` | `./duoplay-data` | Room snapshots, statistics and the latest 80 chat messages per room |
 
-Keep this directory on persistent storage. Back it up before moving servers. Each room has a JSON file with current game state, private answers, chat and hashed seat keys. Treat backups as private. Stop the server before restoring them.
+Keep the entire directory on persistent storage and back it up before moving servers, including any `.json.ink` drawing journals. Room snapshots contain game state, private answers, chat and hashed seat keys. Treat backups as private and stop the server before restoring them. If a room file is unreadable, DuoPlay logs it and leaves it in place while serving the other rooms.
 
 <details>
 <summary><strong>HTTPS with Caddy</strong></summary>
