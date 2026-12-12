@@ -214,6 +214,12 @@ func (m *Match) action(i int, c Command, d int) bool {
 		return false
 	}
 	switch m.Game {
+	case "ttt":
+		return i == m.Turn && c.Action == "mark" && m.mark(c.Piece)
+	case "reversi":
+		return i == m.Turn && c.Action == "flip" && m.reversi(c.Piece)
+	case "rps":
+		return m.rps(i, c)
 	case "connect":
 		return i == m.Turn && c.Action == "drop" && m.drop(c.Piece)
 	case "dots":

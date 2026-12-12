@@ -1,3 +1,4 @@
+import { moreGames, renderMoreGame, moreProgress } from "./more-games.js";
 export const additions = {
   draw: {
     title: "Draw & Guess",
@@ -41,6 +42,7 @@ export const additions = {
       "Both type an answer in secret. Match as many of six prompts as you can together. Spaces, punctuation and capitalization don’t matter.",
     color: "#6e40bb",
   },
+  ...moreGames,
 };
 export const esc = (s) =>
   String(s).replace(
@@ -52,6 +54,7 @@ export const esc = (s) =>
   );
 const range = (n) => Array.from({ length: n }, (_, i) => i);
 export function progress(r, i) {
+  if (moreGames[r.Game]) return moreProgress(r, i);
   if (r.Game === "ludo")
     return r.Pieces[i].filter((v) => v === 56).length + "/4 home";
   if (r.Game === "snakes")
@@ -61,6 +64,7 @@ export function progress(r, i) {
   return r.Points[i] + " pts" + (r.Locked[i] && !r.Reveal ? " · Locked" : "");
 }
 export function custom(board, panel, r, send) {
+  if (moreGames[r.Game]) return renderMoreGame(board, panel, r, send);
   const my = r.You === r.Turn,
     active = r.Online.every(Boolean) && r.Winner < 0;
   const turn = my ? "Your turn" : "Partner’s turn";
@@ -168,7 +172,7 @@ export function custom(board, panel, r, send) {
         "beforeend",
         "<strong>" + esc(r.Choices[r.You]) + "</strong>",
       );
-    panel.innerHTML = `<strong>${locked ? "Answer locked" : r.Options ? "Choose one" : "Write your answer"}</strong><small>${locked ? "Waiting for your partner" : r.Locked[1 - r.You] ? "Partner is ready" : "Private until reveal"}</small>`;
+    panel.innerHTML = `<strong>${locked ? "Answer locked" : r.Options?.length ? "Choose one" : "Write your answer"}</strong><small>${locked ? "Waiting for your partner" : r.Locked[1 - r.You] ? "Partner is ready" : "Private until reveal"}</small>`;
   }
 }
 function field(label, placeholder) {
@@ -181,7 +185,6 @@ function submit(el, send, action) {
     const input = f.querySelector("input");
     if (/[\p{L}\p{N}\p{S}]/u.test(input.value)) {
       send(action, 0, input.value);
-      input.value = "";
     }
   };
 }
@@ -208,6 +211,7 @@ export function paint(s, canvas = document.querySelector("canvas")) {
 }
 let pen = 0;
 function tools(el, canvas, r, send) {
+  canvas.className = "drawing";
   const bar = document.createElement("div");
   bar.className = "pens";
   colors.forEach((color, i) => {
@@ -221,10 +225,15 @@ function tools(el, canvas, r, send) {
       "Purple",
       "Eraser",
     ][i];
-    b.style.background = color;
+    b.style.setProperty("--ink", color);
+    b.setAttribute("aria-pressed", String(i === pen));
+    if (i === 6) b.textContent = "⌫";
     if (i === pen) b.className = "chosen";
     b.onclick = () => {
-      bar.querySelector(".chosen").className = "";
+      const previous = bar.querySelector(".chosen");
+      previous.setAttribute("aria-pressed", "false");
+      previous.className = "";
+      b.setAttribute("aria-pressed", "true");
       pen = i;
       b.className = "chosen";
     };
@@ -232,7 +241,21 @@ function tools(el, canvas, r, send) {
   });
   const clear = document.createElement("button");
   clear.textContent = "Clear";
-  clear.onclick = () => send("clear");
+  let confirmTimer;
+  clear.onclick = () => {
+    if (confirmTimer) {
+      clearTimeout(confirmTimer);
+      confirmTimer = null;
+      clear.textContent = "Clear";
+      send("clear");
+    } else {
+      clear.textContent = "Sure?";
+      confirmTimer = setTimeout(() => {
+        confirmTimer = null;
+        clear.textContent = "Clear";
+      }, 2500);
+    }
+  };
   bar.append(clear);
   el.append(bar);
   let prev, id;
@@ -244,7 +267,7 @@ function tools(el, canvas, r, send) {
       ((e.clientY - rect.top) / rect.height) * 700,
     ].map((x) => Math.max(0, Math.min(1000, Math.round(x))));
     if ((r.Ink?.length || 0) >= 6000) {
-      clear.textContent = "Full · Clear";
+      if (!confirmTimer) clear.textContent = "Clear";
       return;
     }
     const st = {
@@ -252,8 +275,8 @@ function tools(el, canvas, r, send) {
       Color: pen,
       Width: pen === 6 ? 45 : 11,
     };
+    if (!send("stroke", 0, "", "", st)) return;
     paint(st, canvas);
-    send("stroke", 0, "", "", st);
     prev = p;
   }
   canvas.onpointerdown = (e) => {

@@ -30,9 +30,26 @@ function pieces(el, r, move, prev, size, point, count) {
     for (const i of range(count)) {
       const v = r.Pieces[p][i],
         xy = point(p, v, i);
+      // The first square is a real roll, not the Snakes starting position.
+      if (r.Game === "snakes" && v === 0) continue;
       (spots[xy] ??= []).push({ p, i, v, xy });
     }
-  for (const stack of Object.values(spots))
+  for (const stack of Object.values(spots)) {
+    // Any own pawn in a track stack has the same destination. Allow the
+    // entire cell to move one; the tray still offers each pawn separately.
+    const first =
+      move &&
+      stack.find(
+        ({ p, i, v }) => p === r.Turn && v >= 0 && r.Legal.includes(i),
+      );
+    if (first) {
+      const cell = document.createElement("div");
+      const [x, y] = first.xy;
+      cell.className = "cellMove";
+      cell.style.cssText = `left:${(100 * x) / size}%;top:${(100 * y) / size}%;width:${100 / size}%`;
+      cell.onclick = () => move(first.i);
+      el.append(cell);
+    }
     stack.forEach(({ p, i, v, xy: [x, y] }, j) => {
       const playable = move && p === r.Turn && r.Legal.includes(i);
       const b = document.createElement(playable ? "button" : "div");
@@ -43,6 +60,8 @@ function pieces(el, r, move, prev, size, point, count) {
       b.className = "pawn p" + p;
       b.style.cssText = `left:${(100 * (x + 0.5 + dx)) / size}%;top:${(100 * (y + 0.5 + dy)) / size}%;width:${(v < 0 ? 135 : 87) / size / cols}%`;
       if (playable) {
+        b.textContent = i + 1;
+        b.style.fontSize = (v < 0 ? 4.4 : 3.2) / cols + "cqw";
         b.onclick = () => move(i);
         b.setAttribute("aria-label", "Move pawn " + (i + 1));
       }
@@ -74,6 +93,7 @@ function pieces(el, r, move, prev, size, point, count) {
         { duration: Math.min(750, path.length * 115), easing: "ease-in-out" },
       );
     });
+  }
 }
 function ludo(el, r, move, prev) {
   el.className = "ludoBoard";
@@ -103,7 +123,7 @@ function snakes(el, r, move, prev) {
   el.innerHTML = range(100)
     .map((i) => {
       const [x, y] = square(i + 1);
-      return `<div style="grid-area:${y + 1}/${x + 1};background:${(x + y) % 2 ? "#fff3cf" : "#bce8ce"}">${i + 1}</div>`;
+      return `<div style="grid-area:${y + 1}/${x + 1};background:${(x + y) % 2 ? "#fff3cf" : "#bce8ce"}"><span>${i + 1}</span></div>`;
     })
     .join("");
   for (const [from, to] of Object.entries(r.Jumps)) {
