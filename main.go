@@ -252,6 +252,11 @@ func (r *Room) handle(i int, c Command) {
 		}
 	default:
 		if r.play(i, c) {
+			// Avoid interrupting a live pointer stroke when the partner guesses.
+			if c.Action == "guess" && !r.Reveal {
+				r.emit(map[string]any{"Guess": r.LastGuess, "Rev": r.Rev})
+				return
+			}
 			r.persist()
 			r.emit(nil)
 		}
