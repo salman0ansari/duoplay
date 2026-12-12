@@ -50,7 +50,7 @@ func (m *Match) act(player int, action string, piece, d int) bool {
 func (m *Match) pass() { m.Turn = 1 - m.Turn; m.Sixes = 0 }
 
 func setupSnakes(m *Match) {
-	m.Jumps = map[int]int{3: 22, 8: 29, 17: 37, 28: 55, 40: 59, 49: 72, 66: 87, 77: 96, 24: 5, 35: 13, 53: 32, 64: 42, 75: 54, 88: 68, 98: 79}
+	m.Jumps = map[int]int{3: 22, 8: 29, 17: 37, 28: 55, 40: 59, 49: 72, 66: 87, 77: 96, 25: 5, 35: 13, 53: 32, 64: 43, 74: 54, 88: 68, 98: 79}
 }
 func rollSnakes(m *Match) {
 	p := &m.Pieces[m.Turn][0]

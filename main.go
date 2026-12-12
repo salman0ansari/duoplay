@@ -157,7 +157,13 @@ func live(w http.ResponseWriter, req *http.Request) {
 			return
 		}
 		if c.Action == "ping" {
-			ws.WriteControl(websocket.PongMessage, nil, time.Now().Add(time.Second))
+			mu.Lock()
+			ws.SetWriteDeadline(time.Now().Add(2 * time.Second))
+			err := ws.WriteMessage(websocket.TextMessage, []byte("pong"))
+			mu.Unlock()
+			if err != nil {
+				return
+			}
 			continue
 		}
 		mu.Lock()

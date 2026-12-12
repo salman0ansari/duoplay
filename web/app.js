@@ -141,10 +141,22 @@ function connect(hello) {
       location.host +
       "/live",
   ));
+  let watchdog;
+  const watch = () => {
+    clearTimeout(watchdog);
+    watchdog = setTimeout(() => {
+      if (ws !== sock) return;
+      sock.close();
+      connect(hello);
+    }, 35000);
+  };
+  watch();
   sock.onopen = () =>
     sock.send(JSON.stringify({ ...hello, Key: localStorage.keyID }));
   sock.onmessage = (e) => {
     if (ws !== sock) return;
+    watch();
+    if (e.data === "pong") return;
     const r = JSON.parse(e.data);
     if (r.Error) {
       ws = null;
@@ -164,6 +176,7 @@ function connect(hello) {
     render(prev, changed);
   };
   sock.onclose = () => {
+    clearTimeout(watchdog);
     if (ws !== sock) return;
     if (state) {
       state.Online[state.You] = false;
@@ -194,7 +207,9 @@ function player(i) {
     progress =
       r.Game === "ludo"
         ? r.Pieces[i].filter((v) => v === 56).length + "/4 home"
-        : "Square " + r.Pieces[i][0];
+        : r.Pieces[i][0]
+          ? "Square " + r.Pieces[i][0]
+          : "Start";
   return `<div class="player p${i} ${r.Turn === i ? "active" : ""}"><b></b><div><strong id="name${i}"></strong><small>${!r.Names[i] ? "Open seat" : r.Online[i] ? progress : "Offline"}</small></div></div>`;
 }
 function render(prev, changed) {
