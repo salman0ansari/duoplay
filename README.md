@@ -1,46 +1,108 @@
-# DuoPlay
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/brand/header-dark.png">
+    <img alt="DuoPlay" src="assets/brand/header-light.png" width="460">
+  </picture>
+</p>
 
-Two-player Ludo and Snakes & Ladders for the web. Go embeds the browser UI, original rendered covers and local Outfit font. No Node runtime, database or external asset requests are needed on the host.
+<h3 align="center">Eight games. One room for two.</h3>
+<p align="center">Send one invite, play a few rounds and pick up where you left off.</p>
 
-## Run on Linux x86-64
+<p align="center">
+  <img alt="Go 1.27.5" src="https://img.shields.io/badge/Go-1.27.5-3178b9?style=flat&labelColor=25233c">
+  <img alt="Live over WebSockets" src="https://img.shields.io/badge/Live-WebSockets-8759df?style=flat&labelColor=25233c">
+  <img alt="Players 2" src="https://img.shields.io/badge/Players-2-e54e80?style=flat&labelColor=25233c">
+  <img alt="Self-hosted" src="https://img.shields.io/badge/Self--hosted-1c927e?style=flat">
+</p>
+<p align="center">
+  <a href="#play">Play</a> ·
+  <a href="#games">Games</a> ·
+  <a href="#build">Build</a> ·
+  <a href="#hosting">Hosting</a> ·
+  <a href="#development">Development</a>
+</p>
+
+## Play
+
+1. Open DuoPlay on your phone or computer. Pick a game or tap **Surprise me**.
+2. Enter a name and send the link or eight-character room code to your partner.
+3. Use **Switch** to suggest a new game, or **Random** to draw one. Once your partner accepts, the new game opens for both of you. The invite and chat stay the same.
+
+Tap the speech bubble to chat or send a reaction. **Stats** shows wins and draws across completed games for your two browser profiles. Same Mind tracks shared matches separately. Switching away from an unfinished game leaves the record unchanged.
+
+> [!TIP]
+> Bookmark the room or use **Resume** on the home screen. Each seat belongs to the browser profile that joined. Clearing site data removes the key to that seat.
+
+## Games
+
+| Game | How to play |
+| --- | --- |
+| 🎲 Ludo | Get all four pawns home. Stars and starts are safe. |
+| 🐍 Snakes & Ladders | Reach 100 exactly. Each new match rolls a fresh layout, and reconnecting keeps it. |
+| 🎨 Draw & Guess | Sketch a secret word while your partner guesses live. Trade roles over six rounds. |
+| 🇮🇳 Emoji Guess | Decode six Indian films, dishes, festivals or places. Both answers stay hidden until reveal. |
+| 🔴 Connect Four | Drop discs to make a line of four in any direction. |
+| 🔷 Dots & Boxes | Complete a box to score and play again. Claim the most boxes on a 4 × 4 board. |
+| 💜 Know Me Better | Pick a preference while your partner predicts it. Swap after each reveal. |
+| 💭 Same Mind | Answer independently and see how often you match in six rounds. |
+
+## Build
+
+Install Go 1.27.5 or newer. The binary includes the UI, font and game artwork.
+
+```sh
+go test ./...
+CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o duoplay .
+./duoplay
+```
+
+Open [localhost:8080](http://localhost:8080). To test both seats on one computer, use separate browser profiles.
+
+## Hosting
+
+Run a single process with a writable data directory. A prebuilt Linux x86-64 binary needs only the following commands.
 
 ```sh
 chmod +x duoplay
-PORT=8080 ./duoplay
+PORT=8080 DUOPLAY_DATA=./duoplay-data ./duoplay
 ```
 
-Open http://localhost:8080 on the host. For remote play, point an HTTPS reverse proxy at port 8080. Forward the original Host header and support WebSocket upgrades at /live. Run one process. For example, a Caddyfile for a domain pointing to your server could contain
+| Setting | Default | Purpose |
+| --- | --- | --- |
+| `PORT` | `8080` | HTTP and WebSocket listener on all interfaces |
+| `DUOPLAY_DATA` | `./duoplay-data` | Room snapshots, statistics and the latest 80 chat messages per room |
 
-```
+Keep this directory on persistent storage. Back it up before moving servers. Each room has a JSON file with current game state, private answers, chat and hashed seat keys. Treat backups as private. Stop the server before restoring them.
+
+<details>
+<summary><strong>HTTPS with Caddy</strong></summary>
+
+Point your domain at the server. Replace the example hostname in your Caddyfile.
+
+```caddyfile
 games.example.com {
     reverse_proxy 127.0.0.1:8080
 }
 ```
 
-The process listens on all interfaces. Restrict direct access to the backend port when using a proxy. If only two people should access the entire site, configure authentication at the proxy. Anyone who can reach the lobby can create a room.
+For other proxies, preserve the original Host header and enable WebSocket upgrades on `/live`. Keep the backend port accessible only to the proxy.
 
-## Play
+</details>
 
-1. Choose a game, enter your name and create a room.
-2. Send the invite link privately or share the eight-character code. The first other browser to join claims the second seat.
-3. The host rolls first. Open the help button for rules. Rematches require both votes and alternate the starting player.
+> [!IMPORTANT]
+> Anyone who can reach the lobby can create a room. The first guest with the invite claims the second seat. For a site limited to two people, enable authentication at the reverse proxy before sharing the URL.
 
-Keep the room URL. Refresh or reopen it in the same browser profile to return to your seat. The browser stores a random seat key locally. Use two separate profiles or devices for testing. Clearing site data loses the seat. Both players must be online to move. Rooms and scores live in memory and disappear on restart or after six hours with both players offline.
-
-## Build and test
-
-Use Go 1.27.5 or newer.
+## Development
 
 ```sh
-go test ./...
+gofmt -w *.go internal/brand/main.go
+npx prettier --write "web/*.{js,css,html}"
 go vet ./...
-CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o duoplay .
+go test -race ./...
 ```
 
-For an ARM64 host change GOARCH to arm64. No frontend build step is required. Rebuild after changes to web/.
-
-## Extend
-
-Register game rules in game.go. The server owns turns, rolls and move checks. Add metadata in web/app.js and a board renderer in web/boards.js with the same game ID. Update the progress label and controls in web/app.js for any new actions. Add a cover at web/GAME_ID.webp, styles in web/style.css and rule tests in game_test.go. The existing games share the room protocol, scoring and reconnect logic.
-
-The included covers are pre-rendered. The optional Blender 4.3 script in art/covers.py renders the originals to /tmp with the last argument ludo or snakes. Convert the PNG to WebP for the gallery. Outfit is distributed under the SIL Open Font License in web/OFL.txt.
+- **Game logic** lives in `game.go`, `games.go` and `decks.go`. The server checks turns and decides results.
+- **Rooms** use `main.go` for WebSockets and `storage.go` for snapshots and head-to-head totals.
+- **Browser UI** lives in `web/`. Rebuild after edits. Node is only needed for the Prettier command above.
+- **Artwork** is pre-rendered. The Blender source is in `art/covers.py`. Run `go run ./internal/brand` to regenerate both README wordmarks. The in-game logo is separate.
+- **Typeface** is Outfit, included under the [SIL Open Font License](web/OFL.txt).
