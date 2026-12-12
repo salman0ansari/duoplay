@@ -98,6 +98,12 @@ function toast(t) {
   $("#toast").textContent = t;
   timer = setTimeout(() => ($("#toast").textContent = ""), 2500);
 }
+const featured = ["ludo", "snakes"];
+const cover = (id) => games[id].art || id + ".webp";
+function card(id) {
+  const g = games[id];
+  return `<button class="card ${id}" style="--accent:${g.color || ""}" data-id="${id}"><div class="art"><i></i><img src="${cover(id)}" alt=""></div><div class="info"><div><h2>${g.title}</h2><div class="meta"><span>${icon("people")}2 players</span><span>${icon("clock")}${g.time}</span></div></div><span class="arrow">${icon("arrow")}</span></div></button>`;
+}
 function home() {
   main.className = "home";
   $("#bubble")?.remove();
@@ -106,14 +112,14 @@ function home() {
     (item) => games[item.game] && /^[A-Z2-7]{8}$/.test(item.code),
   );
 
-  main.innerHTML = `<div class="intro"><div><h1>Pick a game</h1><p>Eight games. Just the two of you.</p></div><div class="actions"><button id="random">${icon("random")}Surprise me</button><button class="join">${icon("join")}Join with code</button></div></div>
- ${saved.length ? `<div class="resume"><a href="/#${saved[0].code}"><img src="${saved[0].game}.webp" alt=""><div><strong>Resume · ${games[saved[0].game].title}</strong><small>${esc(saved[0].names)} · ${saved[0].code}</small></div>${icon("arrow")}</a>${saved.length > 1 ? '<button id="rooms">My rooms</button>' : ""}</div>` : ""}<div class="cards">${Object.entries(
+  main.innerHTML = `<div class="intro"><div><h1>Pick a game</h1><p>${Object.keys(games).length} games. Just the two of you.</p></div><div class="actions"><button id="random">${icon("random")}Surprise me</button><button class="join">${icon("join")}Join with code</button></div></div>
+ ${saved.length ? `<div class="resume"><a href="/#${saved[0].code}"><img src="${cover(saved[0].game)}" alt=""><div><strong>Resume · ${games[saved[0].game].title}</strong><small>${esc(saved[0].names)} · ${saved[0].code}</small></div>${icon("arrow")}</a>${saved.length > 1 ? '<button id="rooms">My rooms</button>' : ""}</div>` : ""}<div class="cards featured" role="group" aria-label="Featured games">${featured.map(card).join("")}</div>
+ <h2 class="gallery-title" id="more">More games</h2>
+ <div class="cards gallery" role="group" aria-labelledby="more">${Object.keys(
    games,
  )
-   .map(
-     ([id, g]) =>
-       `<button class="card ${id}" style="--accent:${g.color || ""}" data-id="${id}"><div class="art"><i></i><img src="${id}.webp" alt=""></div><div class="info"><div><h2>${g.title}</h2><div class="meta"><span>${icon("people")}2 players</span><span>${icon("clock")}${g.time}</span></div></div><span class="arrow">${icon("arrow")}</span></div></button>`,
-   )
+   .filter((id) => !featured.includes(id))
+   .map(card)
    .join("")}</div>`;
   $("#random").onclick = () => entry(randomGame(games));
   if ($("#rooms"))
@@ -149,15 +155,53 @@ function entry(game, code = "") {
     dialog.close();
     connect({
       Game: game,
+      CreateID: game ? nonce() : undefined,
       Name,
       Code: game ? "" : form.code.value.trim().toUpperCase(),
     });
   };
 }
-localStorage.keyID ||= Array.from(
-  crypto.getRandomValues(new Uint8Array(24)),
-  (n) => n.toString(16).padStart(2, "0"),
-).join("");
+function nonce() {
+  return Array.from(crypto.getRandomValues(new Uint8Array(24)), (n) =>
+    n.toString(16).padStart(2, "0"),
+  ).join("");
+}
+localStorage.keyID ||= nonce();
+
+// Keep private drafts in this tab only. Disconnects unmount the answer form,
+// so neither the DOM nor an open WebSocket proves a submission succeeded.
+let draft,
+  pending,
+  joined = false,
+  lastSeen = 0;
+function draftKey(r) {
+  return [r.Code, r.Game, r.Round, r.Step, r.You].join(":");
+}
+function restoreDraft(r, wasFocused) {
+  const key = draftKey(r);
+  if (draft?.key !== key || r.Locked?.[r.You] || r.Reveal || r.Winner >= 0)
+    draft = { key, text: "" };
+  const input = $(".answer input");
+  if (!input) return;
+  input.value = draft.text;
+  input.oninput = () => {
+    if (draft.key === key) draft.text = input.value;
+  };
+  if (wasFocused) input.focus({ preventScroll: true });
+}
+function acknowledge({ Ack, Accepted }) {
+  if (pending?.id !== Ack) return;
+  const request = pending;
+  pending = null;
+  if (request.key !== draft?.key) return;
+  if (!Accepted) {
+    toast("Not submitted. Please try again.");
+  } else if (draft.text === request.text) {
+    draft.text = "";
+    const input = $(".answer input");
+    if (input) input.value = "";
+  }
+}
 function connect(hello) {
   clearTimeout(retry);
   if (!state)
@@ -169,23 +213,36 @@ function connect(hello) {
       "/live",
   ));
   let watchdog;
+  function disconnect() {
+    clearTimeout(watchdog);
+    if (ws !== sock) return;
+    ws = null;
+    joined = false;
+    pending = null;
+    sock.close();
+    if (state) {
+      state.Online[state.You] = false;
+      render();
+    }
+    retry = setTimeout(() => connect(hello), 1200);
+  }
   const watch = () => {
     clearTimeout(watchdog);
-    watchdog = setTimeout(() => {
-      if (ws !== sock) return;
-      sock.close();
-      connect(hello);
-    }, 35000);
+    lastSeen = Date.now();
+    watchdog = setTimeout(disconnect, 35000);
   };
   watch();
-  sock.onopen = () =>
-    sock.send(JSON.stringify({ ...hello, Key: localStorage.keyID }));
+  sock.onopen = () => {
+    if (ws === sock)
+      sock.send(JSON.stringify({ ...hello, Key: localStorage.keyID }));
+  };
   sock.onmessage = (e) => {
     if (ws !== sock) return;
     watch();
     if (e.data === "pong") return;
     const r = JSON.parse(e.data);
     if (r.SaveError) toast("Could not save this room to disk");
+    if (r.Ack) return acknowledge(r);
     if (r.Message || r.Reaction) {
       event(state, r);
       return;
@@ -210,14 +267,19 @@ function connect(hello) {
             (item) => item.code !== hello.Code,
           ),
         );
+      clearTimeout(watchdog);
       ws = null;
-      state = null;
+      joined = false;
+      pending = draft = state = null;
+      sock.close();
       history.replaceState({}, "", "/");
       home();
       toast(r.Error);
       return;
     }
+    joined = true;
     hello.Code = r.Code;
+    delete hello.CreateID;
     localStorage.duoRooms = JSON.stringify(
       [
         {
@@ -239,24 +301,33 @@ function connect(hello) {
     state = r;
     render(prev, changed);
   };
-  sock.onclose = () => {
-    clearTimeout(watchdog);
-    if (ws !== sock) return;
-    if (state) {
-      state.Online[state.You] = false;
-      render();
-    }
-    retry = setTimeout(() => connect(hello), 1200);
-  };
+  sock.onclose = disconnect;
 }
 setInterval(() => {
-  if (ws?.readyState === 1) ws.send('{"Action":"ping"}');
+  if (joined && ws?.readyState === WebSocket.OPEN) ws.send('{"Action":"ping"}');
 }, 15000);
-function send(Action, Piece = 0, Text = "", Game = "", Stroke) {
-  if (ws?.readyState !== 1) return false;
+function send(Action, Piece = 0, Text = "", Game = "", Stroke, ProposalID) {
+  if (
+    !joined ||
+    ws?.readyState !== WebSocket.OPEN ||
+    !state ||
+    Date.now() - lastSeen >= 35000
+  ) {
+    if (joined && ws) ws.close();
+    toast("Reconnecting…");
+    return false;
+  }
+  let RequestID;
+  if (Action === "answer" || Action === "guess") {
+    if (pending) return false;
+    RequestID = nonce();
+    pending = { id: RequestID, key: draftKey(state), text: Text };
+  }
   ws.send(
     JSON.stringify({
       Action,
+      RequestID,
+      ProposalID,
       Piece,
       Text,
       Game,
@@ -280,7 +351,7 @@ async function invite() {
 }
 function player(i) {
   const r = state;
-  return `<div class="player p${i} ${r.Turn === i && !["mind", "emoji"].includes(r.Game) ? "active" : ""}"><b></b><div><strong id="name${i}"></strong><small>${!r.Names[i] ? "Open seat" : r.Online[i] ? progress(r, i) : "Offline"}</small></div></div>`;
+  return `<div class="player p${i} ${r.Turn === i && !["mind", "emoji", "rps"].includes(r.Game) ? "active" : ""}"><b></b><div><strong id="name${i}"></strong><small>${!r.Names[i] ? "Open seat" : r.Online[i] ? progress(r, i) : "Offline"}</small></div></div>`;
 }
 function render(prev, changed) {
   const r = state,
@@ -290,17 +361,18 @@ function render(prev, changed) {
     won = r.Winner >= 0,
     choose = r.Legal?.length,
     can = online && turn && !won;
-  const previousInput = $(".answer input");
-  const restore =
-    previousInput && prev?.Round === r.Round && prev?.Step === r.Step;
-  const focused = previousInput && document.activeElement === previousInput;
+  const focused =
+    document.activeElement.matches(".answer input") &&
+    prev &&
+    draftKey(prev) === draftKey(r);
   if (prev && r.Round !== prev.Round) dialog.close();
   main.className = "room";
-  main.innerHTML = `<div class="roomtitle flex"><a class="back" href="/" aria-label="Lobby">${icon("back")}</a><h2>${games[r.Game].title}</h2><button class="back" id="invite" aria-label="Copy invite">${icon("link")}</button></div><div id="proposal"></div><div class="players flex">${player(0)}<span>${r.Score.join(" : ")}</span>${player(1)}</div><div id="board"></div><div class="panel flex" aria-live="polite"></div><div class="roomactions"><button id="switch">${icon("games")}Switch</button><button id="shuffle">${icon("random")}Random</button><button id="stats">${icon("stats")}Stats</button></div>`;
+  main.innerHTML = `<div class="roomtitle flex"><a class="back" href="/" aria-label="Lobby">${icon("back")}</a><h2>${games[r.Game].title}</h2><button class="back" id="invite" aria-label="Copy invite">${icon("link")}</button></div><div class="players flex">${player(0)}<span>${r.Score.join(" : ")}</span>${player(1)}</div><div class="playfield"><div id="board"></div></div><div class="panel flex" aria-live="polite"></div><div id="proposal" aria-live="polite"></div><div class="roomactions"><button id="switch">${icon("games")}Switch</button><button id="shuffle">${icon("random")}Random</button><button id="stats">${icon("stats")}Stats</button></div>`;
   social(r, send, icon);
   $("#switch").onclick = () => switcher(r, games, modal, send);
   $("#shuffle").onclick = () => switcher(r, games, modal, send, true);
   $("#stats").onclick = () => stats(r, games, modal);
+  $("#switch").disabled = $("#shuffle").disabled = !joined;
   if (r.Proposal) {
     $("#switch").disabled = $("#shuffle").disabled = true;
     const mine = r.From === me;
@@ -308,9 +380,12 @@ function render(prev, changed) {
       `<span>${mine ? "Suggested" : "Switch to"} ${games[r.Proposal].title}?</span>${mine ? "" : '<button id="accept">Accept</button>'}<button id="decline">${mine ? "Cancel" : "Decline"}</button>`;
     if (!mine) {
       $("#accept").disabled = !online;
-      $("#accept").onclick = () => send("accept", 0, "", r.Proposal);
+      $("#accept").onclick = () =>
+        send("accept", 0, "", r.Proposal, undefined, r.ProposalID);
     }
-    $("#decline").onclick = () => send("decline");
+    $("#decline").disabled = !joined;
+    $("#decline").onclick = () =>
+      send("decline", 0, "", r.Proposal, undefined, r.ProposalID);
   }
 
   r.Names.forEach(
@@ -323,10 +398,7 @@ function render(prev, changed) {
   const panel = $(".panel");
   if (!boards[r.Game]) {
     custom($("#board"), panel, r, send);
-    if (restore && $(".answer input")) {
-      $(".answer input").value = previousInput.value;
-      if (focused) $(".answer input").focus({ preventScroll: true });
-    }
+    restoreDraft(r, focused);
   } else
     boards[r.Game](
       $("#board"),
@@ -343,8 +415,13 @@ function render(prev, changed) {
   else if (won) {
     panel.innerHTML = `<div><strong>${r.Game === "mind" ? r.Points[0] + " / 6 in sync" : r.Winner === 2 ? "It’s a draw!" : r.Winner === me ? "You won!" : "Your partner won!"}</strong><small>${r.Again[1 - me] ? "Rematch requested" : "Round " + (r.Round + 1)}</small></div><button class="primary" ${r.Again[me] ? "disabled" : ""}>${r.Again[me] ? "Waiting…" : "Rematch"}</button>`;
     $(".panel .primary").onclick = () => send("again");
+  } else if (r.Game === "ludo" && can && choose) {
+    panel.innerHTML = `<div><strong>Move ${r.Die}</strong><small>Pick a pawn</small></div><div class="moves p${me}">${r.Legal.map((i) => `<button data-move="${i}" aria-label="Move pawn ${i + 1} by ${r.Die}">${i + 1}</button>`).join("")}</div>`;
+    panel
+      .querySelectorAll("[data-move]")
+      .forEach((b) => (b.onclick = () => send("move", Number(b.dataset.move))));
   } else if (boards[r.Game]) {
-    panel.innerHTML = `<div><strong>${turn ? (choose ? "Pick a pawn" : "Your turn") : "Partner’s turn"}</strong><small>${r.Note || (choose ? "Choose a glowing pawn" : turn ? "Tap to roll" : "Waiting for a move")}</small></div><button class="primary" ${can && !choose ? "" : "disabled"}><span class="die ${changed ? "spin" : ""}">${Array.from({ length: 9 }, (_, i) => '<i style="opacity:' + Number(["", "4", "08", "048", "0268", "02468", "023568"][r.Die || 1].includes(i)) + '"></i>').join("")}</span>${choose || !turn ? "Rolled " + (r.Die || "–") : "Roll dice"}</button>`;
+    panel.innerHTML = `<div><strong>${turn ? "Your turn" : "Partner’s turn"}</strong><small>${r.Note || (turn ? "Tap to roll" : "Waiting for a move")}</small></div><button class="primary" ${can && !choose ? "" : "disabled"}><span class="die ${changed ? "spin" : ""}">${Array.from({ length: 9 }, (_, i) => '<i style="opacity:' + Number(["", "4", "08", "048", "0268", "02468", "023568"][r.Die || 1].includes(i)) + '"></i>').join("")}</span>${choose || !turn ? "Rolled " + (r.Die || "–") : "Roll dice"}</button>`;
     $(".panel .primary").onclick = () => send("roll");
   }
 }

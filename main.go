@@ -23,19 +23,24 @@ import (
 var assets embed.FS
 
 type Room struct {
+	// Serialize one room’s mutations and durable writes; never lock another room.
+	update sync.Mutex
 	Match
-	Code          string
-	Names         [2]string
-	Online, Again [2]bool
-	Score         [2]int
-	Rev, Round    int
-	keys          [2]string
-	peers         [2]map[*websocket.Conn]bool
-	Stats         map[string]Record
-	Chat          []Message
-	Proposal      string
-	From          int
-	Unsaved       bool `json:"-"`
+	Code                string
+	Names               [2]string
+	Online, Again       [2]bool
+	Score               [2]int
+	Rev, Round          int
+	keys                [2]string
+	peers               [2]map[*peer]struct{}
+	creationHash        string
+	proposalSeq, inkSeq uint64
+	ProposalID          uint64
+	Stats               map[string]Record
+	Chat                []Message
+	Proposal            string
+	From                int
+	Unsaved             bool `json:"-"`
 }
 type Message struct {
 	Player int
@@ -47,56 +52,143 @@ type Command struct {
 	Round, Step                   int
 	Game, Code, Name, Key, Action string
 	Rev, Piece                    int
+	CreateID, RequestID           string
+	ProposalID                    uint64
 }
 
 var rooms = map[string]*Room{}
-var mu sync.Mutex
+
+// mu protects the registry, immutable creation identities, and pair stats/keys.
+// When both are needed, take Room.update first. Never hold mu during I/O.
+var mu sync.RWMutex
+var unavailable = map[string]bool{}
 var upgrade = websocket.Upgrader{HandshakeTimeout: 5 * time.Second}
 
-func join(c Command) (*Room, int, string) {
+// Only the writer goroutine writes to a joined socket. A slow client gets
+// disconnected rather than dropping a delta and silently diverging.
+type peer struct {
+	ws   *websocket.Conn
+	out  chan []byte
+	done chan struct{}
+	once sync.Once
+}
+
+func (p *peer) stop() { p.once.Do(func() { close(p.done) }) }
+func (p *peer) send(data []byte) bool {
+	select {
+	case <-p.done:
+		return false
+	case p.out <- data:
+		return true
+	default:
+		p.stop()
+		return false
+	}
+}
+func (p *peer) writeLoop() {
+	defer p.ws.Close()
+	defer p.stop()
+	for {
+		select {
+		case <-p.done:
+			return
+		case b := <-p.out:
+			p.ws.SetWriteDeadline(time.Now().Add(2 * time.Second))
+			if err := p.ws.WriteMessage(websocket.TextMessage, b); err != nil {
+				return
+			}
+		}
+	}
+}
+
+func join(c Command) (*Room, int, string) { return admit(c, nil) }
+
+func findRoom(c Command) (*Room, string) {
+	mu.Lock()
+	defer mu.Unlock()
+	code := strings.ToUpper(c.Code)
+	if code != "" {
+		if unavailable[code] {
+			return nil, "Room temporarily unavailable. Try again later"
+		}
+		if r := rooms[code]; r != nil {
+			return r, ""
+		}
+		return nil, "Room not found or expired"
+	}
+	var id string
+	if c.CreateID != "" {
+		if len(c.CreateID) > 128 {
+			return nil, "Invalid creation ID"
+		}
+		// Scope the idempotency key to this browser. Never expose it to peers.
+		hash := sha256.Sum256([]byte(c.Key + ":" + c.CreateID))
+		id = hex.EncodeToString(hash[:])
+		for _, r := range rooms {
+			if r.creationHash == id {
+				return r, ""
+			}
+		}
+	}
+	if _, ok := games[c.Game]; !ok {
+		return nil, "Choose a game"
+	}
+	if len(rooms) >= 1024 {
+		return nil, "Room limit reached"
+	}
+	for {
+		var b [5]byte
+		rand.Read(b[:])
+		code = base32.StdEncoding.EncodeToString(b[:])
+		if rooms[code] == nil && !unavailable[code] {
+			break
+		}
+	}
+	r := &Room{Stats: map[string]Record{}, Code: code, Match: start(c.Game, 0), creationHash: id}
+	r.keys[0], r.Names[0] = c.Key, c.Name
+	rooms[code] = r
+	return r, ""
+}
+
+func admit(c Command, p *peer) (*Room, int, string) {
 	if len(c.Key) < 32 || len(c.Key) > 80 {
 		return nil, 0, "Browser key missing"
 	}
 	digest := sha256.Sum256([]byte(c.Key))
 	c.Key = hex.EncodeToString(digest[:])
-	name := strings.TrimSpace(c.Name)
-	if len([]rune(name)) > 18 || name == "" {
+	c.Name = strings.TrimSpace(c.Name)
+	if len([]rune(c.Name)) > 18 || c.Name == "" {
 		return nil, 0, "Enter a name up to 18 characters"
 	}
-	code := strings.ToUpper(c.Code)
-	if code == "" {
-		if _, ok := games[c.Game]; !ok {
-			return nil, 0, "Choose a game"
-		}
-		if len(rooms) >= 1024 {
-			return nil, 0, "Room limit reached"
-		}
-		for {
-			var b [5]byte
-			rand.Read(b[:])
-			code = base32.StdEncoding.EncodeToString(b[:])
-			if rooms[code] == nil {
-				break
-			}
-		}
-		rooms[code] = &Room{Stats: map[string]Record{}, Code: code, Match: start(c.Game, 0)}
+	r, err := findRoom(c)
+	if err != "" {
+		return nil, 0, err
 	}
-	r := rooms[code]
-	if r == nil {
-		return nil, 0, "Room not found or expired"
-	}
+	r.update.Lock()
+	defer r.update.Unlock()
 	for i, k := range r.keys {
-		if k == c.Key || k == "" {
-			if r.peers[i] == nil {
-				r.peers[i] = make(map[*websocket.Conn]bool)
-			}
-			if len(r.peers[i]) >= 5 {
-				return nil, 0, "Close another tab and retry"
-			}
-			r.keys[i] = c.Key
-			r.Names[i] = name
-			return r, i, ""
+		if k != c.Key && k != "" {
+			continue
 		}
+		if len(r.peers[i]) >= 5 {
+			return nil, 0, "Close another tab and retry"
+		}
+		if k == "" {
+			mu.Lock()
+			r.keys[i] = c.Key
+			mu.Unlock()
+		}
+		r.Names[i] = c.Name
+		if p != nil {
+			if r.peers[i] == nil {
+				r.peers[i] = make(map[*peer]struct{})
+			}
+			r.peers[i][p] = struct{}{}
+			r.Online[i] = true
+			r.persist()
+			r.emit(nil)
+		}
+		return r, i, ""
 	}
 	return nil, 0, "Both seats are taken"
 }
@@ -135,11 +227,8 @@ func (r *Room) emit(event any) {
 			log.Print(err)
 			continue
 		}
-		for ws := range peers {
-			ws.SetWriteDeadline(time.Now().Add(2 * time.Second))
-			if ws.WriteMessage(websocket.TextMessage, data) != nil {
-				ws.Close()
-			}
+		for p := range peers {
+			p.send(data)
 		}
 	}
 }
@@ -155,6 +244,7 @@ func (r *Room) reset(game string) {
 	r.Match = start(game, r.Round%2)
 	r.Again = [2]bool{}
 	r.Proposal = ""
+	r.ProposalID = 0
 }
 func (r *Room) play(i int, c Command) bool {
 	if c.Round != r.Round || c.Step != r.Step {
@@ -167,20 +257,24 @@ func (r *Room) play(i int, c Command) bool {
 		}
 		if r.Names[1] == "" {
 			r.reset(c.Game)
+			r.Rev++
 		} else {
+			r.proposalSeq++
+			r.ProposalID = r.proposalSeq
 			r.Proposal = c.Game
 			r.From = i
 		}
 		return true
 	}
-	if c.Action == "decline" && r.Proposal != "" {
+	if c.Action == "decline" && r.Proposal != "" && c.ProposalID == r.ProposalID {
 		r.Proposal = ""
+		r.ProposalID = 0
 		return true
 	}
 	if !both {
 		return false
 	}
-	if c.Action == "accept" && r.Proposal != "" && r.From != i && r.Proposal == c.Game {
+	if c.Action == "accept" && r.Proposal != "" && c.ProposalID == r.ProposalID && r.From != i && r.Proposal == c.Game {
 		r.reset(c.Game)
 		r.Rev++
 		return true
@@ -209,12 +303,12 @@ func (r *Room) play(i int, c Command) bool {
 	r.Rev++
 	return true
 }
-func (r *Room) handle(i int, c Command) {
+func (r *Room) handle(i int, c Command) bool {
 	text := strings.TrimSpace(c.Text)
 	switch c.Action {
 	case "chat":
 		if text == "" || len([]rune(text)) > 300 {
-			return
+			return false
 		}
 		msg := Message{i, text}
 		r.Chat = append(r.Chat, msg)
@@ -227,41 +321,41 @@ func (r *Room) handle(i int, c Command) {
 		switch text {
 		case "❤️", "😂", "🔥", "👏", "😮", "😘":
 			r.emit(map[string]any{"Reaction": Message{i, text}})
+		default:
+			return false
 		}
 	case "stroke":
-		if r.Game != "draw" || r.Turn != i || r.Reveal || !r.Online[1-i] || r.Round != c.Round || r.Step != c.Step || len(r.Ink) >= 6000 {
-			return
+		if r.Game != "draw" || r.Turn != i || r.Reveal || !r.Online[1-i] || r.Round != c.Round || r.Step != c.Step || len(r.Ink) >= 6000 || !validStroke(c.Stroke) {
+			return false
 		}
-		st := c.Stroke
-		if st.Color < 0 || st.Color > 6 || st.Width < 1 || st.Width > 45 {
-			return
-		}
-		for _, n := range st.XY {
-			if n < 0 || n > 1000 {
-				return
-			}
-		}
-		r.Ink = append(r.Ink, st)
-		r.emit(map[string]any{"Stroke": st})
-		if len(r.Ink)%100 == 0 {
+		r.Ink = append(r.Ink, c.Stroke)
+		r.inkSeq++
+		// Keep individual segments cheap: append one record, not an entire canvas.
+		// A full checkpoint on pen-up (or any other save) compacts the journal.
+		if r.Unsaved || appendInk(r, c.Stroke) != nil {
 			r.persist()
 		}
+		r.emit(map[string]any{"Stroke": c.Stroke, "SaveError": r.Unsaved})
 	case "flush":
-		if r.Game == "draw" && i == r.Turn {
-			r.persist()
+		if r.Game != "draw" || i != r.Turn || c.Round != r.Round || c.Step != r.Step {
+			return false
 		}
+		r.persist()
 	default:
-		if r.play(i, c) {
-			// Avoid interrupting a live pointer stroke when the partner guesses.
-			if c.Action == "guess" && !r.Reveal {
-				r.emit(map[string]any{"Guess": r.LastGuess, "Rev": r.Rev})
-				return
-			}
-			r.persist()
+		if !r.play(i, c) {
+			return false
+		}
+		r.persist()
+		// Avoid interrupting a live pointer stroke when the partner guesses.
+		if c.Action == "guess" && !r.Reveal {
+			r.emit(map[string]any{"Guess": r.LastGuess, "Rev": r.Rev, "SaveError": r.Unsaved})
+		} else {
 			r.emit(nil)
 		}
 	}
+	return true
 }
+
 func live(w http.ResponseWriter, req *http.Request) {
 	ws, err := upgrade.Upgrade(w, req, nil)
 	if err != nil {
@@ -274,22 +368,19 @@ func live(w http.ResponseWriter, req *http.Request) {
 	if ws.ReadJSON(&hello) != nil {
 		return
 	}
-	mu.Lock()
-	r, i, msg := join(hello)
+	p := &peer{ws: ws, out: make(chan []byte, 64), done: make(chan struct{})}
+	r, i, msg := admit(hello, p)
 	if msg != "" {
-		mu.Unlock()
+		ws.SetWriteDeadline(time.Now().Add(2 * time.Second))
 		ws.WriteJSON(map[string]string{"Error": msg})
 		return
 	}
-	r.peers[i][ws] = true
-	r.Online[i] = true
-	r.persist()
-	r.emit(nil)
-	mu.Unlock()
+	go p.writeLoop()
 	defer func() {
-		mu.Lock()
-		defer mu.Unlock()
-		delete(r.peers[i], ws)
+		p.stop()
+		r.update.Lock()
+		defer r.update.Unlock()
+		delete(r.peers[i], p)
 		r.Online[i] = len(r.peers[i]) > 0
 		r.persist()
 		r.emit(nil)
@@ -301,20 +392,38 @@ func live(w http.ResponseWriter, req *http.Request) {
 			return
 		}
 		if c.Action == "ping" {
-			mu.Lock()
-			ws.SetWriteDeadline(time.Now().Add(2 * time.Second))
-			err := ws.WriteMessage(websocket.TextMessage, []byte("pong"))
-			mu.Unlock()
-			if err != nil {
+			if !p.send([]byte("pong")) {
 				return
 			}
 			continue
 		}
-		mu.Lock()
-		r.handle(i, c)
-		mu.Unlock()
+		if !r.dispatch(i, p, c) {
+			return
+		}
 	}
 }
+
+func (r *Room) dispatch(i int, p *peer, c Command) bool {
+	r.update.Lock()
+	defer r.update.Unlock()
+	select {
+	case <-p.done:
+		return false
+	default:
+	}
+	accepted := r.handle(i, c)
+	if (c.Action == "answer" || c.Action == "guess") && c.RequestID != "" && len(c.RequestID) <= 128 {
+		// Accepted is server acceptance, not a durability guarantee: a failed
+		// write is flagged separately on both the update and this response.
+		b, _ := json.Marshal(struct {
+			Ack                 string
+			Accepted, SaveError bool
+		}{c.RequestID, accepted, r.Unsaved})
+		return p.send(b)
+	}
+	return true
+}
+
 func main() {
 	dir := os.Getenv("DUOPLAY_DATA")
 	if dir == "" {
