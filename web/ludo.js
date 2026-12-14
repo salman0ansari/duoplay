@@ -4,7 +4,14 @@ const faces = ["", "🐯", "🐼", "🦊", "🐸", "🐱", "🐧", "🦁"];
 const themes = ["Classic", "Midnight", "Pastel", "Wooden", "Neon"];
 function settings(r, send, modal) {
   modal(
-    `<h2>Ludo settings</h2><div class="options"><button id="haptics" aria-pressed="${localStorage.haptics !== "off"}">Haptics</button></div><p>Board theme</p><div class="options themes">${themes.map((t) => '<button aria-pressed="' + (t === (localStorage.boardTheme || "Classic")) + '">' + t + "</button>").join("")}</div><p>Your avatar</p><div class="options faces">${faces.map((f, i) => '<button aria-pressed="' + (r.Avatars[r.You] === i) + '">' + (f || "Aa") + "</button>").join("")}</div>`,
+    `<h2>Ludo settings</h2><div class="options"><button id="haptics" aria-pressed="${localStorage.haptics !== "off"}">Haptics</button></div><p>Turn timer · host sets before play</p><div class="options timer">${[15, 30, 60, -1].map((t) => '<button data-seconds="' + t + '" aria-pressed="' + ((r.TimerSeconds || 30) === t) + '" ' + (r.You || r.History?.length || r.Die ? "disabled" : "") + ">" + (t < 0 ? "Off" : t + "s") + "</button>").join("")}</div><p>Board theme</p><div class="options themes">${themes.map((t) => '<button aria-pressed="' + (t === (localStorage.boardTheme || "Classic")) + '">' + t + "</button>").join("")}</div><p>Your avatar</p><div class="options faces">${faces.map((f, i) => '<button aria-pressed="' + (r.Avatars[r.You] === i) + '">' + (f || "Aa") + "</button>").join("")}</div>`,
+  );
+  document.querySelectorAll(".timer button").forEach(
+    (b) =>
+      (b.onclick = () => {
+        send("timer", Number(b.dataset.seconds));
+        $("dialog").close();
+      }),
   );
   $("#haptics").onclick = (e) => {
     localStorage.haptics = localStorage.haptics === "off" ? "on" : "off";
@@ -79,6 +86,19 @@ export function ludoUI(r, prev, send, modal, chime) {
     $("#board").append(result);
   }
   const corner = $(".corner.p" + r.Turn);
+  if (r.Deadline) {
+    const time = document.createElement("strong");
+    time.className = "clock";
+    corner.append(time);
+    const end = performance.now() + r.Deadline - r.ServerTime;
+    const tick = () => {
+      const seconds = Math.max(0, Math.ceil((end - performance.now()) / 1000));
+      time.textContent = seconds + "s";
+      time.classList.toggle("urgent", seconds <= 5);
+      if (time.isConnected && seconds) setTimeout(tick, 250);
+    };
+    tick();
+  }
   const cube = document.createElement("div");
   cube.className = "cube";
   cube.setAttribute("aria-label", "Die " + (r.Die || "–"));
