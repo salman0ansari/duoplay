@@ -79,29 +79,6 @@
   text-shadow: 0 1px 3px #0005;
   font-size: 17px;
 }
-.roomtitle .prefs {
-  font-size: 22px;
-  margin-left: auto;
-}
-.options {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 10px 0;
-}
-.options button {
-  padding: 9px 12px;
-  border-radius: 14px;
-  min-height: 40px;
-}
-.options button[aria-pressed="true"] {
-  background: #bda1ff;
-  color: #201534;
-}
-.faces button {
-  font-size: 20px;
-}
-
 #board[data-theme="Midnight"] {
   background: #252541;
   border-color: #424663;
