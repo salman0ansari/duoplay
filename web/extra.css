@@ -655,36 +655,122 @@ canvas.drawing {
   border-radius: 100%;
   border: 2px solid #211936;
 }
-#chat {
+#chatLayer {
   position: fixed;
-  bottom: max(80px, calc(env(safe-area-inset-bottom) + 65px));
-  right: 4%;
-  width: min(92vw, 340px);
-  background: #27223b;
-  border: 1px solid #ffffff26;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  width: 100%;
+  max-width: none;
+  max-height: none;
+}
+#chatLayer[open] {
+  display: grid;
+  place-items: end;
+  padding: max(12px, env(safe-area-inset-top)) 4%
+    max(16px, env(safe-area-inset-bottom));
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  overscroll-behavior: contain;
+}
+#chatLayer::backdrop {
+  background: #09071765;
+  backdrop-filter: none;
+}
+#chat {
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 440px);
+  height: min(100%, 680px);
+  overflow: auto;
   padding: 16px;
   border-radius: 24px;
+  background: #27223b;
+  border: 1px solid #ffffff26;
   box-shadow: 0 20px 50px #04021299;
-  z-index: 5;
 }
 #chat .flex {
   justify-content: space-between;
-}
-#chat .flex button {
-  border-radius: 20px;
-  min-width: 40px;
-  min-height: 40px;
-}
-#expandChat {
-  margin-left: auto;
-  font-size: 14px;
-  padding-inline: 12px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 8px;
 }
 #closeChat {
-  font-size: 22px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  font-size: 24px;
 }
-#chat.expanded #log {
-  height: min(48dvh, 400px);
+#typing {
+  height: 20px;
+  flex: none;
+  font-size: 14px;
+  color: #d6c2ff;
+  text-align: left;
+}
+#bubble.typing::before {
+  content: "•••";
+  position: absolute;
+  right: 70%;
+  bottom: 60%;
+  background: #413954;
+  color: white;
+  padding: 3px 7px;
+  border-radius: 14px;
+  font-size: 14px;
+  letter-spacing: 2px;
+}
+#chatPreview:not(:empty) {
+  position: fixed;
+  z-index: 7;
+  top: calc(12px + env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(90vw, 400px);
+  pointer-events: none;
+  background: rgb(31 24 55 / 72%);
+  backdrop-filter: blur(14px);
+  border: 1px solid #ffffff29;
+  border-radius: 18px;
+  padding: 11px 16px;
+  text-align: left;
+  box-shadow: 0 6px 20px #08051a33;
+  overflow-wrap: anywhere;
+}
+#chatPreview strong {
+  color: #d5beff;
+  font-size: 14px;
+}
+#chatPreview span {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+@media (max-width: 700px) {
+  #chatLayer[open] {
+    place-items: end center;
+  }
+  #chat {
+    height: min(100%, 82dvh);
+  }
+}
+@media (max-height: 480px) {
+  #chatLayer[open] {
+    padding-block: 6px;
+  }
+  #chat {
+    padding: 6px 12px;
+  }
+  #chat .flex {
+    padding-bottom: 2px;
+  }
+  #chat .reactions {
+    margin: 0;
+  }
 }
 .reactions {
   justify-content: space-between;
@@ -700,7 +786,10 @@ canvas.drawing {
   flex: 1;
 }
 #log {
-  height: min(14dvh, 128px);
+  flex: 1;
+  min-height: 48px;
+  text-align: left;
+  line-height: 1.4;
   overflow: auto;
   overscroll-behavior: contain;
 }
@@ -727,6 +816,8 @@ canvas.drawing {
   border-radius: 15px 15px 3px 15px;
 }
 #chat .primary {
+  margin: 0;
+  width: auto;
   padding: 13px;
 }
 .reaction {
@@ -758,16 +849,6 @@ canvas.drawing {
     background: #151328;
     z-index: 4;
   }
-  #chat {
-    top: calc(56px + env(safe-area-inset-top));
-    bottom: auto;
-    padding: 9px 13px;
-    border-radius: 18px;
-    max-height: calc(
-      100dvh - 68px - env(safe-area-inset-top) - env(safe-area-inset-bottom)
-    );
-    overflow: auto;
-  }
   .roomactions button {
     font-size: 13px;
     padding: 11px 10px;
@@ -788,9 +869,6 @@ canvas.drawing {
   }
   .roomactions {
     margin-top: 9px;
-  }
-  #chat:not(.expanded) #log {
-    height: clamp(46px, 8dvh, 82px);
   }
   .reactions {
     margin: 3px 0;
@@ -947,20 +1025,6 @@ canvas.drawing {
     padding: 10px 7px;
     gap: 4px;
     font-size: 13px;
-  }
-  #chat {
-    top: calc(45px + env(safe-area-inset-top));
-    right: var(--side-inset);
-    bottom: auto;
-    width: var(--side-width);
-    max-height: calc(
-      100dvh - 51px - env(safe-area-inset-bottom) - env(safe-area-inset-top)
-    );
-    overflow: auto;
-    padding: 9px;
-  }
-  #chat.expanded #log {
-    height: clamp(54px, calc(100dvh - 240px), 240px);
   }
   .reactions {
     margin: 3px 0;
