@@ -14,7 +14,11 @@ const track = range(52).map((i) =>
 );
 function pos(p, v, i) {
   if (v < 0)
-    return rotate(1.3 + 2.4 * (i % 2), 1.3 + 2.4 * Math.floor(i / 2), 2 * p);
+    return rotate(
+      1.42 + 2.16 * (i % 2),
+      1.42 + 2.16 * Math.floor(i / 2),
+      2 * p,
+    );
   if (v > 50) return rotate(v - 50, 7, 2 * p);
   return track[(v + 26 * p) % 52];
 }
@@ -102,9 +106,8 @@ function pieces(el, r, move, prev, size, point, count) {
       const dx = ((j % cols) - (cols - 1) / 2) / cols,
         dy = (Math.floor(j / cols) - (Math.ceil(n / cols) - 1) / 2) / cols;
       b.className = "pawn p" + p;
-      b.style.cssText = `left:${(100 * (x + 0.5 + dx)) / size}%;top:${(100 * (y + 0.5 + dy)) / size}%;width:${(v < 0 ? 135 : 87) / size / cols}%`;
+      b.style.cssText = `left:${(100 * (x + 0.5 + dx)) / size}%;top:${(100 * (y + 0.5 + dy)) / size}%;width:${(v < 0 ? 108 : 87) / size / cols}%`;
       if (playable) {
-        b.textContent = i + 1;
         b.style.fontSize = (v < 0 ? 4.4 : 3.2) / cols + "cqw";
         b.onclick = () => move(i);
         b.setAttribute("aria-label", "Move pawn " + (i + 1));
@@ -125,11 +128,16 @@ function pieces(el, r, move, prev, size, point, count) {
         })
       )
         b.classList.add("exposed");
-      if (count === 4)
+      if (count === 4) {
+        // The uppermost row has no space above the track for a full-height pin.
+        b.classList.toggle("edgePin", y === (r.You === 0 ? 14 : 0));
+        b.classList.toggle("stackedPin", n > 1);
         b.insertAdjacentHTML(
           "beforeend",
           '<span class="piece" aria-hidden="true"><i></i></span>',
         );
+        if (playable) b.querySelector("i").textContent = i + 1;
+      }
       el.append(b);
       const before = prev?.Pieces[p][i];
       if (

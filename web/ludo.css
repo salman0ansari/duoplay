@@ -1,59 +1,57 @@
 #board.ludoBoard .pawn {
-  background: none;
   border: none;
   box-shadow: none;
   overflow: visible;
   display: grid;
   place-items: center;
   isolation: isolate;
+  /* The disc anchors the square. The pin stays upright when the board turns. */
+  background: radial-gradient(
+    circle,
+    #100e31a1 25%,
+    var(--color) 55%,
+    color-mix(in srgb, var(--color), black 30%) 66%,
+    transparent 69%
+  );
 }
 #board.ludoBoard .pawn .piece {
   position: absolute;
   width: 100%;
-  height: 130%;
-  bottom: -10%;
+  aspect-ratio: 64/84;
+  bottom: 29%;
   left: 0;
-  z-index: -1;
-  filter: drop-shadow(0 0.45cqw 0.32cqw #130b3959);
+  background: url("pin.svg") center/contain no-repeat;
+  filter: drop-shadow(0.12cqw 0.25cqw 0.24cqw #09061a99);
+  transform-origin: 50% 95%;
+}
+.ludoBoard .piece i {
+  position: absolute;
+  top: 11.9%;
+  left: 15.625%;
+  width: 68.75%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-style: normal;
+  background:
+    linear-gradient(135deg, #fff5, transparent 48%, #0004), var(--color);
+  box-shadow:
+    inset 0 0.17cqw 0.35cqw #10072e90,
+    inset 0 0 0 0.19cqw #15082677;
+}
+#board.ludoBoard .pawn.edgePin .piece {
+  bottom: 8%;
+  scale: 0.73;
+}
+#board.ludoBoard .pawn.stackedPin:not(.edgePin) .piece {
+  bottom: 13%;
+  scale: 0.86;
   pointer-events: none;
 }
-.piece:before,
-.piece:after,
-.piece i {
-  content: "";
-  position: absolute;
-  display: block;
-}
-.piece:before {
-  inset: 25% 12% 14%;
-  clip-path: polygon(34% 0, 66% 0, 74% 55%, 100% 99%, 0 99%, 26% 55%);
-  background:
-    linear-gradient(90deg, #0006, #fff4 33%, transparent 55%, #0007),
-    var(--color);
-}
-.piece:after {
-  width: 66%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  top: 0;
-  left: 17%;
-  background:
-    radial-gradient(circle at 30% 20%, white, transparent 20%),
-    radial-gradient(circle at 38% 30%, #fff3 10%, transparent 43%, #0006 74%),
-    var(--color);
-  box-shadow:
-    inset 0 1px #fffa,
-    0 0.22cqw 0.3cqw #2311316b;
-}
-.piece i {
-  inset: 71% 4% 2%;
-  border-radius: 50% / 38%;
-  background:
-    linear-gradient(90deg, #0004, #fff5 28%, transparent 55%, #0006),
-    var(--color);
-  box-shadow:
-    inset 0 1px #fff9,
-    inset 0 -0.42cqw #17063455;
+.ludoBoard .base.c0 i,
+.ludoBoard .base.c2 i {
+  opacity: 0.55;
 }
 .ludoBoard .base {
   background: linear-gradient(145deg, #fff2, #10042818), var(--color);
@@ -221,7 +219,6 @@
   }
   to {
     filter: drop-shadow(0 0 1.3cqw #ffda42);
-    scale: 1.11;
   }
 }
 @media (prefers-reduced-motion: reduce) {
