@@ -97,6 +97,7 @@ function pieces(el, r, move, prev, size, point, count) {
 }
 function ludo(el, r, move, prev) {
   el.className = "ludoBoard";
+  el.classList.toggle("rotated", r.You === 0);
   const cell = (x, y, c = "", t = "") =>
     `<div class="cell ${c}" style="grid-area:${y + 1}/${x + 1}">${t}</div>`;
   let html = '<div class="goal"></div>';
