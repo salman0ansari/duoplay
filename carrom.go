@@ -21,7 +21,7 @@ func (m *Match) carrom(i int, c Command) bool {
 		return false
 	}
 	if c.Action == "place" {
-		if c.Piece < 90 || c.Piece > 510 || !m.Table.free(float64(c.Piece), m.Table.Balls[0].Y) {
+		if c.Piece < 110 || c.Piece > 490 || !m.Table.free(float64(c.Piece), m.Table.Balls[0].Y) {
 			return false
 		}
 		m.Table.Balls[0].X = float64(c.Piece)
