@@ -52,6 +52,17 @@ function audio() {
   }
 }
 document.addEventListener("pointerdown", audio);
+function buzz(pattern = 12) {
+  if (!document.hidden && localStorage.haptics !== "off")
+    navigator.vibrate?.(pattern);
+}
+document.addEventListener("click", (e) => {
+  if (
+    e.target.closest("button:enabled") &&
+    !e.target.closest(".panel .primary, .pawn, [data-move]")
+  )
+    buzz();
+});
 function chime(freq = 510) {
   if (muted || !ctx) return;
   let osc = ctx.createOscillator(),
@@ -92,6 +103,19 @@ $("#help").onclick = () =>
 $("#close").onclick = () => dialog.close();
 function modal(html) {
   $("section").innerHTML = html;
+  if (navigator.vibrate && html.startsWith("<h2>How to play")) {
+    const vibration = document.createElement("button");
+    vibration.className = "primary";
+    const update = () =>
+      (vibration.textContent =
+        "Haptics · " + (localStorage.haptics === "off" ? "Off" : "On"));
+    update();
+    vibration.onclick = () => {
+      localStorage.haptics = localStorage.haptics === "off" ? "on" : "off";
+      update();
+    };
+    $("section").prepend(vibration);
+  }
   dialog.showModal();
 }
 function toast(t) {
@@ -407,6 +431,14 @@ function connect(hello) {
     const changed = state && r.Rev !== state.Rev;
     if (changed && r.Game !== "ludo")
       chime(r.Winner >= 0 ? 920 : r.Turn === r.You ? 630 : 370);
+    if (changed && r.Game !== "ludo")
+      buzz(
+        r.Winner === r.You
+          ? [35, 55, 65]
+          : r.Turn === r.You
+            ? [18, 35, 18]
+            : 15,
+      );
     const prev = state;
     state = r;
     render(prev, changed);
@@ -556,7 +588,7 @@ function render(prev, changed) {
     panel.innerHTML = `<div><strong>${turn ? "Your turn" : "Partner’s turn"}</strong><small>${r.Note || (turn ? "Tap to roll" : "Waiting for a move")}</small></div><button class="primary" ${can && !choose ? "" : "disabled"}><span class="die ${changed ? "spin" : ""}">${Array.from({ length: 9 }, (_, i) => '<i style="opacity:' + Number(["", "4", "08", "048", "0268", "02468", "023568"][r.Die || 1].includes(i)) + '"></i>').join("")}</span>${choose || !turn ? "Rolled " + (r.Die || "–") : "Roll dice"}</button>`;
     $(".panel .primary").onclick = () => send("roll");
   }
-  if (r.Game === "ludo") ludoUI(r, prev, send, chime);
+  if (r.Game === "ludo") ludoUI(r, prev, send, chime, buzz);
 }
 home();
 const code = location.hash.slice(1).toUpperCase();
