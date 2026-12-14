@@ -28,3 +28,25 @@ func TestClock(t *testing.T) {
 		t.Fatal("did not resume")
 	}
 }
+
+func TestPauseConsent(t *testing.T) {
+	r := &Room{Match: start("ludo", 0), Online: [2]bool{true, true}}
+	defer func() {
+		if r.clock != nil {
+			r.clock.Stop()
+		}
+	}()
+	r.syncClock(true)
+	r.handle(0, Command{Action: "pause"})
+	if r.paused() || r.Deadline == 0 {
+		t.Fatal("one vote")
+	}
+	r.handle(1, Command{Action: "pause"})
+	if !r.paused() || r.Deadline != 0 || r.play(0, Command{Action: "roll", Rev: r.Rev}) {
+		t.Fatal("pause failed")
+	}
+	r.handle(0, Command{Action: "pause"})
+	if r.paused() || r.Deadline == 0 {
+		t.Fatal("resume failed")
+	}
+}

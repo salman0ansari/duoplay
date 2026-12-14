@@ -46,6 +46,21 @@ export function ludoUI(r, prev, send, modal, chime) {
       faces[r.Avatars[i]] || Array.from(r.Names[i])[0]?.toUpperCase() || "?";
   }
   $("#board").dataset.theme = localStorage.boardTheme || "Classic";
+  if (r.Winner < 0 && r.Online.every(Boolean)) {
+    const paused = r.PauseVotes.every(Boolean);
+    const pause = document.createElement("button");
+    pause.id = "pause";
+    pause.textContent = paused
+      ? "Resume"
+      : r.PauseVotes[r.You]
+        ? "Cancel pause"
+        : r.PauseVotes[1 - r.You]
+          ? "Accept pause"
+          : "Pause";
+    pause.onclick = () => send("pause");
+    if (paused) $(".panel").textContent = "Game paused";
+    $("#board .corner.p" + (1 - r.Turn)).append(pause);
+  }
   const latest = r.History?.at(-1);
   const fresh =
     latest &&

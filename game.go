@@ -11,7 +11,8 @@ type LudoEvent struct {
 	Note              string
 }
 type Match struct {
-	History []LudoEvent `json:",omitempty"`
+	PauseVotes [2]bool
+	History    []LudoEvent `json:",omitempty"`
 	Extra
 	Private                  Secret `json:"-"`
 	Game                     string

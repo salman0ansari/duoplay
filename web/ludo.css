@@ -306,3 +306,11 @@ dialog input[type="range"] {
 .corner strong.urgent {
   color: #ffad68;
 }
+
+.corner button {
+  border-radius: 4cqw;
+  padding: 1.4cqw 2.8cqw;
+  font-size: 3.4cqw;
+  background: #ffffff13;
+  color: white;
+}

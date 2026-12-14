@@ -11,7 +11,7 @@ func (r *Room) seconds() int {
 	return max(0, r.TimerSeconds)
 }
 func (r *Room) running() bool {
-	return r.Game == "ludo" && r.Winner < 0 && r.seconds() > 0 && r.Online[0] && r.Online[1]
+	return r.Game == "ludo" && r.Winner < 0 && !r.paused() && r.seconds() > 0 && r.Online[0] && r.Online[1]
 }
 func (r *Room) syncClock(reset bool) {
 	if r.clock != nil {
@@ -53,3 +53,5 @@ func (r *Room) expire(now int64) bool {
 	r.emit(nil)
 	return true
 }
+
+func (r *Room) paused() bool { return r.PauseVotes[0] && r.PauseVotes[1] }
