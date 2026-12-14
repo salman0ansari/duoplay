@@ -1124,3 +1124,10 @@ canvas.drawing {
 .room:has(.draw) .panel {
   position: static;
 }
+
+#log small {
+  color: inherit;
+  opacity: 0.8;
+  font-size: 11px;
+  text-align: right;
+}

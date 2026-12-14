@@ -237,6 +237,11 @@ func readRoom(path string) (*Room, error) {
 	if r.Stats == nil {
 		r.Stats = map[string]Record{}
 	}
+	for j := range r.Chat {
+		if r.Chat[j].ID == 0 {
+			r.Chat[j].ID = uint64(j + 1)
+		}
+	}
 	r.Online = [2]bool{}
 	if err = validateRoom(r); err != nil {
 		return nil, err

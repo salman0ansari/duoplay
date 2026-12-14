@@ -76,7 +76,23 @@ function append(r, msg) {
   const item = document.createElement("div"),
     log = $("#log");
   item.className = msg.Player === r.You ? "mine" : "theirs";
-  item.textContent = msg.Text;
+  item.dataset.id = msg.ID;
+  const body = document.createElement("span");
+  body.textContent = msg.Text;
+  item.append(body);
+  const meta = document.createElement("small");
+  if (msg.SentAt) {
+    const date = new Date(msg.SentAt);
+    const stamp = document.createElement("time");
+    stamp.dateTime = date.toISOString();
+    stamp.title = date.toLocaleString();
+    stamp.textContent = date.toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+    meta.append(stamp);
+  }
+  item.append(meta);
   log.append(item);
   if (log.children.length > 80) log.firstChild.remove();
 }
@@ -200,7 +216,7 @@ export function social(r, send, icon) {
     log.children.length !== messages.length ||
     messages.some(
       (m, i) =>
-        log.children[i].textContent !== m.Text ||
+        Number(log.children[i].dataset.id) !== m.ID ||
         log.children[i].classList.contains("mine") !== (m.Player === r.You),
     )
   ) {

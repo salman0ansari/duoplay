@@ -43,6 +43,8 @@ type Room struct {
 	Unsaved             bool `json:"-"`
 }
 type Message struct {
+	ID     uint64
+	SentAt int64
 	Player int
 	Text   string
 }
@@ -312,7 +314,11 @@ func (r *Room) handle(i int, c Command) bool {
 		if text == "" || len([]rune(text)) > 300 {
 			return false
 		}
-		msg := Message{i, text}
+		id := uint64(1)
+		if n := len(r.Chat); n > 0 {
+			id = r.Chat[n-1].ID + 1
+		}
+		msg := Message{Player: i, Text: text, ID: id, SentAt: time.Now().UnixMilli()}
 		r.Chat = append(r.Chat, msg)
 		if len(r.Chat) > 80 {
 			r.Chat = r.Chat[1:]
@@ -322,7 +328,7 @@ func (r *Room) handle(i int, c Command) bool {
 	case "react":
 		switch text {
 		case "❤️", "😂", "🔥", "👏", "😮", "😘":
-			r.emit(map[string]any{"Reaction": Message{i, text}})
+			r.emit(map[string]any{"Reaction": Message{Player: i, Text: text}})
 		default:
 			return false
 		}
