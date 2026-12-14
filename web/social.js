@@ -90,6 +90,15 @@ function receipts() {
     tick.setAttribute("aria-label", status);
     tick.textContent = status === "Sent" ? " ✓" : " ✓✓";
   }
+  const count =
+    Chat?.filter((m) => m.Player !== You && m.ID > Seen[You]).length || 0;
+  const bubble = $("#bubble");
+  bubble.dataset.count = count;
+  bubble.classList.toggle("unread", count > 0);
+  bubble.setAttribute(
+    "aria-label",
+    count ? "Chat, " + count + " unread" : "Chat",
+  );
   if (!Online[You]) return;
   const incoming = Chat?.findLast((m) => m.Player !== You);
   if (!incoming) return;
@@ -158,7 +167,6 @@ export function event(r, data) {
     if (!mine) {
       typing("");
       if (!$("#chatLayer").open) {
-        $("#bubble").classList.add("unread");
         preview(partner, data.Message.Text);
       }
     }
@@ -217,7 +225,7 @@ export function social(r, send, icon) {
     $("#log").onscroll = receipts;
     bubble.onclick = () => {
       preview();
-      bubble.classList.remove("unread");
+
       bubble.setAttribute("aria-expanded", "true");
       layer.showModal();
       fit();

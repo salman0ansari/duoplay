@@ -645,7 +645,15 @@ canvas.drawing {
   z-index: 4;
 }
 #bubble.unread:after {
-  content: "";
+  content: attr(data-count);
+  display: grid;
+  place-items: center;
+  color: white;
+  font-weight: 700;
+  font-size: 12px;
+  min-width: 20px;
+  min-height: 20px;
+  translate: 25% -20%;
   position: absolute;
   top: 0;
   right: 0;
