@@ -23,6 +23,7 @@ import (
 var assets embed.FS
 
 type Room struct {
+	skating         bool
 	PairVotes       [2]bool
 	TimerSeconds    int
 	Deadline        int64
@@ -206,6 +207,7 @@ func admit(c Command, p *peer) (*Room, int, string) {
 			}
 			r.peers[i][p] = struct{}{}
 			r.Online[i] = true
+			r.startHockey()
 			r.syncClock(false)
 			r.persist()
 			r.emit(nil)
@@ -318,7 +320,7 @@ func (r *Room) play(i int, c Command) bool {
 			return false
 		}
 		// Simultaneous answers and drawing guesses have their own question guard.
-		if c.Rev != r.Rev && c.Action != "answer" && c.Action != "guess" && c.Action != "clear" {
+		if c.Rev != r.Rev && !(r.Game == "hockey" && c.Action == "ready") && c.Action != "answer" && c.Action != "guess" && c.Action != "clear" {
 			return false
 		}
 		d, err := rand.Int(rand.Reader, big.NewInt(6))
@@ -338,6 +340,8 @@ func (r *Room) play(i int, c Command) bool {
 func (r *Room) handle(i int, c Command) bool {
 	text := strings.TrimSpace(c.Text)
 	switch c.Action {
+	case "skate":
+		return r.skate(i, c)
 	case "pair", "unpair":
 		if r.Names[1] == "" {
 			return false
@@ -454,6 +458,7 @@ func (r *Room) handle(i int, c Command) bool {
 		if !r.play(i, c) {
 			return false
 		}
+		r.startHockey()
 		if r.Round != before || c.Action == "move" || (c.Action == "roll" && len(r.Legal) == 0) {
 			r.syncClock(true)
 		}
