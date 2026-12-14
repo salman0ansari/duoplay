@@ -42,7 +42,51 @@ function pieces(el, r, move, prev, size, point, count) {
       stack.find(
         ({ p, i, v }) => p === r.Turn && v >= 0 && r.Legal.includes(i),
       );
-    if (first) {
+    if (count === 4 && stack.length > 1) {
+      const [x, y] = stack[0].xy;
+      const badge = document.createElement("button");
+      badge.className = "stack upright";
+      badge.style.cssText =
+        "left:" +
+        (100 * x) / size +
+        "%;top:" +
+        (100 * y) / size +
+        "%;width:" +
+        100 / size +
+        "%";
+      badge.setAttribute(
+        "aria-label",
+        "Inspect stack of " + stack.length + " pawns",
+      );
+      badge.onclick = () => {
+        const tray = document.createElement("dialog");
+        tray.className = "stackTray";
+        tray.innerHTML = "<strong>Stacked pawns</strong>";
+        for (const { p, i } of stack) {
+          const can = move && p === r.Turn && r.Legal.includes(i);
+          const row = document.createElement(can ? "button" : "p");
+          row.textContent =
+            (p === 0 ? "Red" : "Blue") +
+            " · Pawn " +
+            (i + 1) +
+            (can ? " → Move" : "");
+          if (can)
+            row.onclick = () => {
+              tray.close();
+              move(i);
+            };
+          tray.append(row);
+        }
+        const close = document.createElement("button");
+        close.textContent = "Close";
+        close.onclick = () => tray.close();
+        tray.append(close);
+        tray.onclose = () => tray.remove();
+        document.body.append(tray);
+        tray.showModal();
+      };
+      el.append(badge);
+    } else if (first) {
       const cell = document.createElement("div");
       const [x, y] = first.xy;
       cell.className = "cellMove";
