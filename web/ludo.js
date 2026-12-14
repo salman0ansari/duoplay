@@ -133,7 +133,7 @@ export function ludoUI(r, prev, send, modal, chime) {
     latest &&
     prev?.Round === r.Round &&
     r.History.length !== (prev.History?.length || 0);
-  if (fresh) {
+  if (fresh && latest.Pawn !== -2) {
     const tones =
       r.Winner >= 0
         ? [523, 659, 784, 1046]
@@ -199,9 +199,8 @@ export function ludoUI(r, prev, send, modal, chime) {
   }
   corner.append(cube);
   if (
-    prev?.Round === r.Round &&
-    prev.Rev !== r.Rev &&
-    !prev.Legal?.length &&
+    fresh &&
+    latest.Pawn === -1 &&
     r.Die &&
     !matchMedia("(prefers-reduced-motion: reduce)").matches
   )
