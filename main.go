@@ -43,7 +43,13 @@ type Room struct {
 	From                int
 	Unsaved             bool `json:"-"`
 }
+type Quote struct {
+	ID     uint64
+	Player int
+	Text   string
+}
 type Message struct {
+	Reply  *Quote `json:",omitempty"`
 	Hearts [2]bool
 	ID     uint64
 	SentAt int64
@@ -346,6 +352,9 @@ func (r *Room) handle(i int, c Command) bool {
 			id = r.Chat[n-1].ID + 1
 		}
 		msg := Message{Player: i, Text: text, ID: id, SentAt: time.Now().UnixMilli()}
+		if original := r.message(c.MessageID); original != nil {
+			msg.Reply = &Quote{original.ID, original.Player, original.Text}
+		}
 		r.Chat = append(r.Chat, msg)
 		if len(r.Chat) > 80 {
 			r.Chat = r.Chat[1:]

@@ -118,6 +118,18 @@ function heart(item, msg) {
     : "♡";
   btn.setAttribute("aria-pressed", String(msg.Hearts[room.You]));
 }
+function replyTo(msg) {
+  const bar = $("#reply");
+  bar.hidden = !msg;
+  bar.dataset.id = msg?.ID || 0;
+  bar.querySelector("strong").textContent = msg
+    ? "↪ " +
+      (msg.Player === room.You ? "You" : room.Names[msg.Player]) +
+      " · " +
+      msg.Text
+    : "";
+  $("#chat input").focus();
+}
 function append(r, msg) {
   const item = document.createElement("div"),
     log = $("#log");
@@ -125,7 +137,41 @@ function append(r, msg) {
   item.dataset.id = msg.ID;
   const body = document.createElement("span");
   body.textContent = msg.Text;
+  if (msg.Reply) {
+    const quote = document.createElement("button");
+    quote.className = "quote";
+    quote.textContent =
+      (msg.Reply.Player === r.You ? "You" : r.Names[msg.Reply.Player]) +
+      " · " +
+      msg.Reply.Text;
+    quote.onclick = () =>
+      $("#log > [data-id='" + msg.Reply.ID + "']")?.scrollIntoView({
+        block: "center",
+      });
+    item.append(quote);
+  }
   item.append(body);
+  let start;
+  item.onpointerdown = (e) => {
+    if (!e.isPrimary || e.target.closest("button")) return;
+    start = [e.clientX, e.clientY];
+    item.setPointerCapture(e.pointerId);
+  };
+  item.onpointermove = (e) => {
+    if (start)
+      item.style.translate =
+        Math.min(55, Math.max(0, e.clientX - start[0])) + "px";
+  };
+  item.onpointercancel = () => {
+    start = null;
+    item.style.translate = "";
+  };
+  item.onpointerup = (e) => {
+    const swipe =
+      start && e.clientX - start[0] > 45 && Math.abs(e.clientY - start[1]) < 35;
+    item.onpointercancel();
+    if (swipe) replyTo(msg);
+  };
   const meta = document.createElement("small");
   if (msg.SentAt) {
     const date = new Date(msg.SentAt);
@@ -148,7 +194,11 @@ function append(r, msg) {
   like.className = "heart";
   like.setAttribute("aria-label", "Love message");
   like.onclick = () => transmit("heart", msg.ID);
-  meta.prepend(like);
+  const reply = document.createElement("button");
+  reply.textContent = "↩";
+  reply.setAttribute("aria-label", "Reply");
+  reply.onclick = () => replyTo(msg);
+  meta.prepend(like, reply);
   item.append(meta);
   heart(item, msg);
   let lastTap = -Infinity;
@@ -222,6 +272,7 @@ export function social(r, send, icon) {
           <div id="log" role="log" aria-label="Messages" tabindex="0"></div>
           <div id="typing" role="status"></div>
           <div class="reactions">${["❤️", "😂", "🔥", "👏", "😮", "😘"].map((e) => "<button>" + e + "</button>").join("")}</div>
+          <div id="reply" hidden><strong></strong><button aria-label="Cancel reply">×</button></div>
           <form><input aria-label="Message" maxlength="300" placeholder="Message…" autocomplete="off"><button class="primary" aria-label="Send">${icon("arrow")}</button></form>
         </div>
       </dialog>`,
@@ -279,9 +330,14 @@ export function social(r, send, icon) {
           if (send("react", 0, b.textContent)) layer.close();
         }),
     );
+    $("#reply button").onclick = () => replyTo(null);
     $("#chat form").onsubmit = (e) => {
       e.preventDefault();
-      if (input.value.trim() && send("chat", 0, input.value)) {
+      if (
+        input.value.trim() &&
+        send("chat", Number($("#reply").dataset.id || 0), input.value)
+      ) {
+        replyTo(null);
         input.value = "";
         stop();
         input.focus();
