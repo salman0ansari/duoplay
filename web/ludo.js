@@ -2,15 +2,37 @@ import { boards } from "./boards.js";
 const $ = (s) => document.querySelector(s);
 const faces = ["", "🐯", "🐼", "🦊", "🐸", "🐱", "🐧", "🦁"];
 const themes = ["Classic", "Midnight", "Pastel", "Wooden", "Neon"];
+const toggles = { autoMove: "Auto move" };
 function settings(r, send, modal) {
   modal(
-    `<h2>Ludo settings</h2><div class="options"><button id="haptics" aria-pressed="${localStorage.haptics !== "off"}">Haptics</button></div><p>Turn timer · host sets before play</p><div class="options timer">${[15, 30, 60, -1].map((t) => '<button data-seconds="' + t + '" aria-pressed="' + ((r.TimerSeconds || 30) === t) + '" ' + (r.You || r.History?.length || r.Die ? "disabled" : "") + ">" + (t < 0 ? "Off" : t + "s") + "</button>").join("")}</div><p>Board theme</p><div class="options themes">${themes.map((t) => '<button aria-pressed="' + (t === (localStorage.boardTheme || "Classic")) + '">' + t + "</button>").join("")}</div><p>Your avatar</p><div class="options faces">${faces.map((f, i) => '<button aria-pressed="' + (r.Avatars[r.You] === i) + '">' + (f || "Aa") + "</button>").join("")}</div>`,
+    `<h2>Ludo settings</h2><div class="options">${Object.entries(toggles)
+      .map(
+        ([key, title]) =>
+          '<button data-toggle="' +
+          key +
+          '" aria-pressed="' +
+          (localStorage[key] === "on") +
+          '">' +
+          title +
+          "</button>",
+      )
+      .join(
+        "",
+      )}<button id="haptics" aria-pressed="${localStorage.haptics !== "off"}">Haptics</button></div><p>Turn timer · host sets before play</p><div class="options timer">${[15, 30, 60, -1].map((t) => '<button data-seconds="' + t + '" aria-pressed="' + ((r.TimerSeconds || 30) === t) + '" ' + (r.You || r.History?.length || r.Die ? "disabled" : "") + ">" + (t < 0 ? "Off" : t + "s") + "</button>").join("")}</div><p>Board theme</p><div class="options themes">${themes.map((t) => '<button aria-pressed="' + (t === (localStorage.boardTheme || "Classic")) + '">' + t + "</button>").join("")}</div><p>Your avatar</p><div class="options faces">${faces.map((f, i) => '<button aria-pressed="' + (r.Avatars[r.You] === i) + '">' + (f || "Aa") + "</button>").join("")}</div>`,
   );
   document.querySelectorAll(".timer button").forEach(
     (b) =>
       (b.onclick = () => {
         send("timer", Number(b.dataset.seconds));
         $("dialog").close();
+      }),
+  );
+  document.querySelectorAll("[data-toggle]").forEach(
+    (b) =>
+      (b.onclick = () => {
+        const k = b.dataset.toggle;
+        localStorage[k] = localStorage[k] === "on" ? "off" : "on";
+        b.setAttribute("aria-pressed", String(localStorage[k] === "on"));
       }),
   );
   $("#haptics").onclick = (e) => {
@@ -61,6 +83,29 @@ export function ludoUI(r, prev, send, modal, chime) {
     if (paused) $(".panel").textContent = "Game paused";
     $("#board .corner.p" + (1 - r.Turn)).append(pause);
   }
+  const board = $("#board");
+  function automatic() {
+    if (
+      !board.isConnected ||
+      r.Turn !== r.You ||
+      r.Winner >= 0 ||
+      !r.Online.every(Boolean) ||
+      r.PauseVotes.every(Boolean)
+    )
+      return;
+    if (document.hidden || $("dialog[open]")) {
+      setTimeout(automatic, 400);
+      return;
+    }
+    if (r.Legal?.length) {
+      if (
+        localStorage.autoMove === "on" &&
+        new Set(r.Legal.map((i) => r.Pieces[r.You][i])).size === 1
+      )
+        send("move", r.Legal[0]);
+    }
+  }
+  setTimeout(automatic, 1100);
   const latest = r.History?.at(-1);
   const fresh =
     latest &&
