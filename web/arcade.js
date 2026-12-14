@@ -1,3 +1,4 @@
+import { table } from "./table.js";
 export const arcade = {};
 const range = (n) => Array.from({ length: n }, (_, i) => i);
 function register(id, title, symbol, color, time, rules, render) {
@@ -245,4 +246,14 @@ register(
   "5–10 min",
   "Escape the Night Express together. Each partner gets a different clue. Share clues in chat and enter the three codes together. Keep any leading zero.",
   escapeRoom,
+);
+
+register(
+  "pool",
+  "8 Ball Pool",
+  "🎱",
+  "#0b956f",
+  "10–20 min",
+  "Pull back anywhere and release to shoot. The first clean pocket assigns stripes or solids. Clear your group, then sink the eight. An early eight loses. Scratches and wrong first contact reset the cue and pass the turn.",
+  table,
 );

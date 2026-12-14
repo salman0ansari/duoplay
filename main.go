@@ -226,8 +226,13 @@ func (r *Room) view(i int) any {
 	if r.Game == "draw" && (i == r.Turn || r.Reveal) {
 		word = r.Private.Answer
 	}
+	var frames [][][2]int
+	if r.Table != nil {
+		frames = r.Table.Motion
+	}
 	return struct {
 		*Room
+		Motion     [][][2]int `json:",omitempty"`
 		Fleet      [36]int
 		ServerTime int64
 		You        int
@@ -235,7 +240,7 @@ func (r *Room) view(i int) any {
 		Word       string
 		Totals     map[string]Record
 		SaveError  bool
-	}{r, r.Private.Fleets[i], time.Now().UnixMilli(), i, choices, word, r.totals(), r.Unsaved}
+	}{r, frames, r.Private.Fleets[i], time.Now().UnixMilli(), i, choices, word, r.totals(), r.Unsaved}
 }
 func (r *Room) emit(event any) {
 	for i, peers := range r.peers {
@@ -453,6 +458,9 @@ func (r *Room) handle(i int, c Command) bool {
 			r.syncClock(true)
 		}
 		r.persist()
+		if r.Table != nil {
+			defer func() { r.Table.Motion = nil }()
+		}
 		// Avoid interrupting a live pointer stroke when the partner guesses.
 		if c.Action == "guess" && !r.Reveal {
 			r.emit(map[string]any{"Guess": r.LastGuess, "Rev": r.Rev, "SaveError": r.Unsaved})
