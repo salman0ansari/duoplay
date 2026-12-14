@@ -83,6 +83,7 @@ function fleet({ board, panel, r, send, my, active, turn, label, button }) {
   tiles.style.setProperty("--cols", 6);
   board.append(tiles);
   let own = false;
+  label(turn, r.Note || "Find all 9 ship squares");
   const toggle = button(panel, "My fleet", () => {
     own = !own;
     draw();
@@ -107,7 +108,6 @@ function fleet({ board, panel, r, send, my, active, turn, label, button }) {
         (mark > 0 ? "hit" : mark ? "miss" : ship ? "ship" : "unexplored");
     }
   }
-  label(turn, r.Note || "Find all 9 ship squares");
   draw();
 }
 
