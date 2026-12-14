@@ -1,5 +1,6 @@
 import { additions, custom, esc, paint, progress } from "./games.js";
 import { switcher, stats, social, event, randomGame } from "./social.js";
+import { ludoUI } from "./ludo.js";
 import { boards } from "./boards.js";
 const $ = (s) => document.querySelector(s),
   main = $("main"),
@@ -107,7 +108,9 @@ function card(id) {
 function home() {
   main.className = "home";
   $("#bubble")?.remove();
-  $("#chat")?.remove();
+  $("#chatLayer")?.close();
+  $("#chatLayer")?.remove();
+  $("#chatPreview")?.remove();
   const saved = JSON.parse(localStorage.duoRooms || "[]").filter(
     (item) => games[item.game] && /^[A-Z2-7]{8}$/.test(item.code),
   );
@@ -234,7 +237,14 @@ function connect(hello) {
   watch();
   sock.onopen = () => {
     if (ws === sock)
-      sock.send(JSON.stringify({ ...hello, Key: localStorage.keyID }));
+      sock.send(
+        JSON.stringify({
+          ...hello,
+          SupportsTyping: true,
+          ChatUpdates: true,
+          Key: localStorage.keyID,
+        }),
+      );
   };
   sock.onmessage = (e) => {
     if (ws !== sock) return;
@@ -243,7 +253,7 @@ function connect(hello) {
     const r = JSON.parse(e.data);
     if (r.SaveError) toast("Could not save this room to disk");
     if (r.Ack) return acknowledge(r);
-    if (r.Message || r.Reaction) {
+    if (r.Receipt || r.Message || r.Reaction || "Typing" in r) {
       event(state, r);
       return;
     }
@@ -296,7 +306,8 @@ function connect(hello) {
     localStorage["seat" + r.Code] = r.Names[r.You];
     history.replaceState({}, "", "/#" + r.Code);
     const changed = state && r.Rev !== state.Rev;
-    if (changed) chime(r.Winner >= 0 ? 920 : r.Turn === r.You ? 630 : 370);
+    if (changed && r.Game !== "ludo")
+      chime(r.Winner >= 0 ? 920 : r.Turn === r.You ? 630 : 370);
     const prev = state;
     state = r;
     render(prev, changed);
@@ -317,6 +328,14 @@ function send(Action, Piece = 0, Text = "", Game = "", Stroke, ProposalID) {
     toast("Reconnecting…");
     return false;
   }
+  if (["delivered", "seen", "heart"].includes(Action)) {
+    ws.send(JSON.stringify({ Action, MessageID: Piece }));
+    return true;
+  }
+  if (Action === "typing") {
+    ws.send(JSON.stringify({ Action, Typing: Piece }));
+    return true;
+  }
   let RequestID;
   if (Action === "answer" || Action === "guess") {
     if (pending) return false;
@@ -326,6 +345,7 @@ function send(Action, Piece = 0, Text = "", Game = "", Stroke, ProposalID) {
   ws.send(
     JSON.stringify({
       Action,
+      MessageID: Action === "chat" ? Piece : undefined,
       RequestID,
       ProposalID,
       Piece,
@@ -360,12 +380,13 @@ function render(prev, changed) {
     turn = r.Turn === me,
     won = r.Winner >= 0,
     choose = r.Legal?.length,
-    can = online && turn && !won;
+    can = online && turn && !won && !r.PauseVotes.every(Boolean);
   const focused =
     document.activeElement.matches(".answer input") &&
     prev &&
     draftKey(prev) === draftKey(r);
   if (prev && r.Round !== prev.Round) dialog.close();
+  $(".stackTray")?.close();
   main.className = "room";
   main.innerHTML = `<div class="roomtitle flex"><a class="back" href="/" aria-label="Lobby">${icon("back")}</a><h2>${games[r.Game].title}</h2><button class="back" id="invite" aria-label="Copy invite">${icon("link")}</button></div><div class="players flex">${player(0)}<span>${r.Score.join(" : ")}</span>${player(1)}</div><div class="playfield"><div id="board"></div></div><div class="panel flex" aria-live="polite"></div><div id="proposal" aria-live="polite"></div><div class="roomactions"><button id="switch">${icon("games")}Switch</button><button id="shuffle">${icon("random")}Random</button><button id="stats">${icon("stats")}Stats</button></div>`;
   social(r, send, icon);
@@ -416,7 +437,7 @@ function render(prev, changed) {
     panel.innerHTML = `<div><strong>${r.Game === "mind" ? r.Points[0] + " / 6 in sync" : r.Winner === 2 ? "It’s a draw!" : r.Winner === me ? "You won!" : "Your partner won!"}</strong><small>${r.Again[1 - me] ? "Rematch requested" : "Round " + (r.Round + 1)}</small></div><button class="primary" ${r.Again[me] ? "disabled" : ""}>${r.Again[me] ? "Waiting…" : "Rematch"}</button>`;
     $(".panel .primary").onclick = () => send("again");
   } else if (r.Game === "ludo" && can && choose) {
-    panel.innerHTML = `<div><strong>Move ${r.Die}</strong><small>Pick a pawn</small></div><div class="moves p${me}">${r.Legal.map((i) => `<button data-move="${i}" aria-label="Move pawn ${i + 1} by ${r.Die}">${i + 1}</button>`).join("")}</div>`;
+    panel.innerHTML = `<div><strong>Move ${r.Die}</strong><small>Numbers show targets</small></div><div class="moves p${me}">${r.Legal.map((i) => `<button data-move="${i}" aria-label="Move pawn ${i + 1} by ${r.Die}">${i + 1}</button>`).join("")}</div>`;
     panel
       .querySelectorAll("[data-move]")
       .forEach((b) => (b.onclick = () => send("move", Number(b.dataset.move))));
@@ -424,6 +445,7 @@ function render(prev, changed) {
     panel.innerHTML = `<div><strong>${turn ? "Your turn" : "Partner’s turn"}</strong><small>${r.Note || (turn ? "Tap to roll" : "Waiting for a move")}</small></div><button class="primary" ${can && !choose ? "" : "disabled"}><span class="die ${changed ? "spin" : ""}">${Array.from({ length: 9 }, (_, i) => '<i style="opacity:' + Number(["", "4", "08", "048", "0268", "02468", "023568"][r.Die || 1].includes(i)) + '"></i>').join("")}</span>${choose || !turn ? "Rolled " + (r.Die || "–") : "Roll dice"}</button>`;
     $(".panel .primary").onclick = () => send("roll");
   }
+  if (r.Game === "ludo") ludoUI(r, prev, send, modal, chime);
 }
 home();
 const code = location.hash.slice(1).toUpperCase();
