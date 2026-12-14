@@ -1,5 +1,7 @@
 import { moreGames, renderMoreGame, moreProgress } from "./more-games.js";
+import { arcade, playArcade } from "./arcade.js";
 export const additions = {
+  ...arcade,
   draw: {
     title: "Draw & Guess",
     time: "5–10 min",
@@ -64,6 +66,7 @@ export function progress(r, i) {
   return r.Points[i] + " pts" + (r.Locked[i] && !r.Reveal ? " · Locked" : "");
 }
 export function custom(board, panel, r, send) {
+  if (arcade[r.Game]) return playArcade(board, panel, r, send);
   if (moreGames[r.Game]) return renderMoreGame(board, panel, r, send);
   const my = r.You === r.Turn,
     active = r.Online.every(Boolean) && r.Winner < 0;

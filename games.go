@@ -214,6 +214,8 @@ func (m *Match) action(i int, c Command, d int) bool {
 		return false
 	}
 	switch m.Game {
+	case "memory":
+		return m.memory(i, c)
 	case "ttt":
 		return i == m.Turn && c.Action == "mark" && m.mark(c.Piece)
 	case "reversi":

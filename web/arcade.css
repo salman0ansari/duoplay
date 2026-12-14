@@ -1,0 +1,56 @@
+#board.arcade {
+  background: radial-gradient(ellipse at 30% 0%, #39305d, #17152c);
+  border: 0.55cqw solid #ffffff19;
+  padding: 3cqw;
+  gap: 1.4cqw;
+  color: #fff;
+  align-content: center;
+  font-size: 4cqw;
+}
+.arcade button {
+  border-radius: 2.7cqw;
+  padding: 0;
+  min-width: 0;
+  min-height: 0;
+  touch-action: manipulation;
+}
+.arcade button:disabled {
+  opacity: 1;
+}
+.arcade button:enabled:active {
+  transform: scale(0.93);
+}
+.arcade h2 {
+  font-size: 6cqw;
+}
+.arcade small {
+  font-size: 3.7cqw;
+}
+.room:has(.arcade) .panel button {
+  padding: 10px 13px;
+  border-radius: 16px;
+  font-size: 15px;
+}
+.arcade .tiles {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 4), 1fr);
+  gap: 1.4cqw;
+  aspect-ratio: 1;
+  width: 100%;
+}
+.arcade .tiles button {
+  font-size: 7cqw;
+  background: #655399;
+  box-shadow: inset 0 -1cqw #15102a33;
+  border: 0.3cqw solid #ffffff25;
+}
+.arcade .tiles .open {
+  background: #fff;
+  color: #27203b;
+}
+.arcade .tiles .red {
+  background: #b93661;
+}
+.arcade .tiles .blue {
+  background: #365bc8;
+}

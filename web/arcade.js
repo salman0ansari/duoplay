@@ -1,0 +1,78 @@
+export const arcade = {};
+const range = (n) => Array.from({ length: n }, (_, i) => i);
+function register(id, title, symbol, color, time, rules, render) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180"><defs><linearGradient id="g" x2=".6" y2="1"><stop stop-color="${color}"/><stop offset="1" stop-color="#151031"/></linearGradient></defs><rect width="180" height="180" rx="32" fill="url(#g)"/><g fill="none" stroke="#fff" opacity=".18"><circle cx="90" cy="90" r="78"/><circle cx="90" cy="90" r="63"/><path d="M0 90H180M90 0V180"/></g><text x="90" y="122" text-anchor="middle" font-size="91">${symbol}</text></svg>`;
+  arcade[id] = {
+    title,
+    time,
+    rules,
+    color,
+    render,
+    art: "data:image/svg+xml," + encodeURIComponent(svg),
+  };
+}
+export function playArcade(board, panel, r, send) {
+  const my = r.Turn === r.You,
+    active = r.Online.every(Boolean) && r.Winner < 0;
+  board.className = "arcade " + r.Game;
+  const label = (heading, detail = "") => {
+    const box = document.createElement("div"),
+      h = document.createElement("strong"),
+      p = document.createElement("small");
+    h.textContent = heading;
+    p.textContent = detail;
+    box.append(h, p);
+    panel.replaceChildren(box);
+  };
+  const button = (root, text, fn, enabled = true) => {
+    const b = document.createElement("button");
+    b.textContent = text;
+    b.disabled = !enabled;
+    b.onclick = fn;
+    root.append(b);
+    return b;
+  };
+  const turn = my ? "Your turn" : "Partner’s turn";
+  label(turn, r.Note);
+  arcade[r.Game].render({
+    board,
+    panel,
+    r,
+    send,
+    my,
+    active,
+    turn,
+    label,
+    button,
+  });
+}
+function memory({ board, panel, r, send, my, active, turn, label, button }) {
+  const tiles = document.createElement("div");
+  tiles.className = "tiles";
+  board.append(tiles);
+  const symbols = ["🍉", "🐳", "🍕", "🐯", "🦋", "🌙", "🥭", "🛵"];
+  for (const i of range(16)) {
+    const n = r.Grid[i];
+    const b = button(
+      tiles,
+      n ? symbols[n - 1] : "✦",
+      () => send("flip", i),
+      active && my && !n && !r.Reveal,
+    );
+    b.className =
+      r.Boxes[i] === 1 ? "red" : r.Boxes[i] === 2 ? "blue" : n ? "open" : "";
+    b.ariaLabel = n ? symbols[n - 1] : "Flip card " + (i + 1);
+  }
+  label(turn, r.Note || "Find the matching pairs");
+  if (r.Reveal && my && active) button(panel, "End turn", () => send("hide"));
+}
+
+register(
+  "memory",
+  "Memory Match",
+  "🦋",
+  "#9763ef",
+  "5–10 min",
+  "Flip two tiles. Matching pairs score a point and another turn. End your turn after a mismatch. Find the most pairs to win.",
+  memory,
+);
