@@ -30,6 +30,7 @@ type rules struct {
 }
 
 var games = map[string]rules{
+	"carrom":  {setup: setupCarrom},
 	"pool":    {setup: setupPool},
 	"escape":  {setup: setupEscape},
 	"song":    {setup: setupGrid},

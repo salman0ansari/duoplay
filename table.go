@@ -163,6 +163,11 @@ func (m *Match) shot(i int, c Command) bool {
 		return false
 	}
 	speed := 1 + length*.0065
+	if m.Game == "carrom" {
+		sunk, _ := m.Table.run(dx*speed/length, dy*speed/length, 600)
+		m.carromResult(i, sunk)
+		return true
+	}
 	sunk, first := m.Table.run(dx*speed/length, dy*speed/length, 900)
 	m.poolResult(i, sunk, first)
 	return true

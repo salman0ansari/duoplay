@@ -228,6 +228,8 @@ func (m *Match) action(i int, c Command, d int) bool {
 		return m.unlock(i, c)
 	case "pool":
 		return m.shot(i, c)
+	case "carrom":
+		return m.carrom(i, c)
 	case "ttt":
 		return i == m.Turn && c.Action == "mark" && m.mark(c.Piece)
 	case "reversi":
