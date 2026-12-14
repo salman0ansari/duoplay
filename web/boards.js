@@ -127,6 +127,7 @@ function pieces(el, r, move, prev, size, point, count) {
       }
       if (path.at(-1) !== v) path.push(v);
       if (count === 4 && v >= 0) {
+        if (v === 56) burst(el, 7, 7, 145 * (path.length - 1), 36);
         const frames = [];
         path.forEach((t, k) => {
           const [x, y] = point(p, t, i);
