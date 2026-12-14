@@ -791,10 +791,11 @@ canvas.drawing {
   color: var(--dim);
   margin-top: 8px;
 }
-#log div {
+#log > div {
+  display: flow-root;
   border-radius: 15px 15px 15px 3px;
   margin: 8px 0;
-  padding: 9px 13px;
+  padding: 8px 12px;
   max-width: 84%;
   width: fit-content;
   background: #413954;
@@ -1146,4 +1147,23 @@ canvas.drawing {
   body:has(.room) header a {
     font-size: 17px;
   }
+}
+
+#log .messageStatus {
+  float: right;
+  white-space: nowrap;
+  margin: 6px 0 -2px 10px;
+  font-size: 11px;
+  line-height: 15px;
+  font-variant-numeric: tabular-nums;
+  color: #dad4ec;
+}
+#log .mine .messageStatus {
+  color: #4a356c;
+}
+#log .tick {
+  font-size: 12px;
+  letter-spacing: -3px;
+  padding-right: 3px;
+  font-weight: 600;
 }

@@ -111,6 +111,11 @@ function receipts() {
   else if (Delivered[You] < incoming.ID) transmit("delivered", incoming.ID);
 }
 document.addEventListener("visibilitychange", receipts);
+const clockFormat = new Intl.DateTimeFormat([], {
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
 function append(r, msg) {
   const item = document.createElement("div"),
     log = $("#log");
@@ -118,12 +123,24 @@ function append(r, msg) {
   item.dataset.id = msg.ID;
   const body = document.createElement("span");
   body.textContent = msg.Text;
+  body.dir = "auto";
   item.append(body);
+  const status = document.createElement("span");
+  status.className = "messageStatus";
+  if (msg.SentAt) {
+    const sent = new Date(msg.SentAt);
+    const time = document.createElement("time");
+    time.dateTime = sent.toISOString();
+    time.textContent = clockFormat.format(sent);
+    time.title = sent.toLocaleString();
+    status.append(time);
+  }
+  item.append(status);
   if (msg.Player === r.You) {
     const tick = document.createElement("b");
     tick.dataset.id = msg.ID;
     tick.className = "tick";
-    item.append(tick);
+    status.append(tick);
   }
   log.append(item);
   if (log.children.length > 80) log.firstChild.remove();
