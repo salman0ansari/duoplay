@@ -1,6 +1,6 @@
 const $ = (s) => document.querySelector(s);
 const faces = ["", "🐯", "🐼", "🦊", "🐸", "🐱", "🐧", "🦁"];
-export function ludoUI(r, prev, send, chime) {
+export function ludoUI(r, prev, send, chime, buzz) {
   for (const i of [0, 1]) {
     const face = $(".player.p" + i + " b");
     face.className = "avatar";
@@ -87,10 +87,18 @@ export function ludoUI(r, prev, send, chime) {
     board.after(banner);
     setTimeout(() => banner.remove(), 1450);
   }
-  if (fresh && navigator.vibrate && localStorage.haptics !== "off") {
-    if (latest.Note === "Captured!") navigator.vibrate([40, 35, 60]);
-    else if (latest.Pawn === -1) navigator.vibrate(25);
-  }
+  if (fresh)
+    buzz(
+      r.Winner >= 0
+        ? [40, 40, 60, 40, 80]
+        : latest.Note === "Captured!"
+          ? [40, 35, 60]
+          : latest.Note === "Home!"
+            ? [25, 35, 45]
+            : latest.Pawn === -1
+              ? 25
+              : 14,
+    );
   if (r.Winner >= 0) {
     const result = document.createElement("div");
     result.className = "victory";
