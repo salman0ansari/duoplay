@@ -94,18 +94,41 @@ export function ludoUI(r, prev, send, chime) {
   if (r.Winner >= 0) {
     const result = document.createElement("div");
     result.className = "victory";
-    const log = r.History || [],
-      mine = log.filter((h) => h.Player === r.Winner);
-    result.innerHTML =
-      "<strong>🏆 " +
-      (r.Winner === r.You ? "You won!" : "Partner won!") +
-      "</strong><span>" +
-      mine.filter((h) => h.Pawn === -1).length +
-      " rolls · " +
-      mine.filter((h) => h.Note === "Captured!").length +
-      " captures · " +
-      mine.filter((h) => h.Pawn === -1 && h.Die === 6).length +
-      " sixes</span>";
+    const title = document.createElement("strong");
+    title.textContent = "🏆 " + r.Names[r.Winner] + " wins!";
+    const caption = document.createElement("span");
+    caption.textContent =
+      r.Winner === r.You
+        ? "All four home. Beautiful finish!"
+        : "All four home. Ready for a rematch?";
+    result.append(title, caption);
+    if (fresh && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      for (let i = 0; i < 75; i++) {
+        const bit = document.createElement("i");
+        bit.style.cssText =
+          "position:fixed;pointer-events:none;top:-16px;width:8px;height:13px;z-index:8;left:" +
+          Math.random() * 100 +
+          "%;background:" +
+          ["#ffcc57", "#ff527c", "#46dcca", "#bf98ff"][i % 4];
+        document.body.append(bit);
+        bit.animate(
+          [
+            { transform: "translate(0,0)" },
+            {
+              transform:
+                "translate(" +
+                (Math.random() - 0.5) * 38 +
+                "vw,110dvh) rotate(800deg)",
+            },
+          ],
+          {
+            duration: 1900 + Math.random() * 1200,
+            delay: Math.random() * 800,
+            easing: "ease-in",
+          },
+        ).onfinish = () => bit.remove();
+      }
+    }
     $("#board").append(result);
   }
 

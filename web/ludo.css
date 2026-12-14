@@ -392,3 +392,14 @@
     animation: win 0.35s both;
   }
 }
+
+.victory {
+  padding: 0 3cqw;
+  grid-template-columns: 100%;
+  text-align: center;
+}
+.victory strong {
+  font-size: 5.6cqw;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
