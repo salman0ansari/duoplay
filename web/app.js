@@ -528,6 +528,7 @@ function render(prev, changed) {
   const ludo = r.Game === "ludo";
   const actions = `<div class="roomactions"><button id="switch">${icon("games")}Switch</button><button id="shuffle">${icon("random")}Random</button><button id="stats">${icon("stats")}Stats</button></div>`;
   main.className = "room";
+  main.classList.toggle("arrive", !prev || prev.Round !== r.Round);
   main.innerHTML = `<div class="roomtitle flex"><a class="back" href="/" aria-label="Lobby">${icon("back")}</a><h2>${games[r.Game].title}</h2>${ludo ? "" : `<button class="back" id="invite" aria-label="Copy invite">${icon("link")}</button>`}</div><div class="players flex">${player(0)}<span>${r.Score.join(" : ")}</span>${player(1)}</div><div class="playfield"><div id="board"></div></div><div class="panel flex" aria-live="polite"></div><div id="proposal" aria-live="polite"></div>${ludo ? "" : actions}`;
   social(r, send, icon);
   $("#chat .pair")?.remove();
