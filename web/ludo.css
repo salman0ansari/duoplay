@@ -127,61 +127,46 @@
   border: 0.6cqw solid var(--color);
 }
 
-.corner {
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 1.1cqw;
-  background: linear-gradient(135deg, #25203f, #17152b);
-  color: #e9e3ff;
-  font-size: 3.2cqw;
-  grid-template-columns: 100%;
-}
-.corner strong {
-  font-size: 4cqw;
-  max-width: 88%;
-  color: color-mix(in srgb, var(--color) 50%, white);
-}
-
 .cube {
   position: relative;
-  width: 9cqw;
-  height: 9cqw;
+  width: 32px;
+  height: 32px;
   transform-style: preserve-3d;
-  margin: 1cqw;
+  display: block;
+  flex: none;
 }
 .cube .die {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  padding: 1cqw;
-  border-radius: 1.4cqw;
+  padding: 4px;
+  border-radius: 7px;
   background: linear-gradient(145deg, white, #dad8f1);
-  box-shadow: inset 0 0 0.8cqw #51447b50;
+  box-shadow: inset 0 0 3px #51447b50;
   backface-visibility: hidden;
 }
 .cube .die i {
-  width: 1.45cqw;
-  height: 1.45cqw;
+  width: 5px;
+  height: 5px;
 }
 .cube .die:nth-child(1) {
-  transform: translateZ(4.5cqw);
+  transform: translateZ(16px);
 }
 .cube .die:nth-child(2) {
-  transform: rotateY(180deg) translateZ(4.5cqw);
+  transform: rotateY(180deg) translateZ(16px);
 }
 .cube .die:nth-child(3) {
-  transform: rotateY(90deg) translateZ(4.5cqw);
+  transform: rotateY(90deg) translateZ(16px);
 }
 .cube .die:nth-child(4) {
-  transform: rotateX(90deg) translateZ(4.5cqw);
+  transform: rotateX(90deg) translateZ(16px);
 }
 .cube .die:nth-child(5) {
-  transform: rotateX(-90deg) translateZ(4.5cqw);
+  transform: rotateX(-90deg) translateZ(16px);
 }
 .cube .die:nth-child(6) {
-  transform: rotateY(-90deg) translateZ(4.5cqw);
+  transform: rotateY(-90deg) translateZ(16px);
 }
 
 #board.ludoBoard button.pawn {
@@ -248,23 +233,25 @@
   }
 }
 
-.corner strong.clock {
-  font-size: 3.7cqw;
+.roomtitle .clock {
+  margin-left: auto;
+  font-size: 16px;
   font-variant-numeric: tabular-nums;
-  color: white;
 }
-.corner strong.urgent {
+.roomtitle .urgent {
   color: #ffad68;
 }
-
-.corner button {
-  border-radius: 4cqw;
-  padding: 1.4cqw 2.8cqw;
-  font-size: 3.4cqw;
-  background: #ffffff13;
-  color: white;
+.roomtitle #pause {
+  border-radius: 20px;
+  padding: 8px 14px;
+  font-size: 14px;
 }
-
+.roomtitle h2 + #pause {
+  margin-left: auto;
+}
+.panel:has(.moves) strong {
+  overflow: visible;
+}
 .target.capture {
   background: #7e2440;
   border-color: #ffe591;
@@ -323,12 +310,6 @@
   background: none;
   outline-color: #361a5c;
   outline-width: 0.4cqw;
-}
-.ludoBoard .corner {
-  overflow: hidden;
-}
-.ludoBoard .corner strong {
-  line-height: 1.2;
 }
 .room:has(.ludoBoard) .player {
   min-width: 0;

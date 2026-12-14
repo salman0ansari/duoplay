@@ -21,7 +21,7 @@ export function ludoUI(r, prev, send, chime) {
           : "Pause";
     pause.onclick = () => send("pause");
     if (paused) $(".panel").textContent = "Game paused";
-    $("#board .corner.p" + (1 - r.Turn)).append(pause);
+    $(".roomtitle").append(pause);
   }
   const board = $("#board");
   board.classList.toggle("hints", localStorage.danger === "on");
@@ -101,11 +101,11 @@ export function ludoUI(r, prev, send, chime) {
       " sixes</span>";
     $("#board").append(result);
   }
-  const corner = $(".corner.p" + r.Turn);
+
   if (r.Deadline) {
     const time = document.createElement("strong");
     time.className = "clock";
-    corner.append(time);
+    $("#pause").before(time);
     const end =
       performance.now() +
       Math.min((r.TimerSeconds || 30) * 1000, r.Deadline - r.ServerTime);
@@ -120,14 +120,17 @@ export function ludoUI(r, prev, send, chime) {
     };
     tick();
   }
-  const cube = document.createElement("div");
+  const die = $(".panel .die"),
+    choice = $(".panel .moves");
+  if (!die && !choice) return;
+  const cube = document.createElement("span");
   cube.className = "cube";
   cube.setAttribute("aria-label", "Die " + (r.Die || "–"));
   const pips = ["", "4", "08", "048", "0268", "02468", "023568"];
   const value = r.Die || 1;
   const rest = [1, 2, 3, 4, 5, 6].filter((n) => n !== value && n !== 7 - value);
   for (const n of [value, 7 - value, ...rest]) {
-    const side = document.createElement("div");
+    const side = document.createElement("span");
     side.className = "die";
     for (let i = 0; i < 9; i++) {
       const dot = document.createElement("i");
@@ -136,7 +139,8 @@ export function ludoUI(r, prev, send, chime) {
     }
     cube.append(side);
   }
-  corner.append(cube);
+  if (die) die.replaceWith(cube);
+  else $(".panel strong").replaceChildren(cube);
   if (
     fresh &&
     latest.Pawn === -1 &&
