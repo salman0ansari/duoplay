@@ -11,6 +11,8 @@ type LudoEvent struct {
 	Note              string
 }
 type Match struct {
+	Rink       *Rink  `json:",omitempty"`
+	Table      *Table `json:",omitempty"`
 	PauseVotes [2]bool
 	History    []LudoEvent `json:",omitempty"`
 	Extra
@@ -29,6 +31,14 @@ type rules struct {
 }
 
 var games = map[string]rules{
+	"hockey":  {setup: setupHockey},
+	"carrom":  {setup: setupCarrom},
+	"pool":    {setup: setupPool},
+	"escape":  {setup: setupEscape},
+	"song":    {setup: setupGrid},
+	"chain":   {setup: setupGrid},
+	"fleet":   {setup: setupFleet},
+	"memory":  {setup: setupMemory},
 	"connect": {setup: setupGrid}, "dots": {setup: setupGrid},
 	"know": {setup: setupQuiz}, "mind": {setup: setupQuiz},
 	"draw": {setup: setupQuiz}, "emoji": {setup: setupQuiz},

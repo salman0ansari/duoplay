@@ -33,6 +33,8 @@ func (r *Room) record() {
 	result := r.Stats[r.Game]
 	result.Matches++
 	switch {
+	case r.Game == "escape":
+		result.Together++
 	case r.Game == "mind":
 		result.Together += r.Points[0]
 	case r.Winner == tie:
@@ -192,6 +194,37 @@ func validateRoom(r *Room) error {
 	}
 	if r.Proposal != "" && (games[r.Proposal].setup == nil || r.From < 0 || r.From > 1) {
 		return errors.New("invalid proposed game")
+	}
+	switch r.Game {
+	case "memory":
+		if len(r.Private.Deck) != 16 || len(r.Line) > 2 {
+			return errors.New("invalid memory deck")
+		}
+		for _, p := range r.Line {
+			if p < 0 || p >= 16 {
+				return errors.New("invalid flipped card")
+			}
+		}
+	case "song":
+		if r.Step > 10 || r.Reveal && songKey(r.Prompt) == "" {
+			return errors.New("invalid song round")
+		}
+	case "escape":
+		if len(r.Private.Deck) != 9 || r.Step > 3 || r.Step == 3 && r.Winner < 0 {
+			return errors.New("invalid escape puzzle")
+		}
+	case "carrom", "pool":
+		count := 16
+		if r.Game == "carrom" {
+			count = 20
+		}
+		if r.Table == nil || len(r.Table.Balls) != count {
+			return errors.New("invalid table")
+		}
+	case "hockey":
+		if r.Rink == nil {
+			return errors.New("missing rink")
+		}
 	}
 	limit := len(r.Grid)
 	if r.Game == "ludo" {

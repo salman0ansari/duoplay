@@ -5,7 +5,7 @@
   </picture>
 </p>
 
-<h3 align="center">Eleven games. One room for two.</h3>
+<h3 align="center">Nineteen games. One room for two.</h3>
 <p align="center">Send one invite, play a few rounds and pick up where you left off.</p>
 
 <p align="center">
@@ -28,12 +28,16 @@
 2. Enter a name and send the link or eight-character room code to your partner.
 3. In games other than Ludo, use **Switch** to suggest a new game, or **Random** to draw one. Once your partner accepts, the new game opens for both of you. The invite and chat stay the same.
 
+**Pair once.** In any two-player room open chat and choose **Pair up**. Your partner accepts in their chat. The lobby then offers **Play** to rejoin or **Choose game** to suggest another game. The server remembers this room for both browser profiles across restarts. Either player can unpair from chat. Unpairing removes the shortcut and keeps room access and chat intact. Clearing browser data loses your seat key.
+
 Tap the speech bubble to chat. Use the emoji buttons below the Ludo board for quick reactions. While chat is closed, dots show when your partner is typing and incoming messages briefly appear at the top. Tap outside chat once to dismiss it safely, then tap again to play. Only a typing signal is shared before you send a message.
 
 - **Chat** shows the local time beside each message. One tick means the server accepted the message, two mean a partner browser acknowledged delivery, and two blue ticks mean the conversation was visible at the latest message. The unread badge counts messages in the retained history.
 - **Reply** by swiping right on a message or using the arrow shown on hover or keyboard focus. Tap the quote to find the original in recent messages.
 - **Ludo** defaults to the Midnight board and a 30-second clock. A turn covers the roll and pawn choice. Expiry passes the turn. Bonus rolls start new turns. Disconnects freeze the clock. Both players must agree to pause and either can resume.
 - **Board controls** show numbered destinations, a lightning bolt for captures and a dashed ring on the latest move. Tap a stack to inspect its pawns.
+
+On browsers supporting vibration, use **How to play** to toggle haptic feedback. Animations respect reduced motion preferences.
 
 Outside Ludo, **Stats** shows wins and draws across completed games for your two browser profiles. Same Mind tracks shared matches separately. Switching away from an unfinished game leaves the record unchanged.
 
@@ -44,6 +48,14 @@ Outside Ludo, **Stats** shows wins and draws across completed games for your two
 
 | Game | How to play |
 | --- | --- |
+| 🎱 8 Ball Pool | Pull back anywhere and release. Clear your group, then pocket the eight. Scratches and incorrect first contact reset the cue ball. |
+| 🪙 Carrom | Slide the striker or pull back elsewhere to shoot. Freestyle scoring gives one per coin, three for the queen and a one-point penalty for a striker foul. |
+| 🏒 Air Hockey | Both tap Ready. Drag on the lower half of the rink. First to five wins. |
+| ⛵ Battleship | Scan a 6×6 sea for nine squares occupied by three randomly placed ships. A hit earns another scan. |
+| ⚡ Chain Reaction | Charge cells and convert neighbors when the cell bursts. Eliminate the opposing color. |
+| 🎙️ Antakshari | Type song titles in the same script. Chain the last letter to the first and review each other’s entries for ten turns. |
+| 🦋 Memory Match | Find the most matching pairs on a shuffled 4×4 board. |
+| 🔐 Escape Room | Share complementary clues in chat to open three locks together on the Night Express. |
 | 🎲 Ludo | Get all four pawns home. Stars and starts are safe. |
 | 🐍 Snakes & Ladders | Reach 100 exactly. Each new match rolls a fresh layout, and reconnecting keeps it. |
 | 🎨 Draw & Guess | Sketch a secret word while your partner guesses live. Trade roles over six rounds. |
