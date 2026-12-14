@@ -337,3 +337,16 @@ dialog input[type="range"] {
   height: 4cqw;
   pointer-events: none;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .room:has(.clock, .ludoBoard) .active {
+    animation: turnGlow 1.6s infinite alternate;
+  }
+}
+@keyframes turnGlow {
+  to {
+    box-shadow:
+      0 0 0 2px var(--color),
+      0 0 16px color-mix(in srgb, var(--color) 40%, transparent);
+  }
+}
