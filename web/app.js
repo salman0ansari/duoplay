@@ -105,6 +105,98 @@ function card(id) {
   const g = games[id];
   return `<button class="card ${id}" style="--accent:${g.color || ""}" data-id="${id}"><div class="art"><i></i><img src="${cover(id)}" alt=""></div><div class="info"><div><h2>${g.title}</h2><div class="meta"><span>${icon("people")}2 players</span><span>${icon("clock")}${g.time}</span></div></div><span class="arrow">${icon("arrow")}</span></div></button>`;
 }
+let requestedGame;
+async function loadDuos(container) {
+  try {
+    const res = await fetch("/duos", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ Key: localStorage.keyID }),
+    });
+    if (!res.ok) throw Error();
+    for (const d of await res.json()) {
+      if (!games[d.Game] || !container.isConnected) continue;
+      const row = document.createElement("div");
+      row.className = "duo";
+      row.innerHTML =
+        "<div><small>Paired with</small><strong>" +
+        esc(d.Partner) +
+        "</strong></div><button>Choose game</button><button>Play</button>";
+      const open = (game) => {
+        requestedGame = game;
+        dialog.close();
+        connect({ Code: d.Code, Name: d.Name });
+      };
+      row.lastChild.onclick = () => open(d.Game);
+      row.querySelector("button").onclick = () => {
+        modal(
+          "<h2>Play with " +
+            esc(d.Partner) +
+            '</h2><p>Choosing a different game sends a suggestion to your partner.</p><div class="selectgame">' +
+            Object.keys(games)
+              .map(
+                (id) =>
+                  '<button data-choice="' +
+                  id +
+                  '"><img src="' +
+                  cover(id) +
+                  '" alt="">' +
+                  games[id].title +
+                  "</button>",
+              )
+              .join("") +
+            "</div>",
+        );
+        dialog
+          .querySelectorAll("[data-choice]")
+          .forEach((b) => (b.onclick = () => open(b.dataset.choice)));
+      };
+      container.append(row);
+    }
+  } catch {
+    if (container.isConnected)
+      container.textContent =
+        "Could not load paired rooms. Use Resume to rejoin.";
+  }
+}
+function pairing(r) {
+  if (!r.Names[1]) return;
+  const votes = r.PairVotes,
+    paired = votes.every(Boolean);
+  const btn = document.createElement("button");
+  btn.className = "pair";
+  btn.textContent = paired
+    ? "Paired · Manage"
+    : votes[r.You]
+      ? "Pairing requested"
+      : votes[1 - r.You]
+        ? "Accept pairing"
+        : "Pair up";
+  btn.disabled = !joined;
+  btn.onclick = () => {
+    const cancel = votes[r.You];
+    modal(
+      "<h2>" +
+        (paired ? "Your duo" : cancel ? "Pending request" : "Pair up?") +
+        "</h2><p>" +
+        esc(r.Names[1 - r.You]) +
+        " and you can reopen this room from the lobby on these browsers. Either player can unpair. Your room and chat stay available.</p><button class='primary' id='pairConfirm'>" +
+        (paired
+          ? "Unpair"
+          : cancel
+            ? "Cancel request"
+            : votes[1 - r.You]
+              ? "Accept pairing"
+              : "Send request") +
+        "</button>",
+    );
+    $("#pairConfirm").onclick = () => {
+      send(cancel ? "unpair" : "pair");
+      dialog.close();
+    };
+  };
+  $("#chat .flex strong").after(btn);
+}
 function home() {
   main.className = "home";
   $("#bubble")?.remove();
@@ -116,6 +208,7 @@ function home() {
   );
 
   main.innerHTML = `<div class="intro"><div><h1>Pick a game</h1><p>${Object.keys(games).length} games. Just the two of you.</p></div><div class="actions"><button id="random">${icon("random")}Surprise me</button><button class="join">${icon("join")}Join with code</button></div></div>
+ <div id="duos"></div>
  ${saved.length ? `<div class="resume"><a href="/#${saved[0].code}"><img src="${cover(saved[0].game)}" alt=""><div><strong>Resume · ${games[saved[0].game].title}</strong><small>${esc(saved[0].names)} · ${saved[0].code}</small></div>${icon("arrow")}</a>${saved.length > 1 ? '<button id="rooms">My rooms</button>' : ""}</div>` : ""}<div class="cards featured" role="group" aria-label="Featured games">${featured.map(card).join("")}</div>
  <h2 class="gallery-title" id="more">More games</h2>
  <div class="cards gallery" role="group" aria-labelledby="more">${Object.keys(
@@ -124,6 +217,7 @@ function home() {
    .filter((id) => !featured.includes(id))
    .map(card)
    .join("")}</div>`;
+  loadDuos($("#duos"));
   $("#random").onclick = () => entry(randomGame(games));
   if ($("#rooms"))
     $("#rooms").onclick = () =>
@@ -271,6 +365,7 @@ function connect(hello) {
       return;
     }
     if (r.Error) {
+      requestedGame = null;
       if (r.Error.includes("expired"))
         localStorage.duoRooms = JSON.stringify(
           JSON.parse(localStorage.duoRooms || "[]").filter(
@@ -311,6 +406,12 @@ function connect(hello) {
     const prev = state;
     state = r;
     render(prev, changed);
+    if (requestedGame) {
+      const id = requestedGame;
+      requestedGame = null;
+      if (id !== r.Game && r.PairVotes.every(Boolean) && !r.Proposal)
+        send("switch", 0, "", id);
+    }
   };
   sock.onclose = disconnect;
 }
@@ -393,6 +494,8 @@ function render(prev, changed) {
   main.className = "room";
   main.innerHTML = `<div class="roomtitle flex"><a class="back" href="/" aria-label="Lobby">${icon("back")}</a><h2>${games[r.Game].title}</h2>${ludo ? "" : `<button class="back" id="invite" aria-label="Copy invite">${icon("link")}</button>`}</div><div class="players flex">${player(0)}<span>${r.Score.join(" : ")}</span>${player(1)}</div><div class="playfield"><div id="board"></div></div><div class="panel flex" aria-live="polite"></div><div id="proposal" aria-live="polite"></div>${ludo ? "" : actions}`;
   social(r, send, icon);
+  $("#chat .pair")?.remove();
+  pairing(r);
   if (!ludo) {
     $("#switch").onclick = () => switcher(r, games, modal, send);
     $("#shuffle").onclick = () => switcher(r, games, modal, send, true);
