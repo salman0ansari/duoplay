@@ -1,6 +1,6 @@
 const $ = (s) => document.querySelector(s);
 const faces = ["", "🐯", "🐼", "🦊", "🐸", "🐱", "🐧", "🦁"];
-export function ludoUI(r, prev, send, chime) {
+export function ludoUI(r, prev, send, chime, buzz) {
   for (const i of [0, 1]) {
     const face = $(".player.p" + i + " b");
     face.className = "avatar";
@@ -80,25 +80,63 @@ export function ludoUI(r, prev, send, chime) {
               : [560];
     tones.forEach((hz, i) => setTimeout(() => chime(hz), i * 90));
   }
-  if (fresh && navigator.vibrate && localStorage.haptics !== "off") {
-    if (latest.Note === "Captured!") navigator.vibrate([40, 35, 60]);
-    else if (latest.Pawn === -1) navigator.vibrate(25);
+  if (fresh && latest.Pawn === -1 && r.Die === 6 && r.Sixes > 0) {
+    const banner = document.createElement("strong");
+    banner.className = "streak";
+    banner.textContent = r.Sixes === 2 ? "Double six!" : "Lucky six!";
+    board.after(banner);
+    setTimeout(() => banner.remove(), 1450);
   }
+  if (fresh)
+    buzz(
+      r.Winner >= 0
+        ? [40, 40, 60, 40, 80]
+        : latest.Note === "Captured!"
+          ? [40, 35, 60]
+          : latest.Note === "Home!"
+            ? [25, 35, 45]
+            : latest.Pawn === -1
+              ? 25
+              : 14,
+    );
   if (r.Winner >= 0) {
     const result = document.createElement("div");
     result.className = "victory";
-    const log = r.History || [],
-      mine = log.filter((h) => h.Player === r.Winner);
-    result.innerHTML =
-      "<strong>🏆 " +
-      (r.Winner === r.You ? "You won!" : "Partner won!") +
-      "</strong><span>" +
-      mine.filter((h) => h.Pawn === -1).length +
-      " rolls · " +
-      mine.filter((h) => h.Note === "Captured!").length +
-      " captures · " +
-      mine.filter((h) => h.Pawn === -1 && h.Die === 6).length +
-      " sixes</span>";
+    const title = document.createElement("strong");
+    title.textContent = "🏆 " + r.Names[r.Winner] + " wins!";
+    const caption = document.createElement("span");
+    caption.textContent =
+      r.Winner === r.You
+        ? "All four home. Beautiful finish!"
+        : "All four home. Ready for a rematch?";
+    result.append(title, caption);
+    if (fresh && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      for (let i = 0; i < 75; i++) {
+        const bit = document.createElement("i");
+        bit.style.cssText =
+          "position:fixed;pointer-events:none;top:-16px;width:8px;height:13px;z-index:8;left:" +
+          Math.random() * 100 +
+          "%;background:" +
+          ["#ffcc57", "#ff527c", "#46dcca", "#bf98ff"][i % 4];
+        document.body.append(bit);
+        bit.animate(
+          [
+            { transform: "translate(0,0)" },
+            {
+              transform:
+                "translate(" +
+                (Math.random() - 0.5) * 38 +
+                "vw,110dvh) rotate(800deg)",
+            },
+          ],
+          {
+            duration: 1900 + Math.random() * 1200,
+            delay: Math.random() * 800,
+            easing: "ease-in",
+          },
+        ).onfinish = () => bit.remove();
+      }
+    }
     $("#board").append(result);
   }
 
@@ -147,16 +185,44 @@ export function ludoUI(r, prev, send, chime) {
     r.Die &&
     !matchMedia("(prefers-reduced-motion: reduce)").matches
   )
-    cube.animate(
-      [
-        {
-          transform:
-            "perspective(400px) rotateX(-540deg) rotateY(450deg) scale(.75)",
-        },
-        {
-          transform: "perspective(400px) rotateX(0deg) rotateY(0deg) scale(1)",
-        },
-      ],
-      { duration: 560, easing: "ease-out" },
-    );
+    tumble(cube, board);
+}
+
+function tumble(cube, board) {
+  const flying = cube.cloneNode(true),
+    rect = board.getBoundingClientRect(),
+    end = cube.getBoundingClientRect();
+  flying.setAttribute("aria-hidden", "true");
+  flying.style.cssText =
+    "position:fixed;left:0;top:0;pointer-events:none;z-index:4";
+  document.body.append(flying);
+  const dx = end.left - rect.left - rect.width * 0.2,
+    dy = end.top - rect.top - rect.height * 0.32;
+  const keys = [];
+  for (let j = 0; j <= 48; j++) {
+    const t = j / 48,
+      u = 1 - (1 - t) ** 2;
+    const height = Math.abs(Math.sin(3 * Math.PI * t)) * (1 - t) ** 2;
+    const x = end.left - dx * (1 - u),
+      y = end.top - dy * (1 - u) - height * rect.width * 0.23;
+    keys.push({
+      transform:
+        "translate3d(" +
+        x +
+        "px," +
+        y +
+        "px,0) perspective(440px) rotateX(" +
+        720 * u +
+        "deg) rotateY(" +
+        360 * u +
+        "deg) scale(" +
+        (1 + height * 0.8) +
+        ")",
+    });
+  }
+  cube.style.visibility = "hidden";
+  flying.animate(keys, 780).finished.finally(() => {
+    flying.remove();
+    cube.style.visibility = "";
+  });
 }

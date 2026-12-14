@@ -1,17 +1,59 @@
 #board.ludoBoard .pawn {
-  border: 0.28cqw solid #fff9;
+  background: none;
+  border: none;
+  box-shadow: none;
+  overflow: visible;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+}
+#board.ludoBoard .pawn .piece {
+  position: absolute;
+  width: 100%;
+  height: 130%;
+  bottom: -10%;
+  left: 0;
+  z-index: -1;
+  filter: drop-shadow(0 0.45cqw 0.32cqw #130b3959);
+  pointer-events: none;
+}
+.piece:before,
+.piece:after,
+.piece i {
+  content: "";
+  position: absolute;
+  display: block;
+}
+.piece:before {
+  inset: 25% 12% 14%;
+  clip-path: polygon(34% 0, 66% 0, 74% 55%, 100% 99%, 0 99%, 26% 55%);
   background:
-    radial-gradient(ellipse at 32% 20%, #fffd, transparent 24%),
-    radial-gradient(
-      circle at 40% 36%,
-      color-mix(in srgb, var(--color), white 23%),
-      var(--color) 45%,
-      color-mix(in srgb, var(--color), #180f37 56%) 76%
-    );
+    linear-gradient(90deg, #0006, #fff4 33%, transparent 55%, #0007),
+    var(--color);
+}
+.piece:after {
+  width: 66%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  top: 0;
+  left: 17%;
+  background:
+    radial-gradient(circle at 30% 20%, white, transparent 20%),
+    radial-gradient(circle at 38% 30%, #fff3 10%, transparent 43%, #0006 74%),
+    var(--color);
   box-shadow:
-    inset 0 -0.45cqw 0.4cqw #10062c45,
-    0 0.65cqw color-mix(in srgb, var(--color), black 32%),
-    0 1cqw 1cqw #19063170;
+    inset 0 1px #fffa,
+    0 0.22cqw 0.3cqw #2311316b;
+}
+.piece i {
+  inset: 71% 4% 2%;
+  border-radius: 50% / 38%;
+  background:
+    linear-gradient(90deg, #0004, #fff5 28%, transparent 55%, #0006),
+    var(--color);
+  box-shadow:
+    inset 0 1px #fff9,
+    inset 0 -0.42cqw #17063455;
 }
 .ludoBoard .base {
   background: linear-gradient(145deg, #fff2, #10042818), var(--color);
@@ -327,4 +369,37 @@
 
 .room:has(.ludoBoard) .roomtitle {
   justify-content: flex-start;
+}
+
+.streak {
+  position: absolute;
+  top: 43%;
+  left: 50%;
+  translate: -50% -50%;
+  background: #201735eb;
+  color: #ffe7a1;
+  border: 1px solid #ffdc6c;
+  border-radius: 24px;
+  padding: 8px 16px;
+  pointer-events: none;
+  z-index: 3;
+}
+.playfield:has(.streak) {
+  position: relative;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .streak {
+    animation: win 0.35s both;
+  }
+}
+
+.victory {
+  padding: 0 3cqw;
+  grid-template-columns: 100%;
+  text-align: center;
+}
+.victory strong {
+  font-size: 5.6cqw;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }

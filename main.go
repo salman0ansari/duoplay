@@ -23,6 +23,8 @@ import (
 var assets embed.FS
 
 type Room struct {
+	skating         bool
+	PairVotes       [2]bool
 	TimerSeconds    int
 	Deadline        int64
 	Remaining       int64
@@ -205,6 +207,7 @@ func admit(c Command, p *peer) (*Room, int, string) {
 			}
 			r.peers[i][p] = struct{}{}
 			r.Online[i] = true
+			r.startHockey()
 			r.syncClock(false)
 			r.persist()
 			r.emit(nil)
@@ -225,15 +228,21 @@ func (r *Room) view(i int) any {
 	if r.Game == "draw" && (i == r.Turn || r.Reveal) {
 		word = r.Private.Answer
 	}
+	var frames [][][2]int
+	if r.Table != nil {
+		frames = r.Table.Motion
+	}
 	return struct {
 		*Room
+		Motion     [][][2]int `json:",omitempty"`
+		Fleet      [36]int
 		ServerTime int64
 		You        int
 		Choices    [2]string
 		Word       string
 		Totals     map[string]Record
 		SaveError  bool
-	}{r, time.Now().UnixMilli(), i, choices, word, r.totals(), r.Unsaved}
+	}{r, frames, r.Private.Fleets[i], time.Now().UnixMilli(), i, choices, word, r.totals(), r.Unsaved}
 }
 func (r *Room) emit(event any) {
 	for i, peers := range r.peers {
@@ -311,7 +320,7 @@ func (r *Room) play(i int, c Command) bool {
 			return false
 		}
 		// Simultaneous answers and drawing guesses have their own question guard.
-		if c.Rev != r.Rev && c.Action != "answer" && c.Action != "guess" && c.Action != "clear" {
+		if c.Rev != r.Rev && !(r.Game == "hockey" && c.Action == "ready") && c.Action != "answer" && c.Action != "guess" && c.Action != "clear" {
 			return false
 		}
 		d, err := rand.Int(rand.Reader, big.NewInt(6))
@@ -331,6 +340,19 @@ func (r *Room) play(i int, c Command) bool {
 func (r *Room) handle(i int, c Command) bool {
 	text := strings.TrimSpace(c.Text)
 	switch c.Action {
+	case "skate":
+		return r.skate(i, c)
+	case "pair", "unpair":
+		if r.Names[1] == "" {
+			return false
+		}
+		if c.Action == "unpair" {
+			r.PairVotes = [2]bool{}
+		} else {
+			r.PairVotes[i] = true
+		}
+		r.persist()
+		r.emit(nil)
 	case "pause":
 		if r.Game != "ludo" || r.Winner >= 0 || r.Round != c.Round || !r.Online[0] || !r.Online[1] {
 			return false
@@ -436,10 +458,14 @@ func (r *Room) handle(i int, c Command) bool {
 		if !r.play(i, c) {
 			return false
 		}
+		r.startHockey()
 		if r.Round != before || c.Action == "move" || (c.Action == "roll" && len(r.Legal) == 0) {
 			r.syncClock(true)
 		}
 		r.persist()
+		if r.Table != nil {
+			defer func() { r.Table.Motion = nil }()
+		}
 		// Avoid interrupting a live pointer stroke when the partner guesses.
 		if c.Action == "guess" && !r.Reveal {
 			r.emit(map[string]any{"Guess": r.LastGuess, "Rev": r.Rev, "SaveError": r.Unsaved})
@@ -540,6 +566,7 @@ func main() {
 	}
 	root, _ := fs.Sub(assets, "web")
 	http.HandleFunc("/live", live)
+	http.HandleFunc("/duos", duos)
 	http.Handle("/", http.FileServer(http.FS(root)))
 	port := os.Getenv("PORT")
 	if port == "" {
@@ -568,4 +595,40 @@ func (r *Room) chatUpdate(msg *Message) {
 			}
 		}
 	}
+}
+
+// Recover the mutually paired rooms of this browser, even if its recent list
+// has rolled over. Never send the other player's credential to the client.
+func duos(w http.ResponseWriter, req *http.Request) {
+	w.Header().Set("Cache-Control", "no-store")
+	w.Header().Set("Content-Type", "application/json")
+	var input struct{ Key string }
+	if req.Method != "POST" || json.NewDecoder(http.MaxBytesReader(w, req.Body, 512)).Decode(&input) != nil || len(input.Key) < 32 || len(input.Key) > 80 {
+		w.WriteHeader(400)
+		return
+	}
+	digest := sha256.Sum256([]byte(input.Key))
+	key := hex.EncodeToString(digest[:])
+	mu.RLock()
+	var candidates []*Room
+	for _, r := range rooms {
+		if r.keys[0] == key || r.keys[1] == key {
+			candidates = append(candidates, r)
+		}
+	}
+	mu.RUnlock()
+	type duo struct{ Code, Name, Partner, Game string }
+	result := []duo{}
+	for _, r := range candidates {
+		r.update.Lock()
+		if r.PairVotes == [2]bool{true, true} {
+			i := 0
+			if r.keys[1] == key {
+				i = 1
+			}
+			result = append(result, duo{r.Code, r.Names[i], r.Names[1-i], r.Game})
+		}
+		r.update.Unlock()
+	}
+	json.NewEncoder(w).Encode(result)
 }

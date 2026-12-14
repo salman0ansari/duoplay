@@ -125,6 +125,11 @@ function pieces(el, r, move, prev, size, point, count) {
         })
       )
         b.classList.add("exposed");
+      if (count === 4)
+        b.insertAdjacentHTML(
+          "beforeend",
+          '<span class="piece" aria-hidden="true"><i></i></span>',
+        );
       el.append(b);
       const before = prev?.Pieces[p][i];
       if (
@@ -163,13 +168,29 @@ function pieces(el, r, move, prev, size, point, count) {
             transform: "translateY(0)",
           });
         });
-        b.animate(frames, { duration: 145 * (path.length - 1) });
+        const capture = r.Note === "Captured!";
+        if (capture)
+          frames.forEach(
+            (f, i) => (f.offset = (i / (frames.length - 1)) ** 1.5),
+          );
+        b.animate(frames, {
+          duration: 145 * (path.length - 1) + (capture ? 340 : 0),
+        });
         return;
       }
       if (count === 4 && v < 0) {
         const [x, y] = point(p, before, i);
-        const delay = r.Die * 145;
+        const delay = r.Die * 145 + 340;
         burst(el, x, y, delay, 10);
+        b.querySelector(".piece").animate(
+          [
+            { rotate: "0deg" },
+            { rotate: "-22deg" },
+            { rotate: "22deg" },
+            { rotate: "0deg" },
+          ],
+          { duration: 140, iterations: 3, delay: delay - 100 },
+        );
         b.animate(
           [
             {
@@ -185,7 +206,7 @@ function pieces(el, r, move, prev, size, point, count) {
             },
             { left: b.style.left, top: b.style.top, scale: 1 },
           ],
-          { delay, duration: 490, fill: "backwards", easing: "ease-in-out" },
+          { delay, duration: 730, fill: "backwards", easing: "ease-in-out" },
         );
         return;
       }
