@@ -220,6 +220,18 @@ function ludo(el, r, move, prev) {
     corner.querySelector("strong").textContent = r.Names[i] || "Open seat";
   }
   pieces(el, r, move, prev, 15, pos, 4);
+  const last = r.History?.findLast((h) => h.Pawn >= 0);
+  if (last) {
+    const [x, y] = pos(
+      last.Player,
+      last.Pieces[last.Player][last.Pawn],
+      last.Pawn,
+    );
+    const ring = document.createElement("span");
+    ring.className = "lastMove p" + last.Player;
+    ring.style.gridArea = y + 1 + "/" + (x + 1);
+    el.append(ring);
+  }
   if (move) {
     const targets = new Map();
     for (const i of r.Legal) {
