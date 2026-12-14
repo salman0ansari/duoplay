@@ -226,3 +226,23 @@ register(
   "Type a song title. Your partner accepts or rejects it. The last letter of the last accepted title starts the next song. Use the same script. No repeats. Most accepted songs in ten turns wins.",
   song,
 );
+function escapeRoom({ board, r, active, send, label }) {
+  line(board, "small", "NIGHT EXPRESS  /  " + r.Step + " OF 3 OPEN");
+  line(board, "h2", r.Prompt);
+  line(board, "p", r.Choices[r.You]);
+  label("Share clues in chat", r.Note || "Your partner holds the other half");
+  if (active) {
+    form(board, "3-digit code", (text) => send("unlock", 0, text), 3);
+    board.querySelector("input").inputMode = "numeric";
+  }
+}
+
+register(
+  "escape",
+  "Escape Room",
+  "🔐",
+  "#208a82",
+  "5–10 min",
+  "Escape the Night Express together. Each partner gets a different clue. Share clues in chat and enter the three codes together. Keep any leading zero.",
+  escapeRoom,
+);

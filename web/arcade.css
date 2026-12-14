@@ -112,3 +112,17 @@
   width: 52px;
   flex: none;
 }
+#board.escape {
+  background: radial-gradient(ellipse at bottom, #215656, #0d1b2b);
+  border-color: #447675;
+}
+.escape small {
+  color: #eec78b;
+  letter-spacing: 0.15em;
+}
+.escape p {
+  line-height: 1.5;
+  padding: 3cqw;
+  border: 1px dashed #eec78b88;
+  border-radius: 12px;
+}
