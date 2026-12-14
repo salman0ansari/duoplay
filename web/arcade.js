@@ -76,3 +76,46 @@ register(
   "Flip two tiles. Matching pairs score a point and another turn. End your turn after a mismatch. Find the most pairs to win.",
   memory,
 );
+function fleet({ board, panel, r, send, my, active, turn, label, button }) {
+  const tiles = document.createElement("div");
+  tiles.className = "tiles";
+  tiles.style.setProperty("--cols", 6);
+  board.append(tiles);
+  let own = false;
+  const toggle = button(panel, "My fleet", () => {
+    own = !own;
+    draw();
+  });
+  function draw() {
+    toggle.textContent = own ? "Back to sea" : "My fleet";
+    tiles.replaceChildren();
+    for (const i of range(36)) {
+      const mark = r.Scans[own ? 1 - r.You : r.You][i];
+      const ship = own && r.Fleet[i];
+      const cell = button(
+        tiles,
+        mark > 0 ? "✹" : mark < 0 ? "·" : ship ? "◆" : "",
+        () => send("scan", i),
+        active && my && !own && !mark,
+      );
+      cell.className = mark > 0 ? "red" : ship ? "blue" : mark ? "water" : "";
+      cell.ariaLabel =
+        "ABCDEF"[i % 6] +
+        (Math.floor(i / 6) + 1) +
+        " " +
+        (mark > 0 ? "hit" : mark ? "miss" : ship ? "ship" : "unexplored");
+    }
+  }
+  label(turn, r.Note || "Find all 9 ship squares");
+  draw();
+}
+
+register(
+  "fleet",
+  "Battleship",
+  "⛵",
+  "#1383a9",
+  "5–10 min",
+  "Your three ships occupy 4, 3 and 2 squares on a private grid. Scan the other sea. Hits give another scan. Find all nine squares to win.",
+  fleet,
+);

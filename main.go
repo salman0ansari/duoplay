@@ -228,13 +228,14 @@ func (r *Room) view(i int) any {
 	}
 	return struct {
 		*Room
+		Fleet      [36]int
 		ServerTime int64
 		You        int
 		Choices    [2]string
 		Word       string
 		Totals     map[string]Record
 		SaveError  bool
-	}{r, time.Now().UnixMilli(), i, choices, word, r.totals(), r.Unsaved}
+	}{r, r.Private.Fleets[i], time.Now().UnixMilli(), i, choices, word, r.totals(), r.Unsaved}
 }
 func (r *Room) emit(event any) {
 	for i, peers := range r.peers {
