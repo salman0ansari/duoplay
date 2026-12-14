@@ -833,14 +833,32 @@ canvas.drawing {
   bottom: 18%;
   font-size: 56px;
   pointer-events: none;
-  animation: float 1.9s both;
+  animation: float 4s linear both;
   z-index: 6;
 }
 @keyframes float {
-  to {
-    bottom: 70%;
+  0% {
+    transform: translateY(0) rotate(0deg);
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-52dvh) rotate(15deg);
     opacity: 0;
-    rotate: 15deg;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reaction {
+    animation-name: reactionFade;
+  }
+  @keyframes reactionFade {
+    75% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
   }
 }
 @media (max-width: 700px) {

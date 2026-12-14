@@ -258,7 +258,7 @@ export function event(r, data) {
     e.textContent = data.Reaction.Text;
     e.style.left = data.Reaction.Player ? "68%" : "32%";
     ($("#chatLayer").open ? $("#chatLayer") : document.body).append(e);
-    setTimeout(() => e.remove(), 1900);
+    e.onanimationend = e.onanimationcancel = () => e.remove();
   }
 }
 export function social(r, send, icon) {
