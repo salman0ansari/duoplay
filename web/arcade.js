@@ -119,3 +119,45 @@ register(
   "Your three ships occupy 4, 3 and 2 squares on a private grid. Scan the other sea. Hits give another scan. Find all nine squares to win.",
   fleet,
 );
+
+function chain({ board, r, send, my, active, turn, label, button }) {
+  const tiles = document.createElement("div");
+  tiles.className = "tiles";
+  tiles.style.setProperty("--cols", 6);
+  board.append(tiles);
+  for (const i of range(36)) {
+    const n = r.Grid[i],
+      capacity = 4 - Number([0, 5].includes(i % 6)) - Number(i < 6 || i >= 30);
+    const cell = button(
+      tiles,
+      "●".repeat(Math.abs(n)),
+      () => send("charge", i),
+      active && my && n * (1 - 2 * r.You) >= 0,
+    );
+    cell.ariaLabel = "Cell " + (i + 1) + ", " + Math.abs(n) + " of " + capacity;
+    cell.className = n > 0 ? "red" : n < 0 ? "blue" : "";
+    if (Math.abs(n) === capacity - 1) cell.classList.add("critical");
+    if (
+      r.Line?.includes(i) &&
+      !matchMedia("(prefers-reduced-motion:reduce)").matches
+    )
+      cell.animate(
+        [
+          { scale: 0.65, filter: "brightness(2)" },
+          { scale: 1, filter: "brightness(1)" },
+        ],
+        400,
+      );
+  }
+  label(turn, "Burst at 2 in corners, 3 on edges, 4 inside");
+}
+
+register(
+  "chain",
+  "Chain Reaction",
+  "⚡",
+  "#cf507c",
+  "5–10 min",
+  "Add a dot to an empty square or your own. A full cell bursts into its neighbors and converts their dots. Eliminate the other color to win.",
+  chain,
+);

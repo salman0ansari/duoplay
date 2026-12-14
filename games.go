@@ -220,6 +220,8 @@ func (m *Match) action(i int, c Command, d int) bool {
 		return m.memory(i, c)
 	case "fleet":
 		return m.fleet(i, c)
+	case "chain":
+		return m.chain(i, c)
 	case "ttt":
 		return i == m.Turn && c.Action == "mark" && m.mark(c.Piece)
 	case "reversi":

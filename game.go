@@ -29,6 +29,7 @@ type rules struct {
 }
 
 var games = map[string]rules{
+	"chain":   {setup: setupGrid},
 	"fleet":   {setup: setupFleet},
 	"memory":  {setup: setupMemory},
 	"connect": {setup: setupGrid}, "dots": {setup: setupGrid},
