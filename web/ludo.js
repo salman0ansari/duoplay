@@ -7,7 +7,7 @@ export function ludoUI(r, prev, send, chime) {
     face.textContent =
       faces[r.Avatars[i]] || Array.from(r.Names[i])[0]?.toUpperCase() || "?";
   }
-  $("#board").dataset.theme = localStorage.boardTheme || "Classic";
+  $("#board").dataset.theme = localStorage.boardTheme || "Midnight";
   if (r.Winner < 0 && r.Online.every(Boolean)) {
     const paused = r.PauseVotes.every(Boolean);
     const pause = document.createElement("button");
