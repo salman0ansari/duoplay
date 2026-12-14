@@ -106,9 +106,14 @@ export function ludoUI(r, prev, send, chime) {
     const time = document.createElement("strong");
     time.className = "clock";
     corner.append(time);
-    const end = performance.now() + r.Deadline - r.ServerTime;
+    const end =
+      performance.now() +
+      Math.min((r.TimerSeconds || 30) * 1000, r.Deadline - r.ServerTime);
     const tick = () => {
-      const seconds = Math.max(0, Math.ceil((end - performance.now()) / 1000));
+      const seconds = Math.max(
+        0,
+        Math.ceil(Math.floor(end - performance.now()) / 1000),
+      );
       time.textContent = seconds + "s";
       time.classList.toggle("urgent", seconds <= 5);
       if (time.isConnected && seconds) setTimeout(tick, 250);
