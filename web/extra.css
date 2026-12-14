@@ -1312,3 +1312,47 @@ canvas.drawing {
     padding: 8px;
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .home .intro,
+  .home .cards,
+  .room.arrive .playfield,
+  .room.arrive .players,
+  dialog[open]:not(#chatLayer),
+  #chatLayer[open] #chat,
+  #log > div:last-child,
+  #chatPreview:not(:empty) {
+    animation: arrive 0.22s ease-out both;
+  }
+  .player {
+    transition:
+      background-color 0.24s,
+      border-color 0.24s;
+  }
+  .arcade .tiles button.open {
+    animation: turnCard 0.24s ease-out;
+  }
+  .roomactions button:active,
+  .quick button:active,
+  .card:active {
+    scale: 0.96;
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0.25;
+      translate: 0 7px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+  @keyframes turnCard {
+    from {
+      transform: rotateY(60deg);
+    }
+    to {
+      transform: rotateY(0);
+    }
+  }
+}
