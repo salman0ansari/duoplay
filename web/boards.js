@@ -126,6 +126,29 @@ function pieces(el, r, move, prev, size, point, count) {
         for (let t = before + 1; t < v; t++) path.push(t);
       }
       if (path.at(-1) !== v) path.push(v);
+      if (count === 4 && v >= 0) {
+        const frames = [];
+        path.forEach((t, k) => {
+          const [x, y] = point(p, t, i);
+          if (k) {
+            const [a, c] = point(p, path[k - 1], i);
+            frames.push({
+              left: (100 * ((a + x) / 2 + 0.5 + dx)) / size + "%",
+              top: (100 * ((c + y) / 2 + 0.5 + dy)) / size + "%",
+              scale: 1.28,
+              transform: "translateY(-26%)",
+            });
+          }
+          frames.push({
+            left: (100 * (x + 0.5 + dx)) / size + "%",
+            top: (100 * (y + 0.5 + dy)) / size + "%",
+            scale: 1,
+            transform: "translateY(0)",
+          });
+        });
+        b.animate(frames, { duration: 145 * (path.length - 1) });
+        return;
+      }
       b.animate(
         path.map((t) => {
           const [a, c] = point(p, t, i);
