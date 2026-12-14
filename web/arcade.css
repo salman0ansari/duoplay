@@ -76,3 +76,39 @@
   outline: 2px solid #ffdc78;
   outline-offset: -3px;
 }
+#board.song,
+#board.escape {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 4cqw;
+  text-align: center;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  padding: 5cqw;
+}
+#board.song {
+  background: radial-gradient(ellipse at top, #843162, #241634);
+}
+#board.song p {
+  font-size: 3.6cqw;
+  color: #ffd8e9;
+}
+.entry {
+  display: flex;
+  width: 100%;
+  gap: 8px;
+}
+.entry input {
+  margin: 0;
+  min-width: 0;
+  padding: 12px;
+}
+.entry button {
+  background: #d7baff;
+  color: #201638;
+  font-size: 24px;
+  width: 52px;
+  flex: none;
+}
