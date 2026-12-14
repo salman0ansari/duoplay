@@ -9,7 +9,6 @@
 #proposal,
 .answer,
 .pens,
-.reactions,
 #chat form,
 .record {
   display: flex;
@@ -776,22 +775,6 @@ canvas.drawing {
   #chat .flex {
     padding-bottom: 2px;
   }
-  #chat .reactions {
-    margin: 0;
-  }
-}
-.reactions {
-  justify-content: space-between;
-  gap: 1px;
-  margin: 8px 0;
-}
-.reactions button {
-  font-size: 21px;
-  background: none;
-  border: 0;
-  padding: 4px;
-  min-height: 40px;
-  flex: 1;
 }
 #log {
   flex: 1;
@@ -895,9 +878,6 @@ canvas.drawing {
   }
   .roomactions {
     margin-top: 9px;
-  }
-  .reactions {
-    margin: 3px 0;
   }
   #chat input {
     padding: 10px;
@@ -1052,9 +1032,6 @@ canvas.drawing {
     gap: 4px;
     font-size: 13px;
   }
-  .reactions {
-    margin: 3px 0;
-  }
   #board.draw {
     padding: 7px;
     gap: 5px;
@@ -1151,73 +1128,15 @@ canvas.drawing {
   position: static;
 }
 
-#log small {
-  color: inherit;
-  opacity: 0.8;
-  font-size: 11px;
-  text-align: right;
-}
-
 .tick {
+  display: inline-block;
+  font-size: 12px;
+  margin-left: 5px;
   letter-spacing: -2px;
   padding-right: 2px;
 }
 .tick[title="Seen"] {
   color: #003ab0;
-}
-
-#log > div {
-  touch-action: manipulation;
-}
-#log small {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-#log small button {
-  border: none;
-  background: none;
-  color: inherit;
-  font-size: 15px;
-  padding: 2px 4px;
-}
-#log .heart {
-  margin-right: auto;
-}
-
-#log > div {
-  touch-action: pan-y pinch-zoom;
-}
-#log {
-  overflow-x: hidden;
-}
-#reply:not([hidden]) {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-#reply button {
-  font-size: 20px;
-  border-radius: 50%;
-  width: 32px;
-  height: 32px;
-}
-.quote,
-#reply strong {
-  display: block;
-  max-width: 100%;
-  font-size: 13px;
-  padding: 6px 9px;
-  border: 0;
-  border-left: 3px solid currentColor;
-  background: #0001;
-  border-radius: 6px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  margin-bottom: 4px;
-  text-align: left;
 }
 
 @media (max-width: 360px) and (orientation: portrait) {

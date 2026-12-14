@@ -28,10 +28,9 @@
 2. Enter a name and send the link or eight-character room code to your partner.
 3. In games other than Ludo, use **Switch** to suggest a new game, or **Random** to draw one. Once your partner accepts, the new game opens for both of you. The invite and chat stay the same.
 
-Tap the speech bubble to chat or send a reaction. While chat is closed, dots show when your partner is typing and incoming messages briefly appear at the top. Tap outside chat once to dismiss it safely, then tap again to play. Only a typing signal is shared before you send a message.
+Tap the speech bubble to chat. Use the emoji buttons below the Ludo board for quick reactions. While chat is closed, dots show when your partner is typing and incoming messages briefly appear at the top. Tap outside chat once to dismiss it safely, then tap again to play. Only a typing signal is shared before you send a message.
 
-- **Chat** shows local message times. One tick means the server accepted the message, two mean a partner browser acknowledged delivery, and two blue ticks mean the conversation was visible at the latest message. The unread badge counts messages in the retained history.
-- **Double-tap** a message to toggle a heart. Swipe right to quote it or use the adjacent reply button. Each quote keeps a copy of the original text while the reply is retained.
+- **Chat** shows message status. One tick means the server accepted the message, two mean a partner browser acknowledged delivery, and two blue ticks mean the conversation was visible at the latest message. The unread badge counts messages in the retained history.
 - **Ludo** defaults to the Midnight board and a 30-second clock. A turn covers the roll and pawn choice. Expiry passes the turn. Bonus rolls start new turns. Disconnects freeze the clock. Both players must agree to pause and either can resume.
 - **Board controls** show numbered destinations, a lightning bolt for captures and a dashed ring on the latest move. Tap a stack to inspect its pawns.
 
