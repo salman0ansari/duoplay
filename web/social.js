@@ -151,6 +151,7 @@ function append(r, msg) {
     item.append(quote);
   }
   item.append(body);
+  item.ondragstart = (e) => e.preventDefault();
   let start;
   item.onpointerdown = (e) => {
     if (!e.isPrimary || e.target.closest("button")) return;
@@ -170,7 +171,10 @@ function append(r, msg) {
     const swipe =
       start && e.clientX - start[0] > 45 && Math.abs(e.clientY - start[1]) < 35;
     item.onpointercancel();
-    if (swipe) replyTo(msg);
+    if (swipe) {
+      lastTap = -Infinity;
+      replyTo(msg);
+    }
   };
   const meta = document.createElement("small");
   if (msg.SentAt) {
