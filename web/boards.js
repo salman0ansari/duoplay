@@ -223,18 +223,6 @@ function ludo(el, r, move, prev) {
       )),
   );
   el.innerHTML = html;
-  for (const [i, q] of [
-    [0, 3],
-    [1, 1],
-  ]) {
-    const corner = el.querySelector(".base.c" + q);
-    corner.className = "corner upright p" + i;
-    corner.innerHTML =
-      "<strong></strong><span>" +
-      r.Pieces[i].filter((v) => v === 56).length +
-      " / 4 home</span>";
-    corner.querySelector("strong").textContent = r.Names[i] || "Open seat";
-  }
   pieces(el, r, move, prev, 15, pos, 4);
   const last = r.History?.findLast((h) => h.Pawn >= 0);
   if (last) {
