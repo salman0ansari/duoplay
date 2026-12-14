@@ -149,6 +149,29 @@ function pieces(el, r, move, prev, size, point, count) {
         b.animate(frames, { duration: 145 * (path.length - 1) });
         return;
       }
+      if (count === 4 && v < 0) {
+        const [x, y] = point(p, before, i);
+        const delay = r.Die * 145;
+        burst(el, x, y, delay, 10);
+        b.animate(
+          [
+            {
+              left: (100 * (x + 0.5)) / size + "%",
+              top: (100 * (y + 0.5)) / size + "%",
+              scale: 1,
+            },
+            {
+              left: (100 * (x + 0.5)) / size + "%",
+              top: (100 * (y + 0.5)) / size + "%",
+              scale: 1.6,
+              offset: 0.2,
+            },
+            { left: b.style.left, top: b.style.top, scale: 1 },
+          ],
+          { delay, duration: 490, fill: "backwards", easing: "ease-in-out" },
+        );
+        return;
+      }
       b.animate(
         path.map((t) => {
           const [a, c] = point(p, t, i);
@@ -247,3 +270,34 @@ function snakes(el, r, move, prev) {
   pieces(el, r, null, prev, 10, (_, v) => square(v), 1);
 }
 export const boards = { ludo, snakes };
+
+function burst(el, x, y, delay, count) {
+  for (let j = 0; j < count; j++) {
+    const bit = document.createElement("i");
+    const angle = (2 * Math.PI * j) / count;
+    bit.style.cssText =
+      "position:absolute;z-index:8;pointer-events:none;width:1.4cqw;height:2cqw;left:" +
+      (100 * x) / 15 +
+      "%;top:" +
+      (100 * y) / 15 +
+      "%;background:" +
+      ["#ffc43d", "#ff598d", "#5af7dc", "#af8aff"][j % 4];
+    el.append(bit);
+    const d = count === 10 ? 9 : 20 + (j % 9);
+    bit.animate(
+      [
+        { opacity: 1, transform: "translate(0,0)" },
+        {
+          opacity: 0,
+          transform:
+            "translate(" +
+            Math.sin(angle) * d +
+            "cqw," +
+            Math.cos(angle) * d +
+            "cqw) rotate(320deg)",
+        },
+      ],
+      { duration: 680, delay, fill: "both", easing: "ease-out" },
+    ).onfinish = () => bit.remove();
+  }
+}
