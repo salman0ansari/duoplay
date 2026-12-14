@@ -36,3 +36,13 @@ func TestMessageReceipts(t *testing.T) {
 		t.Fatal("read implies delivery")
 	}
 }
+
+func TestHeartsAndQuotes(t *testing.T) {
+	r := new(Room)
+	r.handle(0, Command{Action: "chat", Text: "hello"})
+	r.handle(1, Command{Action: "heart", MessageID: 1})
+	r.handle(1, Command{Action: "chat", MessageID: 1, Text: "yes"})
+	if !r.Chat[0].Hearts[1] || r.Chat[1].Reply.Text != "hello" || r.Chat[1].Reply.Player != 0 {
+		t.Fatal(r.Chat)
+	}
+}

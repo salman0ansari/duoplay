@@ -343,6 +343,7 @@ function send(Action, Piece = 0, Text = "", Game = "", Stroke, ProposalID) {
   ws.send(
     JSON.stringify({
       Action,
+      MessageID: Action === "chat" ? Piece : undefined,
       RequestID,
       ProposalID,
       Piece,

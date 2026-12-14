@@ -1166,3 +1166,38 @@ canvas.drawing {
 #log .heart {
   margin-right: auto;
 }
+
+#log > div {
+  touch-action: pan-y pinch-zoom;
+}
+#log {
+  overflow-x: hidden;
+}
+#reply:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+#reply button {
+  font-size: 20px;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+}
+.quote,
+#reply strong {
+  display: block;
+  max-width: 100%;
+  font-size: 13px;
+  padding: 6px 9px;
+  border: 0;
+  border-left: 3px solid currentColor;
+  background: #0001;
+  border-radius: 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-bottom: 4px;
+  text-align: left;
+}
