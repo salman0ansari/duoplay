@@ -161,3 +161,68 @@ register(
   "Add a dot to an empty square or your own. A full cell bursts into its neighbors and converts their dots. Eliminate the other color to win.",
   chain,
 );
+function form(root, placeholder, action, max = 90) {
+  const f = document.createElement("form");
+  f.className = "entry";
+  const input = document.createElement("input");
+  input.maxLength = max;
+  input.required = true;
+  input.placeholder = placeholder;
+  input.ariaLabel = placeholder;
+  input.autocomplete = "off";
+  const submit = document.createElement("button");
+  submit.textContent = "→";
+  submit.ariaLabel = "Submit";
+  f.append(input, submit);
+  root.append(f);
+  f.onsubmit = (e) => {
+    e.preventDefault();
+    if (input.value.trim()) action(input.value.trim());
+  };
+}
+function line(root, tag, text) {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  root.append(node);
+  return node;
+}
+function song({ board, panel, r, send, my, active, label, button }) {
+  line(board, "small", "ANTAKSHARI  /  " + Math.min(r.Step + 1, 10) + " OF 10");
+  line(
+    board,
+    "h2",
+    r.Reveal
+      ? r.Prompt
+      : r.LastGuess
+        ? "Start with " + r.LastGuess.toUpperCase()
+        : "Any song",
+  );
+  if (r.Options?.length) line(board, "p", r.Options.slice(-3).join("   ·   "));
+  if (!active) return;
+  if (r.Reveal) {
+    label(my ? "Waiting for review" : "Real song?");
+    if (!my) {
+      button(panel, "Reject", () => send("reject"));
+      button(panel, "Accept", () => send("approve")).className = "primary";
+    }
+  } else {
+    label(
+      my ? "Your song" : "Partner’s song",
+      r.Note || "Use Roman letters for Hindi titles",
+    );
+    if (my) {
+      form(board, "Type a song title", (t) => send("song", 0, t));
+      button(panel, "Pass", () => send("pass"));
+    }
+  }
+}
+
+register(
+  "song",
+  "Antakshari",
+  "🎙️",
+  "#ce4585",
+  "5–10 min",
+  "Type a song title. Your partner accepts or rejects it. The last letter of the last accepted title starts the next song. Use the same script. No repeats. Most accepted songs in ten turns wins.",
+  song,
+);
