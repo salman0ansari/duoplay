@@ -225,3 +225,16 @@
     animation: none;
   }
 }
+
+.history {
+  text-align: left;
+  line-height: 1.4;
+  margin-top: 16px;
+}
+.historyButton {
+  font-size: 24px;
+  margin-left: auto;
+}
+.roomtitle .prefs {
+  margin-left: 0;
+}
