@@ -182,6 +182,15 @@ function pieces(el, r, move, prev, size, point, count) {
         const [x, y] = point(p, before, i);
         const delay = r.Die * 145 + 340;
         burst(el, x, y, delay, 10);
+        b.querySelector(".piece").animate(
+          [
+            { rotate: "0deg" },
+            { rotate: "-22deg" },
+            { rotate: "22deg" },
+            { rotate: "0deg" },
+          ],
+          { duration: 140, iterations: 3, delay: delay - 100 },
+        );
         b.animate(
           [
             {
