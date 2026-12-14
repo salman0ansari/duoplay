@@ -31,7 +31,7 @@ function settings(r, send, modal) {
       }),
   );
 }
-export function ludoUI(r, prev, send, modal) {
+export function ludoUI(r, prev, send, modal, chime) {
   for (const i of [0, 1]) {
     const face = $(".player.p" + i + " b");
     face.className = "avatar";
@@ -44,6 +44,19 @@ export function ludoUI(r, prev, send, modal) {
     latest &&
     prev?.Round === r.Round &&
     r.History.length !== (prev.History?.length || 0);
+  if (fresh) {
+    const tones =
+      r.Winner >= 0
+        ? [523, 659, 784, 1046]
+        : latest.Note === "Captured!"
+          ? [400, 210, 130]
+          : latest.Note === "Home!"
+            ? [660, 880, 1100]
+            : latest.Pawn === -1
+              ? [270, 340, 410]
+              : [560];
+    tones.forEach((hz, i) => setTimeout(() => chime(hz), i * 90));
+  }
   if (fresh && navigator.vibrate && localStorage.haptics !== "off") {
     if (latest.Note === "Captured!") navigator.vibrate([40, 35, 60]);
     else if (latest.Pawn === -1) navigator.vibrate(25);
