@@ -80,6 +80,13 @@ export function ludoUI(r, prev, send, chime) {
               : [560];
     tones.forEach((hz, i) => setTimeout(() => chime(hz), i * 90));
   }
+  if (fresh && latest.Pawn === -1 && r.Die === 6 && r.Sixes > 0) {
+    const banner = document.createElement("strong");
+    banner.className = "streak";
+    banner.textContent = r.Sixes === 2 ? "Double six!" : "Lucky six!";
+    board.after(banner);
+    setTimeout(() => banner.remove(), 1450);
+  }
   if (fresh && navigator.vibrate && localStorage.haptics !== "off") {
     if (latest.Note === "Captured!") navigator.vibrate([40, 35, 60]);
     else if (latest.Pawn === -1) navigator.vibrate(25);
