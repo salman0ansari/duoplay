@@ -116,6 +116,57 @@ const clockFormat = new Intl.DateTimeFormat([], {
   minute: "2-digit",
   hourCycle: "h23",
 });
+function quoteText(target, msg) {
+  const author = document.createElement("strong"),
+    text = document.createElement("span");
+  author.textContent = msg.Player === room.You ? "You" : room.Names[msg.Player];
+  text.textContent = msg.Text;
+  target.replaceChildren(author, text);
+}
+function chooseReply(msg) {
+  const bar = $("#reply");
+  bar.hidden = !msg;
+  bar.dataset.id = msg?.ID || 0;
+  if (msg) quoteText(bar.firstElementChild, msg);
+  $("#chat input").focus();
+}
+function attachReply(item, msg) {
+  const button = document.createElement("button");
+  button.className = "replyAction";
+  button.setAttribute("aria-label", "Reply");
+  button.innerHTML =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l-6 6 6 6M3 11h10q8 0 8 8"/></svg>';
+  button.onclick = () => chooseReply(msg);
+  item.append(button);
+  let origin;
+  item.onpointerdown = (e) => {
+    if (!e.isPrimary || e.target.closest("button") || e.pointerType === "mouse")
+      return;
+    origin = [e.clientX, e.clientY];
+    item.setPointerCapture(e.pointerId);
+  };
+  item.onpointermove = (e) => {
+    if (!origin) return;
+    const dx = e.clientX - origin[0];
+    if (Math.abs(e.clientY - origin[1]) > 32) return reset();
+    item.style.translate = Math.min(48, Math.max(0, dx) * 0.7) + "px";
+    item.classList.toggle("swiping", dx > 16);
+  };
+  function reset() {
+    origin = null;
+    item.style.translate = "";
+    item.classList.remove("swiping");
+  }
+  item.onpointercancel = reset;
+  item.onpointerup = (e) => {
+    const reply =
+      origin &&
+      e.clientX - origin[0] >= 44 &&
+      Math.abs(e.clientY - origin[1]) < 32;
+    reset();
+    if (reply) chooseReply(msg);
+  };
+}
 function append(r, msg) {
   const item = document.createElement("div"),
     log = $("#log");
@@ -123,6 +174,21 @@ function append(r, msg) {
   item.dataset.id = msg.ID;
   const body = document.createElement("span");
   body.textContent = msg.Text;
+  if (msg.Reply) {
+    const quote = document.createElement("button");
+    quote.className = "quote";
+    quoteText(quote, msg.Reply);
+    quote.onclick = () => {
+      const original = log.querySelector(
+        ":scope > [data-id='" + msg.Reply.ID + "']",
+      );
+      if (!original) return;
+      original.scrollIntoView({ block: "nearest" });
+      original.classList.add("quoted");
+      setTimeout(() => original.classList.remove("quoted"), 1200);
+    };
+    item.append(quote);
+  }
   body.dir = "auto";
   item.append(body);
   const status = document.createElement("span");
@@ -142,6 +208,7 @@ function append(r, msg) {
     tick.className = "tick";
     status.append(tick);
   }
+  attachReply(item, msg);
   log.append(item);
   if (log.children.length > 80) log.firstChild.remove();
 }
@@ -197,6 +264,7 @@ export function social(r, send, icon) {
           <div class="flex"><strong>Room chat</strong><button id="closeChat" autofocus aria-label="Close chat">×</button></div>
           <div id="log" role="log" aria-label="Messages" tabindex="0"></div>
           <div id="typing" role="status"></div>
+          <div id="reply" hidden><div class="quote"></div><button aria-label="Cancel reply">×</button></div>
           <form><input aria-label="Message" maxlength="300" placeholder="Message…" autocomplete="off"><button class="primary" aria-label="Send">${icon("arrow")}</button></form>
         </div>
       </dialog>`,
@@ -248,9 +316,14 @@ export function social(r, send, icon) {
       window.visualViewport?.removeEventListener("resize", fit);
       window.visualViewport?.removeEventListener("scroll", fit);
     };
+    $("#reply button").onclick = () => chooseReply(null);
     $("#chat form").onsubmit = (e) => {
       e.preventDefault();
-      if (input.value.trim() && send("chat", 0, input.value)) {
+      if (
+        input.value.trim() &&
+        send("chat", Number($("#reply").dataset.id || 0), input.value)
+      ) {
+        chooseReply(null);
         input.value = "";
         stop();
         input.focus();
