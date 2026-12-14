@@ -147,16 +147,44 @@ export function ludoUI(r, prev, send, chime) {
     r.Die &&
     !matchMedia("(prefers-reduced-motion: reduce)").matches
   )
-    cube.animate(
-      [
-        {
-          transform:
-            "perspective(400px) rotateX(-540deg) rotateY(450deg) scale(.75)",
-        },
-        {
-          transform: "perspective(400px) rotateX(0deg) rotateY(0deg) scale(1)",
-        },
-      ],
-      { duration: 560, easing: "ease-out" },
-    );
+    tumble(cube, board);
+}
+
+function tumble(cube, board) {
+  const flying = cube.cloneNode(true),
+    rect = board.getBoundingClientRect(),
+    end = cube.getBoundingClientRect();
+  flying.setAttribute("aria-hidden", "true");
+  flying.style.cssText =
+    "position:fixed;left:0;top:0;pointer-events:none;z-index:4";
+  document.body.append(flying);
+  const dx = end.left - rect.left - rect.width * 0.2,
+    dy = end.top - rect.top - rect.height * 0.32;
+  const keys = [];
+  for (let j = 0; j <= 48; j++) {
+    const t = j / 48,
+      u = 1 - (1 - t) ** 2;
+    const height = Math.abs(Math.sin(3 * Math.PI * t)) * (1 - t) ** 2;
+    const x = end.left - dx * (1 - u),
+      y = end.top - dy * (1 - u) - height * rect.width * 0.23;
+    keys.push({
+      transform:
+        "translate3d(" +
+        x +
+        "px," +
+        y +
+        "px,0) perspective(440px) rotateX(" +
+        720 * u +
+        "deg) rotateY(" +
+        360 * u +
+        "deg) scale(" +
+        (1 + height * 0.8) +
+        ")",
+    });
+  }
+  cube.style.visibility = "hidden";
+  flying.animate(keys, 780).finished.finally(() => {
+    flying.remove();
+    cube.style.visibility = "";
+  });
 }
