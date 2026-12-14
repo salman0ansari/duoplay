@@ -44,6 +44,7 @@ type Room struct {
 	Unsaved             bool `json:"-"`
 }
 type Message struct {
+	Hearts [2]bool
 	ID     uint64
 	SentAt int64
 	Player int
@@ -314,6 +315,13 @@ func (r *Room) play(i int, c Command) bool {
 func (r *Room) handle(i int, c Command) bool {
 	text := strings.TrimSpace(c.Text)
 	switch c.Action {
+	case "heart":
+		msg := r.message(c.MessageID)
+		if msg == nil {
+			return false
+		}
+		msg.Hearts[i] = !msg.Hearts[i]
+		r.chatUpdate(msg)
 	case "delivered", "seen":
 		msg := r.message(c.MessageID)
 		if msg == nil || msg.Player == i {
