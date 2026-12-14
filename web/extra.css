@@ -1268,3 +1268,47 @@ canvas.drawing {
 #log .quote {
   width: 100%;
 }
+
+.duo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  background: linear-gradient(115deg, #41305f, #251f3f);
+  border: 1px solid #b59af955;
+  border-radius: 18px;
+  text-align: left;
+  margin-bottom: 16px;
+}
+.duo div {
+  flex: 1;
+  min-width: 0;
+}
+.duo button,
+.pair {
+  font-size: 14px;
+  padding: 9px 12px;
+  border-radius: 22px;
+}
+.duo button:last-child {
+  color: #251642;
+  background: #c8afff;
+}
+#chat .pair {
+  font-size: 12px;
+  padding: 7px 10px;
+  color: #e0d3ff;
+  margin-left: auto;
+}
+@media (max-width: 365px) {
+  #chat .pair {
+    max-width: 100px;
+    padding: 4px 6px;
+  }
+  .duo {
+    padding: 10px;
+  }
+  .duo button {
+    padding: 8px;
+  }
+}
