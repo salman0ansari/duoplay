@@ -188,6 +188,13 @@ function line(root, tag, text) {
   return node;
 }
 function song({ board, panel, r, send, my, active, label, button }) {
+  const equalizer = line(board, "div", "");
+  equalizer.className = "equalizer";
+  equalizer.ariaHidden = "true";
+  for (const n of [14, 30, 20, 45, 32, 55, 20, 37, 24, 42, 16, 29, 12]) {
+    const bar = line(equalizer, "i", "");
+    bar.style.height = n + "%";
+  }
   line(board, "small", "ANTAKSHARI  /  " + Math.min(r.Step + 1, 10) + " OF 10");
   line(
     board,
@@ -228,6 +235,11 @@ register(
   song,
 );
 function escapeRoom({ board, r, active, send, label }) {
+  const locks = line(board, "div", "");
+  locks.className = "locks";
+  for (const n of range(3))
+    line(locks, "span", n < r.Step ? "✓" : "0" + (n + 1)).className =
+      n <= r.Step ? "lit" : "";
   line(board, "small", "NIGHT EXPRESS  /  " + r.Step + " OF 3 OPEN");
   line(board, "h2", r.Prompt);
   line(board, "p", r.Choices[r.You]);

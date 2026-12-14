@@ -171,3 +171,66 @@
 #board.hockey {
   justify-self: center;
 }
+
+#board.song {
+  background: radial-gradient(at 50% 0%, #ab3d78, #421b47 56%, #27132f);
+}
+.song small {
+  letter-spacing: 0.18em;
+  color: #ffc8df;
+}
+.equalizer,
+.locks {
+  display: flex;
+  align-items: center;
+  gap: 1cqw;
+  height: 14cqw;
+  flex: none;
+}
+.equalizer i {
+  width: 1.4cqw;
+  background: linear-gradient(#ffcf99, #ff759a);
+  border-radius: 1cqw;
+}
+.locks {
+  gap: 3cqw;
+}
+.locks span {
+  width: 10cqw;
+  height: 12cqw;
+  display: grid;
+  place-items: center;
+  border-radius: 1.7cqw;
+  border: 1px solid #ffffff42;
+  color: #ccc;
+  background: #ffffff0b;
+  font-weight: 600;
+}
+.locks .lit {
+  color: #ffdeac;
+  border-color: #dfbe83;
+  background: #f6ba5512;
+}
+#board.song > * {
+  flex-shrink: 0;
+  max-width: 100%;
+}
+#board.song {
+  justify-content: safe center;
+}
+.memory .tiles button:not(.open, .red, .blue) {
+  background: radial-gradient(circle at 35% 15%, #946bd3, #503882);
+  color: #eddbff;
+}
+.chain .tiles button:not(.red, .blue):after {
+  content: "";
+  width: 1cqw;
+  height: 1cqw;
+  border-radius: 50%;
+  background: #ffffff30;
+}
+.fleet .tiles button:empty:before {
+  content: "∿";
+  font-size: 4cqw;
+  color: #77d6e569;
+}
