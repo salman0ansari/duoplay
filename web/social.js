@@ -111,6 +111,13 @@ function receipts() {
   else if (Delivered[You] < incoming.ID) transmit("delivered", incoming.ID);
 }
 document.addEventListener("visibilitychange", receipts);
+function heart(item, msg) {
+  const btn = item.querySelector(".heart");
+  btn.textContent = msg.Hearts.some(Boolean)
+    ? "❤️" + (msg.Hearts.every(Boolean) ? " 2" : "")
+    : "♡";
+  btn.setAttribute("aria-pressed", String(msg.Hearts[room.You]));
+}
 function append(r, msg) {
   const item = document.createElement("div"),
     log = $("#log");
@@ -137,7 +144,21 @@ function append(r, msg) {
     tick.className = "tick";
     meta.append(tick);
   }
+  const like = document.createElement("button");
+  like.className = "heart";
+  like.setAttribute("aria-label", "Love message");
+  like.onclick = () => transmit("heart", msg.ID);
+  meta.prepend(like);
   item.append(meta);
+  heart(item, msg);
+  let lastTap = -Infinity;
+  item.onclick = (e) => {
+    if (e.target.closest("button")) return;
+    if (e.timeStamp - lastTap < 350) {
+      like.click();
+      lastTap = -Infinity;
+    } else lastTap = e.timeStamp;
+  };
   log.append(item);
   if (log.children.length > 80) log.firstChild.remove();
 }
@@ -149,6 +170,13 @@ export function event(r, data) {
   const partner = r.Names[1 - r.You];
   if ("Typing" in data) return typing(data.Typing && partner);
   if (data.Receipt) {
+    if (data.Update) {
+      const msg = r.Chat?.find((m) => m.ID === data.Update.ID);
+      if (msg) {
+        Object.assign(msg, data.Update);
+        heart($("#log > [data-id='" + msg.ID + "']"), msg);
+      }
+    }
     r.Seen = data.Seen;
     r.Delivered = data.Delivered;
     receipts();
@@ -279,5 +307,6 @@ export function social(r, send, icon) {
     for (const msg of messages) append(r, msg);
     bottom();
   }
+  for (const [i, msg] of messages.entries()) heart(log.children[i], msg);
   receipts();
 }

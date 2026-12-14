@@ -326,7 +326,7 @@ function send(Action, Piece = 0, Text = "", Game = "", Stroke, ProposalID) {
     toast("Reconnecting…");
     return false;
   }
-  if (["delivered", "seen"].includes(Action)) {
+  if (["delivered", "seen", "heart"].includes(Action)) {
     ws.send(JSON.stringify({ Action, MessageID: Piece }));
     return true;
   }
