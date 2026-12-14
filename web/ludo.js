@@ -2,7 +2,7 @@ import { boards } from "./boards.js";
 const $ = (s) => document.querySelector(s);
 const faces = ["", "🐯", "🐼", "🦊", "🐸", "🐱", "🐧", "🦁"];
 const themes = ["Classic", "Midnight", "Pastel", "Wooden", "Neon"];
-const toggles = { autoMove: "Auto move" };
+const toggles = { autoMove: "Auto move", autoRoll: "Auto roll" };
 function settings(r, send, modal) {
   modal(
     `<h2>Ludo settings</h2><div class="options">${Object.entries(toggles)
@@ -103,9 +103,9 @@ export function ludoUI(r, prev, send, modal, chime) {
         new Set(r.Legal.map((i) => r.Pieces[r.You][i])).size === 1
       )
         send("move", r.Legal[0]);
-    }
+    } else if (localStorage.autoRoll === "on") send("roll");
   }
-  setTimeout(automatic, 1100);
+  setTimeout(automatic, 1450);
   const latest = r.History?.at(-1);
   const fresh =
     latest &&
