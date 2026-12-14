@@ -314,3 +314,9 @@ dialog input[type="range"] {
   background: #ffffff13;
   color: white;
 }
+
+.target.capture {
+  background: #7e2440;
+  border-color: #ffe591;
+  color: #fff9b0;
+}

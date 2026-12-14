@@ -247,6 +247,16 @@ function ludo(el, r, move, prev) {
       marker.style.gridArea = y + 1 + "/" + (x + 1);
       marker.textContent = ids.map((i) => i + 1).join("·");
       marker.title = "Landing square for pawn " + marker.textContent;
+      if (
+        unsafe(dest) &&
+        r.Pieces[1 - r.Turn].some(
+          (v) => v >= 0 && v < 51 && (v + 26) % 52 === dest,
+        )
+      ) {
+        marker.classList.add("capture");
+        marker.textContent += " ⚡";
+        marker.title += " · Capture";
+      }
       el.append(marker);
     }
   }
@@ -313,4 +323,8 @@ function burst(el, x, y, delay, count) {
       { duration: 680, delay, fill: "both", easing: "ease-out" },
     ).onfinish = () => bit.remove();
   }
+}
+
+function unsafe(v) {
+  return v >= 0 && v < 51 && v % 13 !== 0 && v % 13 !== 8;
 }
