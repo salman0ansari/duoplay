@@ -224,6 +224,8 @@ func (m *Match) action(i int, c Command, d int) bool {
 		return m.chain(i, c)
 	case "song":
 		return m.song(i, c)
+	case "escape":
+		return m.unlock(i, c)
 	case "ttt":
 		return i == m.Turn && c.Action == "mark" && m.mark(c.Piece)
 	case "reversi":

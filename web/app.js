@@ -473,7 +473,7 @@ async function invite() {
 }
 function player(i) {
   const r = state;
-  return `<div class="player p${i} ${r.Turn === i && !["mind", "emoji", "rps"].includes(r.Game) ? "active" : ""}"><b></b><div><strong id="name${i}"></strong><small>${!r.Names[i] ? "Open seat" : r.Online[i] ? progress(r, i) : "Offline"}</small></div></div>`;
+  return `<div class="player p${i} ${r.Turn === i && !["mind", "emoji", "rps", "escape"].includes(r.Game) ? "active" : ""}"><b></b><div><strong id="name${i}"></strong><small>${!r.Names[i] ? "Open seat" : r.Online[i] ? progress(r, i) : "Offline"}</small></div></div>`;
 }
 function render(prev, changed) {
   const r = state,
@@ -541,7 +541,7 @@ function render(prev, changed) {
   } else if (!online)
     panel.textContent = "Paused · Waiting for your partner to reconnect";
   else if (won) {
-    panel.innerHTML = `<div><strong>${r.Game === "mind" ? r.Points[0] + " / 6 in sync" : r.Winner === 2 ? "It’s a draw!" : r.Winner === me ? "You won!" : "Your partner won!"}</strong><small>${r.Again[1 - me] ? "Rematch requested" : "Round " + (r.Round + 1)}</small></div><button class="primary" ${r.Again[me] ? "disabled" : ""}>${r.Again[me] ? "Waiting…" : "Rematch"}</button>`;
+    panel.innerHTML = `<div><strong>${r.Game === "escape" ? "You both escaped!" : r.Game === "mind" ? r.Points[0] + " / 6 in sync" : r.Winner === 2 ? "It’s a draw!" : r.Winner === me ? "You won!" : "Your partner won!"}</strong><small>${r.Again[1 - me] ? "Rematch requested" : "Round " + (r.Round + 1)}</small></div><button class="primary" ${r.Again[me] ? "disabled" : ""}>${r.Again[me] ? "Waiting…" : "Rematch"}</button>`;
     $(".panel .primary").onclick = () => send("again");
   } else if (r.Game === "ludo" && can && choose) {
     panel.innerHTML = `<div><strong>Move ${r.Die}</strong><small>Numbers show targets</small></div><div class="moves p${me}">${r.Legal.map((i) => `<button data-move="${i}" aria-label="Move pawn ${i + 1} by ${r.Die}">${i + 1}</button>`).join("")}</div>`;

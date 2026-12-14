@@ -33,6 +33,8 @@ func (r *Room) record() {
 	result := r.Stats[r.Game]
 	result.Matches++
 	switch {
+	case r.Game == "escape":
+		result.Together++
 	case r.Game == "mind":
 		result.Together += r.Points[0]
 	case r.Winner == tie:
