@@ -125,6 +125,11 @@ function pieces(el, r, move, prev, size, point, count) {
         })
       )
         b.classList.add("exposed");
+      if (count === 4)
+        b.insertAdjacentHTML(
+          "beforeend",
+          '<span class="piece" aria-hidden="true"><i></i></span>',
+        );
       el.append(b);
       const before = prev?.Pieces[p][i];
       if (
