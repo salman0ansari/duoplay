@@ -61,6 +61,23 @@ export function ludoUI(r, prev, send, modal, chime) {
     if (latest.Note === "Captured!") navigator.vibrate([40, 35, 60]);
     else if (latest.Pawn === -1) navigator.vibrate(25);
   }
+  if (r.Winner >= 0) {
+    const result = document.createElement("div");
+    result.className = "victory";
+    const log = r.History || [],
+      mine = log.filter((h) => h.Player === r.Winner);
+    result.innerHTML =
+      "<strong>🏆 " +
+      (r.Winner === r.You ? "You won!" : "Partner won!") +
+      "</strong><span>" +
+      mine.filter((h) => h.Pawn === -1).length +
+      " rolls · " +
+      mine.filter((h) => h.Note === "Captured!").length +
+      " captures · " +
+      mine.filter((h) => h.Pawn === -1 && h.Die === 6).length +
+      " sixes</span>";
+    $("#board").append(result);
+  }
   const corner = $(".corner.p" + r.Turn);
   const cube = document.createElement("div");
   cube.className = "cube";
