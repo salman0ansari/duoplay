@@ -7,7 +7,7 @@ const toggles = {
   autoRoll: "Auto roll",
   danger: "Danger hints",
 };
-function settings(r, send, modal) {
+function settings(r, send, modal, reschedule) {
   modal(
     `<h2>Ludo settings</h2><div class="options">${Object.entries(toggles)
       .map(
@@ -38,6 +38,7 @@ function settings(r, send, modal) {
         localStorage[k] = localStorage[k] === "on" ? "off" : "on";
         b.setAttribute("aria-pressed", String(localStorage[k] === "on"));
         $("#board").classList.toggle("hints", localStorage.danger === "on");
+        reschedule();
       }),
   );
   $("#haptics").onclick = (e) => {
@@ -90,6 +91,11 @@ export function ludoUI(r, prev, send, modal, chime) {
   }
   const board = $("#board");
   board.classList.toggle("hints", localStorage.danger === "on");
+  let autoTimer;
+  function reschedule() {
+    clearTimeout(autoTimer);
+    autoTimer = setTimeout(automatic, 1450);
+  }
   function automatic() {
     if (
       !board.isConnected ||
@@ -100,7 +106,7 @@ export function ludoUI(r, prev, send, modal, chime) {
     )
       return;
     if (document.hidden || $("dialog[open]")) {
-      setTimeout(automatic, 400);
+      autoTimer = setTimeout(automatic, 400);
       return;
     }
     if (r.Legal?.length) {
@@ -111,7 +117,7 @@ export function ludoUI(r, prev, send, modal, chime) {
         send("move", r.Legal[0]);
     } else if (localStorage.autoRoll === "on") send("roll");
   }
-  setTimeout(automatic, 1450);
+  reschedule();
   const quick = document.createElement("div");
   quick.className = "quick";
   for (const emoji of ["❤️", "😂", "🔥", "👏", "😮", "😘"]) {
@@ -215,7 +221,7 @@ export function ludoUI(r, prev, send, modal, chime) {
   prefs.className = "back prefs";
   prefs.textContent = "⚙";
   prefs.setAttribute("aria-label", "Ludo settings");
-  prefs.onclick = () => settings(r, send, modal);
+  prefs.onclick = () => settings(r, send, modal, reschedule);
   $("#invite").before(prefs);
   const log = document.createElement("button");
   log.className = "back historyButton";
