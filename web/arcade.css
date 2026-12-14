@@ -54,3 +54,14 @@
 .arcade .tiles .blue {
   background: #365bc8;
 }
+#board.fleet {
+  background: radial-gradient(at top, #086a82, #091f3c);
+}
+.fleet .tiles button {
+  background: #4dd5df22;
+  border-radius: 1.4cqw;
+}
+.fleet .tiles button.water {
+  background: #02192c8a;
+  color: #a4f8ff;
+}

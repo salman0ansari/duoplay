@@ -15,6 +15,7 @@ type Stroke struct {
 	XY           [4]int
 }
 type Extra struct {
+	Scans     [2][36]int
 	Grid      [42]int
 	Boxes     [16]int
 	Points    [2]int
@@ -28,6 +29,7 @@ type Extra struct {
 	Ink       []Stroke
 }
 type Secret struct {
+	Fleets  [2][36]int
 	Deck    []int
 	Answer  string
 	Choices [2]string
@@ -216,6 +218,8 @@ func (m *Match) action(i int, c Command, d int) bool {
 	switch m.Game {
 	case "memory":
 		return m.memory(i, c)
+	case "fleet":
+		return m.fleet(i, c)
 	case "ttt":
 		return i == m.Turn && c.Action == "mark" && m.mark(c.Piece)
 	case "reversi":
