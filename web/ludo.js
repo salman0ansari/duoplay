@@ -112,6 +112,16 @@ export function ludoUI(r, prev, send, modal, chime) {
     } else if (localStorage.autoRoll === "on") send("roll");
   }
   setTimeout(automatic, 1450);
+  const quick = document.createElement("div");
+  quick.className = "quick";
+  for (const emoji of ["❤️", "😂", "🔥", "👏", "😮", "😘"]) {
+    const btn = document.createElement("button");
+    btn.textContent = emoji;
+    btn.disabled = !r.Online[r.You];
+    btn.onclick = () => send("react", 0, emoji);
+    quick.append(btn);
+  }
+  $(".panel").after(quick);
   const latest = r.History?.at(-1);
   const fresh =
     latest &&

@@ -350,3 +350,17 @@ dialog input[type="range"] {
       0 0 16px color-mix(in srgb, var(--color) 40%, transparent);
   }
 }
+
+.quick {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 6px;
+}
+.quick button {
+  font-size: 21px;
+  border-radius: 100%;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+}
