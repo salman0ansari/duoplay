@@ -72,6 +72,36 @@ function preview(name, text) {
   box.append(title, body);
   previewTimer = setTimeout(() => box.replaceChildren(), 3400);
 }
+let room, transmit;
+function receipts() {
+  if (!room || !$("#log")) return;
+  const { Chat = [], You, Seen, Delivered, Online } = room;
+  const partner = 1 - You;
+  for (const tick of document.querySelectorAll("#log .tick")) {
+    const id = Number(tick.dataset.id);
+    const status =
+      Seen[partner] >= id
+        ? "Seen"
+        : Delivered[partner] >= id
+          ? "Delivered"
+          : "Sent";
+    if (tick.title === status) continue;
+    tick.title = status;
+    tick.setAttribute("aria-label", status);
+    tick.textContent = status === "Sent" ? " ✓" : " ✓✓";
+  }
+  if (!Online[You]) return;
+  const incoming = Chat?.findLast((m) => m.Player !== You);
+  if (!incoming) return;
+  const log = $("#log");
+  const visible =
+    $("#chatLayer").open &&
+    !document.hidden &&
+    log.scrollHeight - log.scrollTop - log.clientHeight < 3;
+  if (visible && Seen[You] < incoming.ID) transmit("seen", incoming.ID);
+  else if (Delivered[You] < incoming.ID) transmit("delivered", incoming.ID);
+}
+document.addEventListener("visibilitychange", receipts);
 function append(r, msg) {
   const item = document.createElement("div"),
     log = $("#log");
@@ -92,6 +122,12 @@ function append(r, msg) {
     });
     meta.append(stamp);
   }
+  if (msg.Player === r.You) {
+    const tick = document.createElement("b");
+    tick.dataset.id = msg.ID;
+    tick.className = "tick";
+    meta.append(tick);
+  }
   item.append(meta);
   log.append(item);
   if (log.children.length > 80) log.firstChild.remove();
@@ -103,6 +139,12 @@ function bottom() {
 export function event(r, data) {
   const partner = r.Names[1 - r.You];
   if ("Typing" in data) return typing(data.Typing && partner);
+  if (data.Receipt) {
+    r.Seen = data.Seen;
+    r.Delivered = data.Delivered;
+    receipts();
+    return;
+  }
   if (data.Message) {
     const mine = data.Message.Player === r.You,
       log = $("#log");
@@ -112,6 +154,7 @@ export function event(r, data) {
     if (r.Chat.length > 80) r.Chat.shift();
     append(r, data.Message);
     if (follow) bottom();
+    receipts();
     if (!mine) {
       typing("");
       if (!$("#chatLayer").open) {
@@ -129,6 +172,8 @@ export function event(r, data) {
   }
 }
 export function social(r, send, icon) {
+  room = r;
+  transmit = send;
   if (!$("#bubble")) {
     document.body.insertAdjacentHTML(
       "beforeend",
@@ -169,6 +214,7 @@ export function social(r, send, icon) {
       layer.style.height = (view?.height ?? innerHeight) + "px";
       layer.style.top = (view?.offsetTop ?? 0) + "px";
     }
+    $("#log").onscroll = receipts;
     bubble.onclick = () => {
       preview();
       bubble.classList.remove("unread");
@@ -178,6 +224,7 @@ export function social(r, send, icon) {
       window.visualViewport?.addEventListener("resize", fit);
       window.visualViewport?.addEventListener("scroll", fit);
       bottom();
+      receipts();
     };
     // Keep the modal in place until the entire tap has finished.
     layer.onclick = (e) => {
@@ -224,4 +271,5 @@ export function social(r, send, icon) {
     for (const msg of messages) append(r, msg);
     bottom();
   }
+  receipts();
 }

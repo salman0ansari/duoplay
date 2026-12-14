@@ -240,6 +240,7 @@ function connect(hello) {
         JSON.stringify({
           ...hello,
           SupportsTyping: true,
+          ChatUpdates: true,
           Key: localStorage.keyID,
         }),
       );
@@ -251,7 +252,7 @@ function connect(hello) {
     const r = JSON.parse(e.data);
     if (r.SaveError) toast("Could not save this room to disk");
     if (r.Ack) return acknowledge(r);
-    if (r.Message || r.Reaction || "Typing" in r) {
+    if (r.Receipt || r.Message || r.Reaction || "Typing" in r) {
       event(state, r);
       return;
     }
@@ -324,6 +325,10 @@ function send(Action, Piece = 0, Text = "", Game = "", Stroke, ProposalID) {
     if (joined && ws) ws.close();
     toast("Reconnecting…");
     return false;
+  }
+  if (["delivered", "seen"].includes(Action)) {
+    ws.send(JSON.stringify({ Action, MessageID: Piece }));
+    return true;
   }
   if (Action === "typing") {
     ws.send(JSON.stringify({ Action, Typing: Piece }));
