@@ -252,3 +252,12 @@ dialog input[type="range"] {
   padding: 0;
   accent-color: #c7aaff;
 }
+
+.lastMove {
+  pointer-events: none;
+  outline: 0.55cqw dashed var(--color);
+  outline-offset: 0.2cqw;
+  border-radius: 35%;
+  z-index: 1;
+  background: #ffdc5f70;
+}
