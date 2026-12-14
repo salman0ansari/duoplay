@@ -29,10 +29,11 @@ func (r *Room) syncClock(reset bool) {
 		return
 	}
 	r.Deadline = time.Now().UnixMilli() + r.Remaining
+	deadline := r.Deadline
 	r.clock = time.AfterFunc(time.Duration(r.Remaining)*time.Millisecond, func() {
 		r.update.Lock()
 		defer r.update.Unlock()
-		if !r.expire(time.Now().UnixMilli()) && r.running() && r.Deadline > 0 && r.Deadline-time.Now().UnixMilli() <= 1 {
+		if r.Deadline == deadline && !r.expire(time.Now().UnixMilli()) && r.running() {
 			r.syncClock(false)
 		}
 	})
@@ -46,7 +47,11 @@ func (r *Room) expire(now int64) bool {
 	r.Die = 0
 	r.Note = "Time up · turn passed"
 	r.pass()
-	r.logLudo(player, -2)
+	// Two idle browsers should not grow the snapshot indefinitely.
+	n := len(r.History)
+	if n < 2 || r.History[n-1].Pawn != -2 || r.History[n-2].Pawn != -2 {
+		r.logLudo(player, -2)
+	}
 	r.Rev++
 	r.syncClock(true)
 	r.persist()

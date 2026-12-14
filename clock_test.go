@@ -50,3 +50,27 @@ func TestPauseConsent(t *testing.T) {
 		t.Fatal("resume failed")
 	}
 }
+
+func TestTimerSettings(t *testing.T) {
+	r := &Room{Match: start("ludo", 0), Online: [2]bool{true, true}}
+	defer func() {
+		if r.clock != nil {
+			r.clock.Stop()
+		}
+	}()
+	cmd := Command{Action: "timer", Piece: 15}
+	if r.handle(1, cmd) || !r.handle(0, cmd) || r.Remaining != 15000 {
+		t.Fatal("timer selection")
+	}
+	if !r.handle(0, Command{Action: "timer", Piece: -1}) || r.Deadline != 0 {
+		t.Fatal("disabled timer")
+	}
+	r.act(0, "roll", 0, 6)
+	if r.handle(0, cmd) {
+		t.Fatal("changed a running round")
+	}
+	r.act(0, "move", 0, 0)
+	if len(r.History) != 2 || r.History[0].Pieces[0][0] != -1 || r.History[1].Pieces[0][0] != 0 {
+		t.Fatal("wrong history")
+	}
+}
