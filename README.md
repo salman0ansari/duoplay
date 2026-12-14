@@ -32,7 +32,7 @@ Tap the speech bubble to chat or send a reaction. While chat is closed, dots sho
 
 - **Chat** shows local message times. One tick means the server accepted the message, two mean a partner browser acknowledged delivery, and two blue ticks mean the conversation was visible at the latest message. The unread badge counts messages in the retained history.
 - **Double-tap** a message to toggle a heart. Swipe right to quote it or use the adjacent reply button. Each quote keeps a copy of the original text while the reply is retained.
-- **Ludo** starts with a 30-second clock. A turn covers the roll and pawn choice. Expiry passes the turn. Bonus rolls start new turns. Disconnects freeze the clock. Both players must agree to pause and either can resume.
+- **Ludo** defaults to the Midnight board and a 30-second clock. A turn covers the roll and pawn choice. Expiry passes the turn. Bonus rolls start new turns. Disconnects freeze the clock. Both players must agree to pause and either can resume.
 - **Board controls** show numbered destinations, a lightning bolt for captures and a dashed ring on the latest move. Tap a stack to inspect its pawns.
 
 Outside Ludo, **Stats** shows wins and draws across completed games for your two browser profiles. Same Mind tracks shared matches separately. Switching away from an unfinished game leaves the record unchanged.
