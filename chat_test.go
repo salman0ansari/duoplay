@@ -25,3 +25,14 @@ func TestTypingOnlyReachesPartner(t *testing.T) {
 		t.Fatal("typing changed room state")
 	}
 }
+
+func TestMessageReceipts(t *testing.T) {
+	r := new(Room)
+	r.handle(0, Command{Action: "chat", Text: "hi"})
+	if r.handle(0, Command{Action: "seen", MessageID: 1}) || r.handle(1, Command{Action: "seen", MessageID: 2}) {
+		t.Fatal("invalid receipt")
+	}
+	if !r.handle(1, Command{Action: "seen", MessageID: 1}) || r.Seen[1] != 1 || r.Delivered[1] != 1 {
+		t.Fatal("read implies delivery")
+	}
+}

@@ -1131,3 +1131,11 @@ canvas.drawing {
   font-size: 11px;
   text-align: right;
 }
+
+.tick {
+  letter-spacing: -2px;
+  padding-right: 2px;
+}
+.tick[title="Seen"] {
+  color: #003ab0;
+}

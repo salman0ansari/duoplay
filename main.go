@@ -23,6 +23,7 @@ import (
 var assets embed.FS
 
 type Room struct {
+	Delivered, Seen [2]uint64
 	// Serialize one room’s mutations and durable writes; never lock another room.
 	update sync.Mutex
 	Match
@@ -49,6 +50,8 @@ type Message struct {
 	Text   string
 }
 type Command struct {
+	MessageID                     uint64
+	ChatUpdates                   bool
 	Typing, SupportsTyping        bool
 	Text                          string
 	Stroke                        Stroke
@@ -70,6 +73,7 @@ var upgrade = websocket.Upgrader{HandshakeTimeout: 5 * time.Second}
 // Only the writer goroutine writes to a joined socket. A slow client gets
 // disconnected rather than dropping a delta and silently diverging.
 type peer struct {
+	chatUpdates    bool
 	supportsTyping bool
 	ws             *websocket.Conn
 	out            chan []byte
@@ -310,6 +314,21 @@ func (r *Room) play(i int, c Command) bool {
 func (r *Room) handle(i int, c Command) bool {
 	text := strings.TrimSpace(c.Text)
 	switch c.Action {
+	case "delivered", "seen":
+		msg := r.message(c.MessageID)
+		if msg == nil || msg.Player == i {
+			return false
+		}
+		if c.Action == "seen" {
+			if r.Seen[i] >= msg.ID {
+				return false
+			}
+			r.Seen[i] = msg.ID
+		} else if r.Delivered[i] >= msg.ID {
+			return false
+		}
+		r.Delivered[i] = max(msg.ID, r.Delivered[i])
+		r.chatUpdate(nil)
 	case "chat":
 		if text == "" || len([]rune(text)) > 300 {
 			return false
@@ -376,7 +395,7 @@ func live(w http.ResponseWriter, req *http.Request) {
 	if ws.ReadJSON(&hello) != nil {
 		return
 	}
-	p := &peer{supportsTyping: hello.SupportsTyping, ws: ws, out: make(chan []byte, 64), done: make(chan struct{})}
+	p := &peer{chatUpdates: hello.ChatUpdates, supportsTyping: hello.SupportsTyping, ws: ws, out: make(chan []byte, 64), done: make(chan struct{})}
 	r, i, msg := admit(hello, p)
 	if msg != "" {
 		ws.SetWriteDeadline(time.Now().Add(2 * time.Second))
@@ -460,4 +479,24 @@ func main() {
 	log.Print("DuoPlay listening on :" + port)
 	server := http.Server{Addr: ":" + port, ReadHeaderTimeout: 5 * time.Second, IdleTimeout: 60 * time.Second}
 	log.Fatal(server.ListenAndServe())
+}
+
+func (r *Room) message(id uint64) *Message {
+	for j := range r.Chat {
+		if id != 0 && r.Chat[j].ID == id {
+			return &r.Chat[j]
+		}
+	}
+	return nil
+}
+func (r *Room) chatUpdate(msg *Message) {
+	r.persist()
+	data, _ := json.Marshal(map[string]any{"Receipt": true, "Seen": r.Seen, "Delivered": r.Delivered, "Update": msg, "SaveError": r.Unsaved})
+	for _, peers := range r.peers {
+		for p := range peers {
+			if p.chatUpdates {
+				p.send(data)
+			}
+		}
+	}
 }
