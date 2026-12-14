@@ -4,8 +4,15 @@ const faces = ["", "🐯", "🐼", "🦊", "🐸", "🐱", "🐧", "🦁"];
 const themes = ["Classic", "Midnight", "Pastel", "Wooden", "Neon"];
 function settings(r, send, modal) {
   modal(
-    `<h2>Ludo settings</h2><p>Board theme</p><div class="options themes">${themes.map((t) => '<button aria-pressed="' + (t === (localStorage.boardTheme || "Classic")) + '">' + t + "</button>").join("")}</div><p>Your avatar</p><div class="options faces">${faces.map((f, i) => '<button aria-pressed="' + (r.Avatars[r.You] === i) + '">' + (f || "Aa") + "</button>").join("")}</div>`,
+    `<h2>Ludo settings</h2><div class="options"><button id="haptics" aria-pressed="${localStorage.haptics !== "off"}">Haptics</button></div><p>Board theme</p><div class="options themes">${themes.map((t) => '<button aria-pressed="' + (t === (localStorage.boardTheme || "Classic")) + '">' + t + "</button>").join("")}</div><p>Your avatar</p><div class="options faces">${faces.map((f, i) => '<button aria-pressed="' + (r.Avatars[r.You] === i) + '">' + (f || "Aa") + "</button>").join("")}</div>`,
   );
+  $("#haptics").onclick = (e) => {
+    localStorage.haptics = localStorage.haptics === "off" ? "on" : "off";
+    e.target.setAttribute(
+      "aria-pressed",
+      String(localStorage.haptics !== "off"),
+    );
+  };
   document.querySelectorAll(".themes button").forEach(
     (btn) =>
       (btn.onclick = () => {
@@ -32,6 +39,15 @@ export function ludoUI(r, prev, send, modal) {
       faces[r.Avatars[i]] || Array.from(r.Names[i])[0]?.toUpperCase() || "?";
   }
   $("#board").dataset.theme = localStorage.boardTheme || "Classic";
+  const latest = r.History?.at(-1);
+  const fresh =
+    latest &&
+    prev?.Round === r.Round &&
+    r.History.length !== (prev.History?.length || 0);
+  if (fresh && navigator.vibrate && localStorage.haptics !== "off") {
+    if (latest.Note === "Captured!") navigator.vibrate([40, 35, 60]);
+    else if (latest.Pawn === -1) navigator.vibrate(25);
+  }
   const corner = $(".corner.p" + r.Turn);
   const cube = document.createElement("div");
   cube.className = "cube";
