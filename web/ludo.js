@@ -31,6 +31,43 @@ export function ludoUI(r, prev, send, modal) {
       faces[r.Avatars[i]] || Array.from(r.Names[i])[0]?.toUpperCase() || "?";
   }
   $("#board").dataset.theme = localStorage.boardTheme || "Classic";
+  const corner = $(".corner.p" + r.Turn);
+  const cube = document.createElement("div");
+  cube.className = "cube";
+  cube.setAttribute("aria-label", "Die " + (r.Die || "–"));
+  const pips = ["", "4", "08", "048", "0268", "02468", "023568"];
+  const value = r.Die || 1;
+  const rest = [1, 2, 3, 4, 5, 6].filter((n) => n !== value && n !== 7 - value);
+  for (const n of [value, 7 - value, ...rest]) {
+    const side = document.createElement("div");
+    side.className = "die";
+    for (let i = 0; i < 9; i++) {
+      const dot = document.createElement("i");
+      dot.style.opacity = Number(pips[n].includes(i));
+      side.append(dot);
+    }
+    cube.append(side);
+  }
+  corner.append(cube);
+  if (
+    prev?.Round === r.Round &&
+    prev.Rev !== r.Rev &&
+    !prev.Legal?.length &&
+    r.Die &&
+    !matchMedia("(prefers-reduced-motion: reduce)").matches
+  )
+    cube.animate(
+      [
+        {
+          transform:
+            "perspective(400px) rotateX(-540deg) rotateY(450deg) scale(.75)",
+        },
+        {
+          transform: "perspective(400px) rotateX(0deg) rotateY(0deg) scale(1)",
+        },
+      ],
+      { duration: 560, easing: "ease-out" },
+    );
   const prefs = document.createElement("button");
   prefs.className = "back prefs";
   prefs.textContent = "⚙";
