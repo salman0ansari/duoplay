@@ -1265,3 +1265,6 @@ canvas.drawing {
   border: none;
   background: none;
 }
+#log .quote {
+  width: 100%;
+}
