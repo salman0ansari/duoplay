@@ -161,6 +161,24 @@ function ludo(el, r, move, prev) {
   );
   el.innerHTML = html;
   pieces(el, r, move, prev, 15, pos, 4);
+  if (move) {
+    const targets = new Map();
+    for (const i of r.Legal) {
+      const v = r.Pieces[r.Turn][i];
+      const dest = v < 0 ? 0 : v + r.Die;
+      if (!targets.has(dest)) targets.set(dest, []);
+      targets.get(dest).push(i);
+    }
+    for (const [dest, ids] of targets) {
+      const [x, y] = pos(r.Turn, dest);
+      const marker = document.createElement("span");
+      marker.className = "target upright p" + r.Turn;
+      marker.style.gridArea = y + 1 + "/" + (x + 1);
+      marker.textContent = ids.map((i) => i + 1).join("·");
+      marker.title = "Landing square for pawn " + marker.textContent;
+      el.append(marker);
+    }
+  }
 }
 function snakes(el, r, move, prev) {
   el.className = "snakeBoard";

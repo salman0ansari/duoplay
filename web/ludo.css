@@ -51,3 +51,21 @@
   border-radius: 14px;
   margin-top: 8px;
 }
+
+.target {
+  align-self: center;
+  justify-self: center;
+  pointer-events: none;
+  z-index: 6;
+  background: #211835;
+  color: white;
+  font-weight: 800;
+  font-size: 2.9cqw;
+  border: 0.5cqw solid var(--color);
+  min-width: 5.5cqw;
+  line-height: 4.6cqw;
+  border-radius: 4cqw;
+  padding: 0 0.5cqw;
+  white-space: nowrap;
+  box-shadow: 0 0 0 0.35cqw white;
+}
