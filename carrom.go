@@ -1,6 +1,9 @@
 package main
 
-import "math"
+import (
+	"math"
+	"time"
+)
 
 func setupCarrom(m *Match) {
 	t := &Table{Balls: []Disc{{300, 510, false}, {300, 300, false}}}
@@ -21,6 +24,9 @@ func (m *Match) carrom(i int, c Command) bool {
 		return false
 	}
 	if c.Action == "place" {
+		if time.Now().UnixMilli() < m.Table.Until {
+			return false
+		}
 		if c.Piece < 110 || c.Piece > 490 || !m.Table.free(float64(c.Piece), m.Table.Balls[0].Y) {
 			return false
 		}
