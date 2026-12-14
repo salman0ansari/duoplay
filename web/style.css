@@ -484,7 +484,7 @@ small {
   color: var(--dim);
   margin-top: 2px;
 }
-:is(#board, #replayBoard) {
+#board {
   width: 100%;
   aspect-ratio: 1;
   display: grid;
@@ -541,7 +541,7 @@ small {
     #16bf94 0
   );
 }
-:is(#board, #replayBoard).snakeBoard {
+#board.snakeBoard {
   grid-template: repeat(10, 1fr) / repeat(10, 1fr);
   text-align: left;
   font-size: clamp(10px, 3.4cqw, 18px);
@@ -567,7 +567,7 @@ small {
   width: 100%;
   height: 100%;
 }
-:is(#board, #replayBoard) .pawn {
+#board .pawn {
   position: absolute;
   translate: -50% -50%;
   padding: 0;
@@ -587,7 +587,7 @@ small {
   touch-action: manipulation;
   cursor: pointer;
 }
-:is(#board, #replayBoard) button.pawn {
+#board button.pawn {
   font-weight: 800;
   line-height: 1;
   color: white;
@@ -596,7 +596,7 @@ small {
   z-index: 3;
   outline: 0.55cqw solid #362253;
 }
-:is(#board, #replayBoard) button.pawn:before {
+#board button.pawn:before {
   content: "";
   position: absolute;
   inset: -8%;

@@ -111,24 +111,61 @@ function receipts() {
   else if (Delivered[You] < incoming.ID) transmit("delivered", incoming.ID);
 }
 document.addEventListener("visibilitychange", receipts);
-function heart(item, msg) {
-  const btn = item.querySelector(".heart");
-  btn.textContent = msg.Hearts.some(Boolean)
-    ? "❤️" + (msg.Hearts.every(Boolean) ? " 2" : "")
-    : "♡";
-  btn.setAttribute("aria-pressed", String(msg.Hearts[room.You]));
+const clockFormat = new Intl.DateTimeFormat([], {
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+function quoteText(target, msg) {
+  const author = document.createElement("strong"),
+    text = document.createElement("span");
+  author.textContent = msg.Player === room.You ? "You" : room.Names[msg.Player];
+  text.textContent = msg.Text;
+  target.replaceChildren(author, text);
 }
-function replyTo(msg) {
+function chooseReply(msg) {
   const bar = $("#reply");
   bar.hidden = !msg;
   bar.dataset.id = msg?.ID || 0;
-  bar.querySelector("strong").textContent = msg
-    ? "↪ " +
-      (msg.Player === room.You ? "You" : room.Names[msg.Player]) +
-      " · " +
-      msg.Text
-    : "";
+  if (msg) quoteText(bar.firstElementChild, msg);
   $("#chat input").focus();
+}
+function attachReply(item, msg) {
+  const button = document.createElement("button");
+  button.className = "replyAction";
+  button.setAttribute("aria-label", "Reply");
+  button.innerHTML =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l-6 6 6 6M3 11h10q8 0 8 8"/></svg>';
+  button.onclick = () => chooseReply(msg);
+  item.append(button);
+  let origin;
+  item.onpointerdown = (e) => {
+    if (!e.isPrimary || e.target.closest("button") || e.pointerType === "mouse")
+      return;
+    origin = [e.clientX, e.clientY];
+    item.setPointerCapture(e.pointerId);
+  };
+  item.onpointermove = (e) => {
+    if (!origin) return;
+    const dx = e.clientX - origin[0];
+    if (Math.abs(e.clientY - origin[1]) > 32) return reset();
+    item.style.translate = Math.min(48, Math.max(0, dx) * 0.7) + "px";
+    item.classList.toggle("swiping", dx > 16);
+  };
+  function reset() {
+    origin = null;
+    item.style.translate = "";
+    item.classList.remove("swiping");
+  }
+  item.onpointercancel = reset;
+  item.onpointerup = (e) => {
+    const reply =
+      origin &&
+      e.clientX - origin[0] >= 44 &&
+      Math.abs(e.clientY - origin[1]) < 32;
+    reset();
+    if (reply) chooseReply(msg);
+  };
 }
 function append(r, msg) {
   const item = document.createElement("div"),
@@ -140,79 +177,38 @@ function append(r, msg) {
   if (msg.Reply) {
     const quote = document.createElement("button");
     quote.className = "quote";
-    quote.textContent =
-      (msg.Reply.Player === r.You ? "You" : r.Names[msg.Reply.Player]) +
-      " · " +
-      msg.Reply.Text;
-    quote.onclick = () =>
-      $("#log > [data-id='" + msg.Reply.ID + "']")?.scrollIntoView({
-        block: "center",
-      });
+    quoteText(quote, msg.Reply);
+    quote.onclick = () => {
+      const original = log.querySelector(
+        ":scope > [data-id='" + msg.Reply.ID + "']",
+      );
+      if (!original) return;
+      original.scrollIntoView({ block: "nearest" });
+      original.classList.add("quoted");
+      setTimeout(() => original.classList.remove("quoted"), 1200);
+    };
     item.append(quote);
   }
+  body.dir = "auto";
   item.append(body);
-  item.ondragstart = (e) => e.preventDefault();
-  let start;
-  item.onpointerdown = (e) => {
-    if (!e.isPrimary || e.target.closest("button")) return;
-    start = [e.clientX, e.clientY];
-    item.setPointerCapture(e.pointerId);
-  };
-  item.onpointermove = (e) => {
-    if (start)
-      item.style.translate =
-        Math.min(55, Math.max(0, e.clientX - start[0])) + "px";
-  };
-  item.onpointercancel = () => {
-    start = null;
-    item.style.translate = "";
-  };
-  item.onpointerup = (e) => {
-    const swipe =
-      start && e.clientX - start[0] > 45 && Math.abs(e.clientY - start[1]) < 35;
-    item.onpointercancel();
-    if (swipe) {
-      lastTap = -Infinity;
-      replyTo(msg);
-    }
-  };
-  const meta = document.createElement("small");
+  const status = document.createElement("span");
+  status.className = "messageStatus";
   if (msg.SentAt) {
-    const date = new Date(msg.SentAt);
-    const stamp = document.createElement("time");
-    stamp.dateTime = date.toISOString();
-    stamp.title = date.toLocaleString();
-    stamp.textContent = date.toLocaleTimeString([], {
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-    meta.append(stamp);
+    const sent = new Date(msg.SentAt);
+    const time = document.createElement("time");
+    time.dateTime = sent.toISOString();
+    time.textContent = clockFormat.format(sent);
+    time.title = sent.toLocaleString();
+    status.append(time);
   }
+  item.append(status);
   if (msg.Player === r.You) {
     const tick = document.createElement("b");
     tick.dataset.id = msg.ID;
     tick.className = "tick";
-    meta.append(tick);
+    status.append(tick);
   }
-  const like = document.createElement("button");
-  like.className = "heart";
-  like.setAttribute("aria-label", "Love message");
-  like.onclick = () => transmit("heart", msg.ID);
-  const reply = document.createElement("button");
-  reply.textContent = "↩";
-  reply.setAttribute("aria-label", "Reply");
-  reply.onclick = () => replyTo(msg);
-  meta.prepend(like, reply);
-  item.append(meta);
-  heart(item, msg);
-  let lastTap = -Infinity;
-  item.onclick = (e) => {
-    if (e.target.closest("button")) return;
-    if (e.timeStamp - lastTap < 350) {
-      like.click();
-      lastTap = -Infinity;
-    } else lastTap = e.timeStamp;
-  };
+  attachReply(item, msg);
   log.append(item);
   if (log.children.length > 80) log.firstChild.remove();
 }
@@ -224,13 +220,6 @@ export function event(r, data) {
   const partner = r.Names[1 - r.You];
   if ("Typing" in data) return typing(data.Typing && partner);
   if (data.Receipt) {
-    if (data.Update) {
-      const msg = r.Chat?.find((m) => m.ID === data.Update.ID);
-      if (msg) {
-        Object.assign(msg, data.Update);
-        heart($("#log > [data-id='" + msg.ID + "']"), msg);
-      }
-    }
     r.Seen = data.Seen;
     r.Delivered = data.Delivered;
     receipts();
@@ -257,8 +246,8 @@ export function event(r, data) {
     e.className = "reaction";
     e.textContent = data.Reaction.Text;
     e.style.left = data.Reaction.Player ? "68%" : "32%";
-    ($("#chatLayer").open ? $("#chatLayer") : document.body).append(e);
-    setTimeout(() => e.remove(), 1900);
+    document.body.append(e);
+    e.onanimationend = e.onanimationcancel = () => e.remove();
   }
 }
 export function social(r, send, icon) {
@@ -275,8 +264,7 @@ export function social(r, send, icon) {
           <div class="flex"><strong>Room chat</strong><button id="closeChat" autofocus aria-label="Close chat">×</button></div>
           <div id="log" role="log" aria-label="Messages" tabindex="0"></div>
           <div id="typing" role="status"></div>
-          <div class="reactions">${["❤️", "😂", "🔥", "👏", "😮", "😘"].map((e) => "<button>" + e + "</button>").join("")}</div>
-          <div id="reply" hidden><strong></strong><button aria-label="Cancel reply">×</button></div>
+          <div id="reply" hidden><div class="quote"></div><button aria-label="Cancel reply">×</button></div>
           <form><input aria-label="Message" maxlength="300" placeholder="Message…" autocomplete="off"><button class="primary" aria-label="Send">${icon("arrow")}</button></form>
         </div>
       </dialog>`,
@@ -328,20 +316,14 @@ export function social(r, send, icon) {
       window.visualViewport?.removeEventListener("resize", fit);
       window.visualViewport?.removeEventListener("scroll", fit);
     };
-    document.querySelectorAll(".reactions button").forEach(
-      (b) =>
-        (b.onclick = () => {
-          if (send("react", 0, b.textContent)) layer.close();
-        }),
-    );
-    $("#reply button").onclick = () => replyTo(null);
+    $("#reply button").onclick = () => chooseReply(null);
     $("#chat form").onsubmit = (e) => {
       e.preventDefault();
       if (
         input.value.trim() &&
         send("chat", Number($("#reply").dataset.id || 0), input.value)
       ) {
-        replyTo(null);
+        chooseReply(null);
         input.value = "";
         stop();
         input.focus();
@@ -350,7 +332,7 @@ export function social(r, send, icon) {
   }
   if (!r.Online.every(Boolean)) typing("");
   document
-    .querySelectorAll("#chat form button,#chat input,.reactions button")
+    .querySelectorAll("#chat form button,#chat input")
     .forEach((b) => (b.disabled = !r.Online[r.You]));
   // Game updates carry the same history. Leave scroll and screen readers alone.
   const log = $("#log"),
@@ -367,6 +349,6 @@ export function social(r, send, icon) {
     for (const msg of messages) append(r, msg);
     bottom();
   }
-  for (const [i, msg] of messages.entries()) heart(log.children[i], msg);
+
   receipts();
 }

@@ -1,4 +1,4 @@
-:is(#board, #replayBoard).ludoBoard .pawn {
+#board.ludoBoard .pawn {
   border: 0.28cqw solid #fff9;
   background:
     radial-gradient(ellipse at 32% 20%, #fffd, transparent 24%),
@@ -79,30 +79,7 @@
   text-shadow: 0 1px 3px #0005;
   font-size: 17px;
 }
-.roomtitle .prefs {
-  font-size: 22px;
-  margin-left: auto;
-}
-.options {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 10px 0;
-}
-.options button {
-  padding: 9px 12px;
-  border-radius: 14px;
-  min-height: 40px;
-}
-.options button[aria-pressed="true"] {
-  background: #bda1ff;
-  color: #201534;
-}
-.faces button {
-  font-size: 20px;
-}
-
-:is(#board, #replayBoard)[data-theme="Midnight"] {
+#board[data-theme="Midnight"] {
   background: #252541;
   border-color: #424663;
 }
@@ -113,10 +90,10 @@
 [data-theme="Pastel"] :is(.base, .cell, .goal) {
   filter: saturate(0.65) brightness(1.13);
 }
-:is(#board, #replayBoard)[data-theme="Pastel"] {
+#board[data-theme="Pastel"] {
   border-color: #f6d6ee;
 }
-:is(#board, #replayBoard)[data-theme="Wooden"] {
+#board[data-theme="Wooden"] {
   background: repeating-linear-gradient(
     5deg,
     #edc89a,
@@ -132,7 +109,7 @@
 [data-theme="Wooden"] .base {
   filter: sepia(0.45);
 }
-:is(#board, #replayBoard)[data-theme="Neon"] {
+#board[data-theme="Neon"] {
   background: #120e28;
   border-color: #46f8cd;
   box-shadow: 0 0 18px #18dfe588;
@@ -207,7 +184,7 @@
   transform: rotateY(-90deg) translateZ(4.5cqw);
 }
 
-:is(#board, #replayBoard).ludoBoard button.pawn {
+#board.ludoBoard button.pawn {
   outline: 0.5cqw solid white;
   animation: glow 0.8s ease-in-out infinite alternate;
 }
@@ -221,36 +198,9 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  :is(#board, #replayBoard).ludoBoard button.pawn {
+  #board.ludoBoard button.pawn {
     animation: none;
   }
-}
-
-.history {
-  text-align: left;
-  line-height: 1.4;
-  margin-top: 16px;
-}
-.historyButton {
-  font-size: 24px;
-  margin-left: auto;
-}
-.roomtitle .prefs {
-  margin-left: 0;
-}
-
-dialog .playfield {
-  margin-top: 14px;
-}
-#replayBoard {
-  pointer-events: none;
-}
-#replayBoard .stack {
-  display: none;
-}
-dialog input[type="range"] {
-  padding: 0;
-  accent-color: #c7aaff;
 }
 
 .lastMove {
@@ -392,4 +342,8 @@ dialog input[type="range"] {
   .room:has(.ludoBoard) .player {
     font-size: 13px;
   }
+}
+
+.room:has(.ludoBoard) .roomtitle {
+  justify-content: flex-start;
 }

@@ -26,16 +26,16 @@
 
 1. Open DuoPlay on a phone or computer. **Ludo** and **Snakes & Ladders** are featured at the top. Choose any title under **More games**, or tap **Surprise me**.
 2. Enter a name and send the link or eight-character room code to your partner.
-3. Use **Switch** to suggest a new game, or **Random** to draw one. Once your partner accepts, the new game opens for both of you. The invite and chat stay the same.
+3. In games other than Ludo, use **Switch** to suggest a new game, or **Random** to draw one. Once your partner accepts, the new game opens for both of you. The invite and chat stay the same.
 
-Tap the speech bubble to chat or send a reaction. While chat is closed, dots show when your partner is typing and incoming messages briefly appear at the top. Tap outside chat once to dismiss it safely, then tap again to play. Only a typing signal is shared before you send a message.
+Tap the speech bubble to chat. Use the emoji buttons below the Ludo board for quick reactions. While chat is closed, dots show when your partner is typing and incoming messages briefly appear at the top. Tap outside chat once to dismiss it safely, then tap again to play. Only a typing signal is shared before you send a message.
 
-- **Chat** shows local message times. One tick means the server accepted the message, two mean a partner browser acknowledged delivery, and two blue ticks mean the conversation was visible at the latest message. The unread badge counts messages in the retained history.
-- **Double-tap** a message to toggle a heart. Swipe right to quote it or use the adjacent reply button. Each quote keeps a copy of the original text while the reply is retained.
-- **Ludo** starts with a 30-second clock. The host can select 15, 30, 60 seconds or Off in settings before play. A turn covers the roll and pawn choice. Expiry passes the turn. Bonus rolls start new turns. Disconnects freeze the clock. Both players must agree to pause and either can resume.
-- **Board controls** show numbered destinations, a lightning bolt for captures and a dashed ring on the latest move. Tap a stack to inspect its pawns. Settings include avatars, five themes, optional danger hints, automatic rolls and automatic forced moves. Automation waits while a dialog is open. The clock continues unless paused.
-- **Move history** lets you replay the current round and scrub through the recorded moves until a rematch or game switch. Existing rooms only have history for moves made after the update.
- **Stats** shows wins and draws across completed games for your two browser profiles. Same Mind tracks shared matches separately. Switching away from an unfinished game leaves the record unchanged.
+- **Chat** shows the local time beside each message. One tick means the server accepted the message, two mean a partner browser acknowledged delivery, and two blue ticks mean the conversation was visible at the latest message. The unread badge counts messages in the retained history.
+- **Reply** by swiping right on a message or using the arrow shown on hover or keyboard focus. Tap the quote to find the original in recent messages.
+- **Ludo** defaults to the Midnight board and a 30-second clock. A turn covers the roll and pawn choice. Expiry passes the turn. Bonus rolls start new turns. Disconnects freeze the clock. Both players must agree to pause and either can resume.
+- **Board controls** show numbered destinations, a lightning bolt for captures and a dashed ring on the latest move. Tap a stack to inspect its pawns.
+
+Outside Ludo, **Stats** shows wins and draws across completed games for your two browser profiles. Same Mind tracks shared matches separately. Switching away from an unfinished game leaves the record unchanged.
 
 > [!TIP]
 > Bookmark the room or use **Resume** on the home screen. Each seat belongs to the browser profile that joined. Clearing site data removes the key to that seat.
