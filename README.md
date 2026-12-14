@@ -31,6 +31,7 @@
 Tap the speech bubble to chat. Use the emoji buttons below the Ludo board for quick reactions. While chat is closed, dots show when your partner is typing and incoming messages briefly appear at the top. Tap outside chat once to dismiss it safely, then tap again to play. Only a typing signal is shared before you send a message.
 
 - **Chat** shows the local time beside each message. One tick means the server accepted the message, two mean a partner browser acknowledged delivery, and two blue ticks mean the conversation was visible at the latest message. The unread badge counts messages in the retained history.
+- **Reply** by swiping right on a message or using the arrow shown on hover or keyboard focus. Tap the quote to find the original in recent messages.
 - **Ludo** defaults to the Midnight board and a 30-second clock. A turn covers the roll and pawn choice. Expiry passes the turn. Bonus rolls start new turns. Disconnects freeze the clock. Both players must agree to pause and either can resume.
 - **Board controls** show numbered destinations, a lightning bolt for captures and a dashed ring on the latest move. Tap a stack to inspect its pawns.
 

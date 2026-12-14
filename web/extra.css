@@ -1167,3 +1167,101 @@ canvas.drawing {
   padding-right: 3px;
   font-weight: 600;
 }
+
+#log {
+  overflow-x: hidden;
+}
+#log > div {
+  position: relative;
+  touch-action: pan-y pinch-zoom;
+}
+.replyAction {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  height: 36px;
+  width: 36px;
+  opacity: 0;
+  pointer-events: none;
+  border: none;
+  background: none;
+  color: #d5c4fb;
+  padding: 7px;
+}
+.replyAction svg {
+  width: 18px;
+  height: 18px;
+}
+.mine .replyAction {
+  right: 100%;
+}
+.theirs .replyAction {
+  left: 100%;
+}
+#log .swiping .replyAction {
+  left: auto;
+  right: 100%;
+  opacity: 1;
+}
+@media (hover: hover) {
+  #log > div:hover .replyAction {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+.replyAction:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+#log .quoted {
+  box-shadow: inset 0 0 0 2px #fff9;
+}
+.quote {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  background: #170e303d;
+  color: inherit;
+  font-size: 13px;
+  line-height: 1.35;
+  text-align: left;
+  border: none;
+  border-left: 3px solid #cbb2ff;
+  border-radius: 5px 9px 9px 5px;
+  padding: 6px 9px;
+  margin-bottom: 5px;
+}
+.mine .quote {
+  border-color: #6841ad;
+  background: #58259c1a;
+}
+.quote strong {
+  font-size: 12px;
+  font-weight: 650;
+}
+.quote span {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  opacity: 0.85;
+}
+#reply:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 7px;
+}
+#reply .quote {
+  flex: 1;
+  margin: 0;
+}
+#reply button {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  font-size: 22px;
+  border: none;
+  background: none;
+}
