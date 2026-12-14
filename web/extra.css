@@ -1201,3 +1201,12 @@ canvas.drawing {
   margin-bottom: 4px;
   text-align: left;
 }
+
+@media (max-width: 360px) and (orientation: portrait) {
+  body:has(.room) #bubble {
+    right: calc(5% + 106px);
+  }
+  body:has(.room) header a {
+    font-size: 17px;
+  }
+}
