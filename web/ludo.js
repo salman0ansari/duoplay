@@ -1,79 +1,13 @@
-import { boards } from "./boards.js";
 const $ = (s) => document.querySelector(s);
 const faces = ["", "🐯", "🐼", "🦊", "🐸", "🐱", "🐧", "🦁"];
-const themes = ["Classic", "Midnight", "Pastel", "Wooden", "Neon"];
-const toggles = {
-  autoMove: "Auto move",
-  autoRoll: "Auto roll",
-  danger: "Danger hints",
-};
-function settings(r, send, modal, reschedule) {
-  modal(
-    `<h2>Ludo settings</h2><div class="options">${Object.entries(toggles)
-      .map(
-        ([key, title]) =>
-          '<button data-toggle="' +
-          key +
-          '" aria-pressed="' +
-          (localStorage[key] === "on") +
-          '">' +
-          title +
-          "</button>",
-      )
-      .join(
-        "",
-      )}<button id="haptics" aria-pressed="${localStorage.haptics !== "off"}">Haptics</button></div><p>Turn timer · host sets before play</p><div class="options timer">${[15, 30, 60, -1].map((t) => '<button data-seconds="' + t + '" aria-pressed="' + ((r.TimerSeconds || 30) === t) + '" ' + (r.You || r.History?.length || r.Die ? "disabled" : "") + ">" + (t < 0 ? "Off" : t + "s") + "</button>").join("")}</div><p>Board theme</p><div class="options themes">${themes.map((t) => '<button aria-pressed="' + (t === (localStorage.boardTheme || "Classic")) + '">' + t + "</button>").join("")}</div><p>Your avatar</p><div class="options faces">${faces.map((f, i) => '<button aria-pressed="' + (r.Avatars[r.You] === i) + '">' + (f || "Aa") + "</button>").join("")}</div>`,
-  );
-  document.querySelectorAll(".timer button").forEach(
-    (b) =>
-      (b.onclick = () => {
-        send("timer", Number(b.dataset.seconds));
-        $("dialog").close();
-      }),
-  );
-  document.querySelectorAll("[data-toggle]").forEach(
-    (b) =>
-      (b.onclick = () => {
-        const k = b.dataset.toggle;
-        localStorage[k] = localStorage[k] === "on" ? "off" : "on";
-        b.setAttribute("aria-pressed", String(localStorage[k] === "on"));
-        $("#board").classList.toggle("hints", localStorage.danger === "on");
-        reschedule();
-      }),
-  );
-  $("#haptics").onclick = (e) => {
-    localStorage.haptics = localStorage.haptics === "off" ? "on" : "off";
-    e.target.setAttribute(
-      "aria-pressed",
-      String(localStorage.haptics !== "off"),
-    );
-  };
-  document.querySelectorAll(".themes button").forEach(
-    (btn) =>
-      (btn.onclick = () => {
-        localStorage.boardTheme = btn.textContent;
-        $("#board").dataset.theme = btn.textContent;
-        document
-          .querySelectorAll(".themes button")
-          .forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
-      }),
-  );
-  document.querySelectorAll(".faces button").forEach(
-    (btn, i) =>
-      (btn.onclick = () => {
-        send("avatar", i);
-        $("dialog").close();
-      }),
-  );
-}
-export function ludoUI(r, prev, send, modal, chime) {
+export function ludoUI(r, prev, send, chime) {
   for (const i of [0, 1]) {
     const face = $(".player.p" + i + " b");
     face.className = "avatar";
     face.textContent =
       faces[r.Avatars[i]] || Array.from(r.Names[i])[0]?.toUpperCase() || "?";
   }
-  $("#board").dataset.theme = localStorage.boardTheme || "Classic";
+  $("#board").dataset.theme = localStorage.boardTheme || "Midnight";
   if (r.Winner < 0 && r.Online.every(Boolean)) {
     const paused = r.PauseVotes.every(Boolean);
     const pause = document.createElement("button");
@@ -172,9 +106,14 @@ export function ludoUI(r, prev, send, modal, chime) {
     const time = document.createElement("strong");
     time.className = "clock";
     corner.append(time);
-    const end = performance.now() + r.Deadline - r.ServerTime;
+    const end =
+      performance.now() +
+      Math.min((r.TimerSeconds || 30) * 1000, r.Deadline - r.ServerTime);
     const tick = () => {
-      const seconds = Math.max(0, Math.ceil((end - performance.now()) / 1000));
+      const seconds = Math.max(
+        0,
+        Math.ceil(Math.floor(end - performance.now()) / 1000),
+      );
       time.textContent = seconds + "s";
       time.classList.toggle("urgent", seconds <= 5);
       if (time.isConnected && seconds) setTimeout(tick, 250);
@@ -216,99 +155,4 @@ export function ludoUI(r, prev, send, modal, chime) {
       ],
       { duration: 560, easing: "ease-out" },
     );
-  const prefs = document.createElement("button");
-  prefs.className = "back prefs";
-  prefs.textContent = "⚙";
-  prefs.setAttribute("aria-label", "Ludo settings");
-  prefs.onclick = () => settings(r, send, modal, reschedule);
-  $("#invite").before(prefs);
-  const log = document.createElement("button");
-  log.className = "back historyButton";
-  log.textContent = "↺";
-  log.setAttribute("aria-label", "Move history");
-  log.onclick = () => history(r, modal);
-  prefs.before(log);
-}
-
-function describe(h) {
-  const who = h.Player ? "Blue" : "Red";
-  return (
-    who +
-    (h.Pawn === -1
-      ? " rolled " + h.Die
-      : h.Pawn === -2
-        ? " timed out"
-        : " moved pawn " + (h.Pawn + 1)) +
-    (h.Note ? " · " + h.Note : "")
-  );
-}
-function history(r, modal) {
-  modal('<h2>Move history</h2><div class="history"></div>');
-  if (r.History?.length) {
-    const play = document.createElement("button");
-    play.className = "primary";
-    play.textContent = "Replay round";
-    play.onclick = () => replay(r, modal);
-    $(".history").before(play);
-  }
-  const box = $(".history");
-  for (const [i, h] of (r.History || []).entries()) {
-    const row = document.createElement("p");
-    row.textContent = i + 1 + ". " + describe(h);
-    box.prepend(row);
-  }
-  if (!box.children.length) box.textContent = "Roll to begin";
-}
-
-function replay(r, modal) {
-  modal(
-    '<h2>Round replay</h2><div class="playfield"><div id="replayBoard"></div></div><p id="caption"></p><input type="range" aria-label="Replay position" min="0" value="0" max="' +
-      r.History.length +
-      '"><button class="primary" id="playback">Pause</button>',
-  );
-  const el = $("#replayBoard"),
-    slider = $("dialog input[type=range]"),
-    btn = $("#playback");
-  let timer, prev;
-  function show(n) {
-    const h = r.History[n - 1];
-    const state = {
-      ...r,
-      Die: h?.Die || 0,
-      Pieces: h?.Pieces || [
-        [-1, -1, -1, -1],
-        [-1, -1, -1, -1],
-      ],
-      Legal: [],
-      History: r.History.slice(0, n),
-    };
-    el.dataset.theme = localStorage.boardTheme || "Classic";
-    boards.ludo(el, state, null, prev);
-    prev = state;
-    slider.value = n;
-    $("#caption").textContent = h ? describe(h) : "Start of round";
-    if (n === r.History.length) stop();
-  }
-  function stop() {
-    clearInterval(timer);
-    timer = null;
-    btn.textContent = "Play";
-  }
-  function play() {
-    btn.textContent = "Pause";
-    if (+slider.value === r.History.length) show(0);
-    timer = setInterval(() => {
-      if (!el.isConnected) return stop();
-      show(+slider.value + 1);
-    }, 1250);
-  }
-  slider.oninput = () => {
-    stop();
-    prev = null;
-    show(+slider.value);
-  };
-  btn.onclick = () => (timer ? stop() : play());
-  $("dialog").addEventListener("close", stop, { once: true });
-  show(0);
-  play();
 }

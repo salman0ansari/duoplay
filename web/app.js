@@ -328,7 +328,7 @@ function send(Action, Piece = 0, Text = "", Game = "", Stroke, ProposalID) {
     toast("Reconnecting…");
     return false;
   }
-  if (["delivered", "seen", "heart"].includes(Action)) {
+  if (["delivered", "seen"].includes(Action)) {
     ws.send(JSON.stringify({ Action, MessageID: Piece }));
     return true;
   }
@@ -345,6 +345,7 @@ function send(Action, Piece = 0, Text = "", Game = "", Stroke, ProposalID) {
   ws.send(
     JSON.stringify({
       Action,
+
       MessageID: Action === "chat" ? Piece : undefined,
       RequestID,
       ProposalID,
@@ -387,15 +388,18 @@ function render(prev, changed) {
     draftKey(prev) === draftKey(r);
   if (prev && r.Round !== prev.Round) dialog.close();
   $(".stackTray")?.close();
+  const ludo = r.Game === "ludo";
+  const actions = `<div class="roomactions"><button id="switch">${icon("games")}Switch</button><button id="shuffle">${icon("random")}Random</button><button id="stats">${icon("stats")}Stats</button></div>`;
   main.className = "room";
-  main.innerHTML = `<div class="roomtitle flex"><a class="back" href="/" aria-label="Lobby">${icon("back")}</a><h2>${games[r.Game].title}</h2><button class="back" id="invite" aria-label="Copy invite">${icon("link")}</button></div><div class="players flex">${player(0)}<span>${r.Score.join(" : ")}</span>${player(1)}</div><div class="playfield"><div id="board"></div></div><div class="panel flex" aria-live="polite"></div><div id="proposal" aria-live="polite"></div><div class="roomactions"><button id="switch">${icon("games")}Switch</button><button id="shuffle">${icon("random")}Random</button><button id="stats">${icon("stats")}Stats</button></div>`;
+  main.innerHTML = `<div class="roomtitle flex"><a class="back" href="/" aria-label="Lobby">${icon("back")}</a><h2>${games[r.Game].title}</h2>${ludo ? "" : `<button class="back" id="invite" aria-label="Copy invite">${icon("link")}</button>`}</div><div class="players flex">${player(0)}<span>${r.Score.join(" : ")}</span>${player(1)}</div><div class="playfield"><div id="board"></div></div><div class="panel flex" aria-live="polite"></div><div id="proposal" aria-live="polite"></div>${ludo ? "" : actions}`;
   social(r, send, icon);
-  $("#switch").onclick = () => switcher(r, games, modal, send);
-  $("#shuffle").onclick = () => switcher(r, games, modal, send, true);
-  $("#stats").onclick = () => stats(r, games, modal);
-  $("#switch").disabled = $("#shuffle").disabled = !joined;
+  if (!ludo) {
+    $("#switch").onclick = () => switcher(r, games, modal, send);
+    $("#shuffle").onclick = () => switcher(r, games, modal, send, true);
+    $("#stats").onclick = () => stats(r, games, modal);
+    $("#switch").disabled = $("#shuffle").disabled = !joined || !!r.Proposal;
+  }
   if (r.Proposal) {
-    $("#switch").disabled = $("#shuffle").disabled = true;
     const mine = r.From === me;
     $("#proposal").innerHTML =
       `<span>${mine ? "Suggested" : "Switch to"} ${games[r.Proposal].title}?</span>${mine ? "" : '<button id="accept">Accept</button>'}<button id="decline">${mine ? "Cancel" : "Decline"}</button>`;
@@ -415,7 +419,7 @@ function render(prev, changed) {
         ? n + (i === me ? " (you)" : "")
         : "Waiting…"),
   );
-  $("#invite").onclick = invite;
+  if (!ludo) $("#invite").onclick = invite;
   const panel = $(".panel");
   if (!boards[r.Game]) {
     custom($("#board"), panel, r, send);
@@ -445,7 +449,7 @@ function render(prev, changed) {
     panel.innerHTML = `<div><strong>${turn ? "Your turn" : "Partner’s turn"}</strong><small>${r.Note || (turn ? "Tap to roll" : "Waiting for a move")}</small></div><button class="primary" ${can && !choose ? "" : "disabled"}><span class="die ${changed ? "spin" : ""}">${Array.from({ length: 9 }, (_, i) => '<i style="opacity:' + Number(["", "4", "08", "048", "0268", "02468", "023568"][r.Die || 1].includes(i)) + '"></i>').join("")}</span>${choose || !turn ? "Rolled " + (r.Die || "–") : "Roll dice"}</button>`;
     $(".panel .primary").onclick = () => send("roll");
   }
-  if (r.Game === "ludo") ludoUI(r, prev, send, modal, chime);
+  if (r.Game === "ludo") ludoUI(r, prev, send, chime);
 }
 home();
 const code = location.hash.slice(1).toUpperCase();
