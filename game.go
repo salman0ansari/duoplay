@@ -11,6 +11,7 @@ type LudoEvent struct {
 	Note              string
 }
 type Match struct {
+	Table      *Table `json:",omitempty"`
 	PauseVotes [2]bool
 	History    []LudoEvent `json:",omitempty"`
 	Extra
@@ -29,6 +30,7 @@ type rules struct {
 }
 
 var games = map[string]rules{
+	"pool":    {setup: setupPool},
 	"escape":  {setup: setupEscape},
 	"song":    {setup: setupGrid},
 	"chain":   {setup: setupGrid},
