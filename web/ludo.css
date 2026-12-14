@@ -19,3 +19,8 @@
 .ludoBoard .base i {
   box-shadow: inset 0 0.6cqw 1cqw #13043077;
 }
+
+.ludoBoard.rotated,
+.rotated :is(.pawn, .cell, .upright) {
+  rotate: 180deg;
+}
