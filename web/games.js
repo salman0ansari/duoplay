@@ -56,6 +56,7 @@ export const esc = (s) =>
   );
 const range = (n) => Array.from({ length: n }, (_, i) => i);
 export function progress(r, i) {
+  if (r.Game === "hockey") return r.Points[i] + " goals";
   if (moreGames[r.Game]) return moreProgress(r, i);
   if (r.Game === "ludo")
     return r.Pieces[i].filter((v) => v === 56).length + "/4 home";

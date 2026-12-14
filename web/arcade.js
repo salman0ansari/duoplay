@@ -267,3 +267,83 @@ register(
   "Freestyle scoring. Slide your blue striker along the line. Pull back elsewhere to shoot. Each coin scores one, the red queen scores three. Pocketing the striker costs a point and ends your turn. Most points wins.",
   table,
 );
+function hockey({ board, panel, r, send, active, label, button }) {
+  const canvas = document.createElement("canvas"),
+    ctx = canvas.getContext("2d");
+  canvas.width = 600;
+  canvas.height = 840;
+  board.append(canvas);
+  if (r.You === 1) canvas.style.transform = "rotate(180deg)";
+  function ring(x, y, r, color, width) {
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.lineWidth = width;
+    ctx.strokeStyle = color;
+    ctx.stroke();
+  }
+  board.paintRink = (h) => {
+    ctx.fillStyle = "#10162c";
+    ctx.fillRect(0, 0, 600, 840);
+    ctx.fillStyle = "#94cfff42";
+    ctx.fillRect(0, 418, 600, 4);
+    ring(300, 420, 112, "#94cfff42", 5);
+    for (const [i, [x, y]] of h.Pads.entries()) {
+      const color = i ? "#458aff" : "#ff4875";
+      ctx.fillStyle = color;
+      ctx.fillRect(194, i ? 0 : 830, 212, 10);
+      ring(x, y, 34, color, 18);
+      ring(x, y, 21, "white", 3);
+    }
+    ctx.shadowColor = "#55ffdb";
+    ctx.shadowBlur = 20;
+    ring(h.X, h.Y, 16, "#87ffe8", 20);
+    ctx.shadowBlur = 0;
+  };
+  board.paintRink(r.Rink);
+  if (!r.Locked.every(Boolean)) {
+    label(
+      "First to five",
+      r.Locked[r.You] ? "Waiting for partner" : "Defend the bottom goal",
+    );
+    if (active && !r.Locked[r.You])
+      button(panel, "Ready", () => send("ready")).className = "primary";
+  } else label("First to five", "Drag your paddle on the lower half");
+  if (!active) return;
+  let last = -Infinity;
+  function move(e) {
+    if (
+      !e.isPrimary ||
+      !canvas.hasPointerCapture(e.pointerId) ||
+      e.timeStamp - last < 15
+    )
+      return;
+    last = e.timeStamp;
+    const rect = canvas.getBoundingClientRect();
+    let x = (e.clientX - rect.left) / rect.width,
+      y = (e.clientY - rect.top) / rect.height;
+    x = Math.min(1, Math.max(0, x));
+    y = Math.min(1, Math.max(0.5, y));
+    if (r.You) {
+      x = 1 - x;
+      y = 1 - y;
+    }
+    send("skate", 0, "", "", {
+      XY: [Math.round(x * 600), Math.round(y * 840), 0, 0],
+    });
+  }
+  canvas.onpointerdown = (e) => {
+    canvas.setPointerCapture(e.pointerId);
+    move(e);
+  };
+  canvas.onpointermove = move;
+}
+
+register(
+  "hockey",
+  "Air Hockey",
+  "🏒",
+  "#2389ab",
+  "5–10 min",
+  "Both players tap Ready. Drag on the lower half to deflect the puck into the opposite goal. First to five wins. Play stops when a player disconnects.",
+  hockey,
+);

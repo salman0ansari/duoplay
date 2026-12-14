@@ -148,3 +148,12 @@
   border: 2.3cqw solid #582f26;
   padding: 0;
 }
+#board.hockey {
+  display: block;
+  padding: 0;
+  aspect-ratio: 5/7;
+  max-width: min(100%, max(250px, 45svh));
+  margin: auto;
+  border: 4px solid #6ae8de;
+  box-shadow: 0 0 22px #69ffff29;
+}

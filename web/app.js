@@ -345,6 +345,10 @@ function connect(hello) {
     watch();
     if (e.data === "pong") return;
     const r = JSON.parse(e.data);
+    if (r.Ice) {
+      $("#board")?.paintRink?.(r.Ice);
+      return;
+    }
     if (r.SaveError) toast("Could not save this room to disk");
     if (r.Ack) return acknowledge(r);
     if (r.Receipt || r.Message || r.Reaction || "Typing" in r) {
@@ -473,7 +477,7 @@ async function invite() {
 }
 function player(i) {
   const r = state;
-  return `<div class="player p${i} ${r.Turn === i && !["mind", "emoji", "rps", "escape"].includes(r.Game) ? "active" : ""}"><b></b><div><strong id="name${i}"></strong><small>${!r.Names[i] ? "Open seat" : r.Online[i] ? progress(r, i) : "Offline"}</small></div></div>`;
+  return `<div class="player p${i} ${r.Turn === i && !["mind", "emoji", "rps", "escape", "hockey"].includes(r.Game) ? "active" : ""}"><b></b><div><strong id="name${i}"></strong><small>${!r.Names[i] ? "Open seat" : r.Online[i] ? progress(r, i) : "Offline"}</small></div></div>`;
 }
 function render(prev, changed) {
   const r = state,
