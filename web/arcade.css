@@ -142,3 +142,9 @@
   height: 100%;
   touch-action: none;
 }
+#board.carrom {
+  display: block;
+  background: #dbac70;
+  border: 2.3cqw solid #582f26;
+  padding: 0;
+}

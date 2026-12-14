@@ -257,3 +257,13 @@ register(
   "Pull back anywhere and release to shoot. The first clean pocket assigns stripes or solids. Clear your group, then sink the eight. An early eight loses. Scratches and wrong first contact reset the cue and pass the turn.",
   table,
 );
+
+register(
+  "carrom",
+  "Carrom",
+  "🪙",
+  "#c87f36",
+  "10–20 min",
+  "Freestyle scoring. Slide your blue striker along the line. Pull back elsewhere to shoot. Each coin scores one, the red queen scores three. Pocketing the striker costs a point and ends your turn. Most points wins.",
+  table,
+);
