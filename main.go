@@ -23,6 +23,10 @@ import (
 var assets embed.FS
 
 type Room struct {
+	TimerSeconds    int
+	Deadline        int64
+	Remaining       int64
+	clock           *time.Timer
 	Avatars         [2]int
 	Delivered, Seen [2]uint64
 	// Serialize one room’s mutations and durable writes; never lock another room.
@@ -201,6 +205,7 @@ func admit(c Command, p *peer) (*Room, int, string) {
 			}
 			r.peers[i][p] = struct{}{}
 			r.Online[i] = true
+			r.syncClock(false)
 			r.persist()
 			r.emit(nil)
 		}
@@ -222,12 +227,13 @@ func (r *Room) view(i int) any {
 	}
 	return struct {
 		*Room
-		You       int
-		Choices   [2]string
-		Word      string
-		Totals    map[string]Record
-		SaveError bool
-	}{r, i, choices, word, r.totals(), r.Unsaved}
+		ServerTime int64
+		You        int
+		Choices    [2]string
+		Word       string
+		Totals     map[string]Record
+		SaveError  bool
+	}{r, time.Now().UnixMilli(), i, choices, word, r.totals(), r.Unsaved}
 }
 func (r *Room) emit(event any) {
 	for i, peers := range r.peers {
@@ -322,6 +328,19 @@ func (r *Room) play(i int, c Command) bool {
 func (r *Room) handle(i int, c Command) bool {
 	text := strings.TrimSpace(c.Text)
 	switch c.Action {
+	case "timer":
+		if r.Game != "ludo" || i != 0 || len(r.History) > 0 || r.Round != c.Round || r.Die != 0 {
+			return false
+		}
+		switch c.Piece {
+		case -1, 15, 30, 60:
+			r.TimerSeconds = c.Piece
+		default:
+			return false
+		}
+		r.syncClock(true)
+		r.persist()
+		r.emit(nil)
 	case "avatar":
 		if r.Game != "ludo" || c.Piece < 0 || c.Piece >= 8 {
 			return false
@@ -394,8 +413,12 @@ func (r *Room) handle(i int, c Command) bool {
 		}
 		r.persist()
 	default:
+		before := r.Round
 		if !r.play(i, c) {
 			return false
+		}
+		if r.Round != before || c.Action == "move" || (c.Action == "roll" && len(r.Legal) == 0) {
+			r.syncClock(true)
 		}
 		r.persist()
 		// Avoid interrupting a live pointer stroke when the partner guesses.
@@ -434,6 +457,7 @@ func live(w http.ResponseWriter, req *http.Request) {
 		defer r.update.Unlock()
 		delete(r.peers[i], p)
 		r.Online[i] = len(r.peers[i]) > 0
+		r.syncClock(false)
 		r.persist()
 		r.emit(nil)
 	}()
@@ -473,6 +497,7 @@ func (r *Room) dispatch(i int, p *peer, c Command) bool {
 		}
 		return true
 	}
+	r.expire(time.Now().UnixMilli())
 	accepted := r.handle(i, c)
 	if (c.Action == "answer" || c.Action == "guess") && c.RequestID != "" && len(c.RequestID) <= 128 {
 		// Accepted is server acceptance, not a durability guarantee: a failed

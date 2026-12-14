@@ -297,3 +297,12 @@ dialog input[type="range"] {
     scale: 1.06;
   }
 }
+
+.corner strong.clock {
+  font-size: 3.7cqw;
+  font-variant-numeric: tabular-nums;
+  color: white;
+}
+.corner strong.urgent {
+  color: #ffad68;
+}
