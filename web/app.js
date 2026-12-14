@@ -1,5 +1,6 @@
 import { additions, custom, esc, paint, progress } from "./games.js";
 import { switcher, stats, social, event, randomGame } from "./social.js";
+import { ludoUI } from "./ludo.js";
 import { boards } from "./boards.js";
 const $ = (s) => document.querySelector(s),
   main = $("main"),
@@ -443,6 +444,7 @@ function render(prev, changed) {
     panel.innerHTML = `<div><strong>${turn ? "Your turn" : "Partner’s turn"}</strong><small>${r.Note || (turn ? "Tap to roll" : "Waiting for a move")}</small></div><button class="primary" ${can && !choose ? "" : "disabled"}><span class="die ${changed ? "spin" : ""}">${Array.from({ length: 9 }, (_, i) => '<i style="opacity:' + Number(["", "4", "08", "048", "0268", "02468", "023568"][r.Die || 1].includes(i)) + '"></i>').join("")}</span>${choose || !turn ? "Rolled " + (r.Die || "–") : "Roll dice"}</button>`;
     $(".panel .primary").onclick = () => send("roll");
   }
+  if (r.Game === "ludo") ludoUI(r, prev, send, modal);
 }
 home();
 const code = location.hash.slice(1).toUpperCase();

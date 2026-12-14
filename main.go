@@ -23,6 +23,7 @@ import (
 var assets embed.FS
 
 type Room struct {
+	Avatars         [2]int
 	Delivered, Seen [2]uint64
 	// Serialize one room’s mutations and durable writes; never lock another room.
 	update sync.Mutex
@@ -321,6 +322,13 @@ func (r *Room) play(i int, c Command) bool {
 func (r *Room) handle(i int, c Command) bool {
 	text := strings.TrimSpace(c.Text)
 	switch c.Action {
+	case "avatar":
+		if r.Game != "ludo" || c.Piece < 0 || c.Piece >= 8 {
+			return false
+		}
+		r.Avatars[i] = c.Piece
+		r.persist()
+		r.emit(nil)
 	case "heart":
 		msg := r.message(c.MessageID)
 		if msg == nil {
