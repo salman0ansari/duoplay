@@ -157,3 +157,17 @@
   border: 4px solid #6ae8de;
   box-shadow: 0 0 22px #69ffff29;
 }
+
+@media (orientation: landscape) and (max-height: 520px) {
+  #board.pool,
+  #board.hockey {
+    max-height: calc(100svh - 30px);
+    width: auto;
+    height: calc(100svh - 30px);
+    max-width: 100%;
+  }
+}
+#board.pool,
+#board.hockey {
+  justify-self: center;
+}

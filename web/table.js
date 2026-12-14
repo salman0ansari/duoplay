@@ -53,22 +53,53 @@ export function table({ board, r, send, my, active, turn, label }) {
     busy = !!r.Motion;
   function draw(frame) {
     if (carrom) {
-      ctx.fillStyle = "#edc58d";
+      const wood = ctx.createRadialGradient(300, 300, 10, 300, 300, 440);
+      wood.addColorStop(0, "#ffedb9");
+      wood.addColorStop(1, "#d99b61");
+      ctx.fillStyle = wood;
       ctx.fillRect(0, 0, 600, 600);
       circle(ctx, 300, 300, 99, "#8c4b29");
       circle(ctx, 300, 300, 95, "#f4d9aa");
       circle(ctx, 300, 300, 29, "#b34834");
-      for (const y of [90, 510]) {
-        ctx.strokeStyle = "#743922";
-        ctx.lineWidth = 3;
-        ctx.strokeRect(90, y - 16, 420, 32);
-        for (const x of [90, 510]) circle(ctx, x, y, 16, "#ac4935");
+      for (let i = 0; i < 4; i++) {
+        ctx.save();
+        ctx.translate(300, 300);
+        ctx.rotate((i * Math.PI) / 2);
+        ctx.translate(-300, -300);
+        ctx.strokeStyle = "#763e27";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(110, 110);
+        ctx.lineTo(199, 199);
+        ctx.moveTo(110, 124);
+        ctx.lineTo(110, 110);
+        ctx.lineTo(124, 110);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(197, 197, 19, -Math.PI / 2, Math.PI);
+        ctx.stroke();
+        ctx.strokeRect(110, 74, 380, 32);
+        ctx.strokeRect(110, 71, 380, 38);
+        for (const x of [110, 490]) {
+          circle(ctx, x, 90, 19, "#562d22");
+          circle(ctx, x, 90, 16, "#bd492b");
+        }
+        ctx.restore();
       }
       for (const x of [0, 600])
         for (const y of [0, 600]) circle(ctx, x, y, 38, "#251826");
     } else {
-      ctx.fillStyle = "#086752";
+      const felt = ctx.createRadialGradient(300, 450, 20, 300, 450, 560);
+      felt.addColorStop(0, "#128568");
+      felt.addColorStop(1, "#044b46");
+      ctx.fillStyle = felt;
       ctx.fillRect(0, 0, 600, height);
+      ctx.lineWidth = 13;
+      ctx.strokeStyle = "#002d2b66";
+      ctx.strokeRect(0, 0, 600, 900);
+      for (const x of [10, 590])
+        for (let y = 112.5; y < 900; y += 112.5)
+          circle(ctx, x, y, 3, "#c6ecd888");
       ctx.fillStyle = "#ffffff24";
       ctx.fillRect(0, 675, 600, 2);
       for (const x of [0, 600])
@@ -100,6 +131,19 @@ export function table({ board, r, send, my, active, turn, label }) {
     if (aim) {
       const [x, y] = frame[0],
         [dx, dy] = aim;
+      if (!carrom) {
+        const theta = Math.atan2(dy, dx);
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(theta);
+        ctx.fillStyle = "#efcc90";
+        ctx.fillRect(-400, -5, 375, 10);
+        ctx.fillStyle = "#382442";
+        ctx.fillRect(-400, -5, 195, 10);
+        ctx.fillStyle = "#d2fffb";
+        ctx.fillRect(-30, -5, 5, 10);
+        ctx.restore();
+      }
       ctx.beginPath();
       ctx.moveTo(x, y);
       ctx.lineTo(x + dx, y + dy);
@@ -112,6 +156,7 @@ export function table({ board, r, send, my, active, turn, label }) {
     }
   }
   function status() {
+    if (!active) return;
     if (carrom) {
       label(turn, r.Note || "Slide striker or pull back elsewhere");
       return;
@@ -137,7 +182,7 @@ export function table({ board, r, send, my, active, turn, label }) {
       draw(r.Motion[Math.max(0, n)]);
       requestAnimationFrame(animate);
     };
-    label("Shot in motion");
+    if (active) label("Shot in motion");
     requestAnimationFrame(animate);
   }
   if (!active || !my) return;
@@ -161,9 +206,9 @@ export function table({ board, r, send, my, active, turn, label }) {
     if (placing) {
       const x = Math.round(
         Math.max(
-          90,
+          110,
           Math.min(
-            510,
+            490,
             ((e.clientX - canvas.getBoundingClientRect().left) * 600) /
               canvas.clientWidth,
           ),
@@ -196,9 +241,9 @@ export function table({ board, r, send, my, active, turn, label }) {
         "place",
         Math.round(
           Math.max(
-            90,
+            110,
             Math.min(
-              510,
+              490,
               ((e.clientX - canvas.getBoundingClientRect().left) * 600) /
                 canvas.clientWidth,
             ),
