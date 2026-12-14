@@ -320,3 +320,20 @@ dialog input[type="range"] {
   border-color: #ffe591;
   color: #fff9b0;
 }
+
+.hints .exposed:after {
+  content: "!";
+  position: absolute;
+  top: -65%;
+  right: -45%;
+  display: grid;
+  place-items: center;
+  background: #ffbd32;
+  color: #211931;
+  font-size: 3cqw;
+  font-weight: 800;
+  border-radius: 50%;
+  width: 4cqw;
+  height: 4cqw;
+  pointer-events: none;
+}

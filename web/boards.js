@@ -109,6 +109,22 @@ function pieces(el, r, move, prev, size, point, count) {
         b.onclick = () => move(i);
         b.setAttribute("aria-label", "Move pawn " + (i + 1));
       }
+      if (
+        count === 4 &&
+        p === r.You &&
+        unsafe(v) &&
+        r.Pieces[1 - p].some((t) => {
+          const distance = (v + 26 - t + 52) % 52;
+          return (
+            t >= 0 &&
+            t < 51 &&
+            distance > 0 &&
+            distance <= 6 &&
+            t + distance < 51
+          );
+        })
+      )
+        b.classList.add("exposed");
       el.append(b);
       const before = prev?.Pieces[p][i];
       if (
