@@ -380,7 +380,7 @@ function render(prev, changed) {
     turn = r.Turn === me,
     won = r.Winner >= 0,
     choose = r.Legal?.length,
-    can = online && turn && !won;
+    can = online && turn && !won && !r.PauseVotes.every(Boolean);
   const focused =
     document.activeElement.matches(".answer input") &&
     prev &&

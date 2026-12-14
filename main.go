@@ -307,6 +307,9 @@ func (r *Room) play(i int, c Command) bool {
 			r.reset(r.Game)
 		}
 	} else {
+		if r.Game == "ludo" && r.paused() {
+			return false
+		}
 		// Simultaneous answers and drawing guesses have their own question guard.
 		if c.Rev != r.Rev && c.Action != "answer" && c.Action != "guess" && c.Action != "clear" {
 			return false
@@ -328,6 +331,22 @@ func (r *Room) play(i int, c Command) bool {
 func (r *Room) handle(i int, c Command) bool {
 	text := strings.TrimSpace(c.Text)
 	switch c.Action {
+	case "pause":
+		if r.Game != "ludo" || r.Winner >= 0 || r.Round != c.Round || !r.Online[0] || !r.Online[1] {
+			return false
+		}
+		was := r.paused()
+		if was {
+			r.PauseVotes = [2]bool{}
+		} else {
+			r.PauseVotes[i] = !r.PauseVotes[i]
+		}
+		if was != r.paused() {
+			r.Rev++
+			r.syncClock(false)
+		}
+		r.persist()
+		r.emit(nil)
 	case "timer":
 		if r.Game != "ludo" || i != 0 || len(r.History) > 0 || r.Round != c.Round || r.Die != 0 {
 			return false
