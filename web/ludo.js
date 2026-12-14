@@ -74,4 +74,33 @@ export function ludoUI(r, prev, send, modal) {
   prefs.setAttribute("aria-label", "Ludo settings");
   prefs.onclick = () => settings(r, send, modal);
   $("#invite").before(prefs);
+  const log = document.createElement("button");
+  log.className = "back historyButton";
+  log.textContent = "↺";
+  log.setAttribute("aria-label", "Move history");
+  log.onclick = () => history(r, modal);
+  prefs.before(log);
+}
+
+function describe(h) {
+  const who = h.Player ? "Blue" : "Red";
+  return (
+    who +
+    (h.Pawn === -1
+      ? " rolled " + h.Die
+      : h.Pawn === -2
+        ? " timed out"
+        : " moved pawn " + (h.Pawn + 1)) +
+    (h.Note ? " · " + h.Note : "")
+  );
+}
+function history(r, modal) {
+  modal('<h2>Move history</h2><div class="history"></div>');
+  const box = $(".history");
+  for (const [i, h] of (r.History || []).entries()) {
+    const row = document.createElement("p");
+    row.textContent = i + 1 + ". " + describe(h);
+    box.prepend(row);
+  }
+  if (!box.children.length) box.textContent = "Roll to begin";
 }

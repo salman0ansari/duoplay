@@ -5,7 +5,13 @@ import (
 	"math/rand/v2"
 )
 
+type LudoEvent struct {
+	Player, Die, Pawn int
+	Pieces            [2][4]int
+	Note              string
+}
 type Match struct {
+	History []LudoEvent `json:",omitempty"`
 	Extra
 	Private                  Secret `json:"-"`
 	Game                     string
@@ -45,12 +51,16 @@ func (m *Match) act(player int, action string, piece, d int) bool {
 		m.Die = d
 		m.Note = ""
 		r.roll(m)
+		if m.Game == "ludo" {
+			m.logLudo(player, -1)
+		}
 		return true
 	}
 	if action == "move" {
 		for _, i := range m.Legal {
 			if i == piece {
 				r.move(m, i)
+				m.logLudo(player, i)
 				return true
 			}
 		}
@@ -164,4 +174,8 @@ func moveLudo(m *Match, i int) {
 	if !bonus {
 		m.pass()
 	}
+}
+
+func (m *Match) logLudo(player, pawn int) {
+	m.History = append(m.History, LudoEvent{player, m.Die, pawn, m.Pieces, m.Note})
 }
