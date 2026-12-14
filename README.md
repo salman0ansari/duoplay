@@ -28,7 +28,7 @@
 2. Enter a name and send the link or eight-character room code to your partner.
 3. Use **Switch** to suggest a new game, or **Random** to draw one. Once your partner accepts, the new game opens for both of you. The invite and chat stay the same.
 
-Tap the speech bubble to chat or send a reaction. **Stats** shows wins and draws across completed games for your two browser profiles. Same Mind tracks shared matches separately. Switching away from an unfinished game leaves the record unchanged.
+Tap the speech bubble to chat or send a reaction. While chat is closed, dots show when your partner is typing and incoming messages briefly appear at the top. Tap outside chat once to dismiss it safely, then tap again to play. Only a typing signal is shared before you send a message. **Stats** shows wins and draws across completed games for your two browser profiles. Same Mind tracks shared matches separately. Switching away from an unfinished game leaves the record unchanged.
 
 > [!TIP]
 > Bookmark the room or use **Resume** on the home screen. Each seat belongs to the browser profile that joined. Clearing site data removes the key to that seat.

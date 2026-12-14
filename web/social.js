@@ -50,28 +50,65 @@ export function stats(r, games, modal) {
       )}</tbody></table><p>Same Mind · ${together?.Together || 0} / ${(together?.Matches || 0) * 6} in sync</p><small>Completed games on these two browser profiles.</small>`,
   );
 }
+let previewTimer, partnerTimer;
+function typing(name) {
+  clearTimeout(partnerTimer);
+  $("#typing").textContent = name ? name + " is typing…" : "";
+  $("#bubble").classList.toggle("typing", !!name);
+  if (name)
+    partnerTimer = setTimeout(() => {
+      if ($("#typing")) typing("");
+    }, 4000);
+}
+function preview(name, text) {
+  clearTimeout(previewTimer);
+  const box = $("#chatPreview");
+  box.replaceChildren();
+  if (!text) return;
+  const title = document.createElement("strong"),
+    body = document.createElement("span");
+  title.textContent = name;
+  body.textContent = text;
+  box.append(title, body);
+  previewTimer = setTimeout(() => box.replaceChildren(), 3400);
+}
 function append(r, msg) {
-  const item = document.createElement("div");
+  const item = document.createElement("div"),
+    log = $("#log");
   item.className = msg.Player === r.You ? "mine" : "theirs";
   item.textContent = msg.Text;
-  const log = $("#log");
   log.append(item);
   if (log.children.length > 80) log.firstChild.remove();
+}
+function bottom() {
+  const log = $("#log");
   log.scrollTop = log.scrollHeight;
 }
 export function event(r, data) {
+  const partner = r.Names[1 - r.You];
+  if ("Typing" in data) return typing(data.Typing && partner);
   if (data.Message) {
+    const mine = data.Message.Player === r.You,
+      log = $("#log");
+    const follow =
+      mine || log.scrollHeight - log.scrollTop - log.clientHeight < 48;
     (r.Chat ??= []).push(data.Message);
     if (r.Chat.length > 80) r.Chat.shift();
     append(r, data.Message);
-    if ($("#chat").hidden && data.Message.Player !== r.You)
-      $("#bubble").classList.add("unread");
+    if (follow) bottom();
+    if (!mine) {
+      typing("");
+      if (!$("#chatLayer").open) {
+        $("#bubble").classList.add("unread");
+        preview(partner, data.Message.Text);
+      }
+    }
   } else if (data.Reaction) {
     const e = document.createElement("div");
     e.className = "reaction";
     e.textContent = data.Reaction.Text;
     e.style.left = data.Reaction.Player ? "68%" : "32%";
-    document.body.append(e);
+    ($("#chatLayer").open ? $("#chatLayer") : document.body).append(e);
     setTimeout(() => e.remove(), 1900);
   }
 }
@@ -79,45 +116,96 @@ export function social(r, send, icon) {
   if (!$("#bubble")) {
     document.body.insertAdjacentHTML(
       "beforeend",
-      `<button id="bubble" aria-label="Chat" aria-controls="chat" aria-expanded="false">${icon("chat")}</button><aside id="chat" hidden aria-label="Room chat"><div class="flex"><strong>Room chat</strong><button id="expandChat" aria-controls="log" aria-expanded="false">History</button><button id="closeChat" aria-label="Close chat">×</button></div><div id="log" role="log"></div><div class="reactions">${["❤️", "😂", "🔥", "👏", "😮", "😘"].map((e) => "<button>" + e + "</button>").join("")}</div><form><input aria-label="Message" maxlength="300" placeholder="Message…" autocomplete="off"><button class="primary" aria-label="Send">${icon("arrow")}</button></form></aside>`,
+      `
+      <button id="bubble" aria-label="Chat" aria-haspopup="dialog" aria-controls="chatLayer" aria-expanded="false">${icon("chat")}</button>
+      <div id="chatPreview" role="status"></div>
+      <dialog id="chatLayer" aria-label="Room chat">
+        <div id="chat">
+          <div class="flex"><strong>Room chat</strong><button id="closeChat" autofocus aria-label="Close chat">×</button></div>
+          <div id="log" role="log" aria-label="Messages" tabindex="0"></div>
+          <div id="typing" role="status"></div>
+          <div class="reactions">${["❤️", "😂", "🔥", "👏", "😮", "😘"].map((e) => "<button>" + e + "</button>").join("")}</div>
+          <form><input aria-label="Message" maxlength="300" placeholder="Message…" autocomplete="off"><button class="primary" aria-label="Send">${icon("arrow")}</button></form>
+        </div>
+      </dialog>`,
     );
-    const bubble = $("#bubble"),
-      chat = $("#chat"),
-      expand = $("#expandChat");
-    function historyMode(on) {
-      chat.classList.toggle("expanded", on);
-      expand.textContent = on ? "Compact" : "History";
-      expand.setAttribute("aria-expanded", String(on));
-      $("#log").scrollTop = $("#log").scrollHeight;
+    const layer = $("#chatLayer"),
+      bubble = $("#bubble"),
+      input = $("#chat input");
+    let idle,
+      last = 0;
+    function stop() {
+      clearTimeout(idle);
+      if (last && !input.disabled) send("typing", false);
+      last = 0;
     }
-    function toggle(open) {
-      chat.hidden = !open;
-      bubble.setAttribute("aria-expanded", String(open));
+    input.oninput = () => {
+      if (!input.value.trim()) return stop();
+      const now = Date.now();
+      if (now - last >= 1500 && send("typing", true)) last = now;
+      clearTimeout(idle);
+      idle = setTimeout(stop, 2400);
+    };
+    input.onblur = stop;
+    function fit() {
+      if (!layer.open) return;
+      const view = window.visualViewport;
+      layer.style.height = (view?.height ?? innerHeight) + "px";
+      layer.style.top = (view?.offsetTop ?? 0) + "px";
+    }
+    bubble.onclick = () => {
+      preview();
       bubble.classList.remove("unread");
-      historyMode(false);
-      if (!open) bubble.focus({ preventScroll: true });
-    }
-    bubble.onclick = () => toggle(chat.hidden);
-    expand.onclick = () => historyMode(!chat.classList.contains("expanded"));
-    $("#closeChat").onclick = () => toggle(false);
-    chat.onkeydown = (e) => {
-      if (e.key === "Escape") toggle(false);
+      bubble.setAttribute("aria-expanded", "true");
+      layer.showModal();
+      fit();
+      window.visualViewport?.addEventListener("resize", fit);
+      window.visualViewport?.addEventListener("scroll", fit);
+      bottom();
+    };
+    // Keep the modal in place until the entire tap has finished.
+    layer.onclick = (e) => {
+      if (e.target === layer) layer.close();
+    };
+    $("#closeChat").onclick = () => layer.close();
+    layer.onclose = () => {
+      stop();
+      bubble.setAttribute("aria-expanded", "false");
+      window.visualViewport?.removeEventListener("resize", fit);
+      window.visualViewport?.removeEventListener("scroll", fit);
     };
     document.querySelectorAll(".reactions button").forEach(
       (b) =>
         (b.onclick = () => {
-          if (send("react", 0, b.textContent)) toggle(false);
+          if (send("react", 0, b.textContent)) layer.close();
         }),
     );
     $("#chat form").onsubmit = (e) => {
       e.preventDefault();
-      const input = $("#chat input");
-      if (input.value.trim() && send("chat", 0, input.value)) input.value = "";
+      if (input.value.trim() && send("chat", 0, input.value)) {
+        input.value = "";
+        stop();
+        input.focus();
+      }
     };
   }
+  if (!r.Online.every(Boolean)) typing("");
   document
-    .querySelectorAll("#chat form button,.reactions button")
+    .querySelectorAll("#chat form button,#chat input,.reactions button")
     .forEach((b) => (b.disabled = !r.Online[r.You]));
-  $("#log").replaceChildren();
-  for (const msg of r.Chat || []) append(r, msg);
+  // Game updates carry the same history. Leave scroll and screen readers alone.
+  const log = $("#log"),
+    messages = r.Chat || [];
+  if (
+    log.children.length !== messages.length ||
+    messages.some(
+      (m, i) =>
+        log.children[i].textContent !== m.Text ||
+        log.children[i].classList.contains("mine") !== (m.Player === r.You),
+    )
+  ) {
+    log.replaceChildren();
+    for (const msg of messages) append(r, msg);
+    bottom();
+  }
 }

@@ -107,7 +107,9 @@ function card(id) {
 function home() {
   main.className = "home";
   $("#bubble")?.remove();
-  $("#chat")?.remove();
+  $("#chatLayer")?.close();
+  $("#chatLayer")?.remove();
+  $("#chatPreview")?.remove();
   const saved = JSON.parse(localStorage.duoRooms || "[]").filter(
     (item) => games[item.game] && /^[A-Z2-7]{8}$/.test(item.code),
   );
@@ -234,7 +236,13 @@ function connect(hello) {
   watch();
   sock.onopen = () => {
     if (ws === sock)
-      sock.send(JSON.stringify({ ...hello, Key: localStorage.keyID }));
+      sock.send(
+        JSON.stringify({
+          ...hello,
+          SupportsTyping: true,
+          Key: localStorage.keyID,
+        }),
+      );
   };
   sock.onmessage = (e) => {
     if (ws !== sock) return;
@@ -243,7 +251,7 @@ function connect(hello) {
     const r = JSON.parse(e.data);
     if (r.SaveError) toast("Could not save this room to disk");
     if (r.Ack) return acknowledge(r);
-    if (r.Message || r.Reaction) {
+    if (r.Message || r.Reaction || "Typing" in r) {
       event(state, r);
       return;
     }
@@ -316,6 +324,10 @@ function send(Action, Piece = 0, Text = "", Game = "", Stroke, ProposalID) {
     if (joined && ws) ws.close();
     toast("Reconnecting…");
     return false;
+  }
+  if (Action === "typing") {
+    ws.send(JSON.stringify({ Action, Typing: Piece }));
+    return true;
   }
   let RequestID;
   if (Action === "answer" || Action === "guess") {
