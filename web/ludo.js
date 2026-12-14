@@ -1,71 +1,6 @@
 const $ = (s) => document.querySelector(s);
 const faces = ["", "🐯", "🐼", "🦊", "🐸", "🐱", "🐧", "🦁"];
-const themes = ["Classic", "Midnight", "Pastel", "Wooden", "Neon"];
-const toggles = {
-  autoMove: "Auto move",
-  autoRoll: "Auto roll",
-  danger: "Danger hints",
-};
-function settings(r, send, modal, reschedule) {
-  modal(
-    `<h2>Ludo settings</h2><div class="options">${Object.entries(toggles)
-      .map(
-        ([key, title]) =>
-          '<button data-toggle="' +
-          key +
-          '" aria-pressed="' +
-          (localStorage[key] === "on") +
-          '">' +
-          title +
-          "</button>",
-      )
-      .join(
-        "",
-      )}<button id="haptics" aria-pressed="${localStorage.haptics !== "off"}">Haptics</button></div><p>Turn timer · host sets before play</p><div class="options timer">${[15, 30, 60, -1].map((t) => '<button data-seconds="' + t + '" aria-pressed="' + ((r.TimerSeconds || 30) === t) + '" ' + (r.You || r.History?.length || r.Die ? "disabled" : "") + ">" + (t < 0 ? "Off" : t + "s") + "</button>").join("")}</div><p>Board theme</p><div class="options themes">${themes.map((t) => '<button aria-pressed="' + (t === (localStorage.boardTheme || "Classic")) + '">' + t + "</button>").join("")}</div><p>Your avatar</p><div class="options faces">${faces.map((f, i) => '<button aria-pressed="' + (r.Avatars[r.You] === i) + '">' + (f || "Aa") + "</button>").join("")}</div>`,
-  );
-  document.querySelectorAll(".timer button").forEach(
-    (b) =>
-      (b.onclick = () => {
-        send("timer", Number(b.dataset.seconds));
-        $("dialog").close();
-      }),
-  );
-  document.querySelectorAll("[data-toggle]").forEach(
-    (b) =>
-      (b.onclick = () => {
-        const k = b.dataset.toggle;
-        localStorage[k] = localStorage[k] === "on" ? "off" : "on";
-        b.setAttribute("aria-pressed", String(localStorage[k] === "on"));
-        $("#board").classList.toggle("hints", localStorage.danger === "on");
-        reschedule();
-      }),
-  );
-  $("#haptics").onclick = (e) => {
-    localStorage.haptics = localStorage.haptics === "off" ? "on" : "off";
-    e.target.setAttribute(
-      "aria-pressed",
-      String(localStorage.haptics !== "off"),
-    );
-  };
-  document.querySelectorAll(".themes button").forEach(
-    (btn) =>
-      (btn.onclick = () => {
-        localStorage.boardTheme = btn.textContent;
-        $("#board").dataset.theme = btn.textContent;
-        document
-          .querySelectorAll(".themes button")
-          .forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
-      }),
-  );
-  document.querySelectorAll(".faces button").forEach(
-    (btn, i) =>
-      (btn.onclick = () => {
-        send("avatar", i);
-        $("dialog").close();
-      }),
-  );
-}
-export function ludoUI(r, prev, send, modal, chime) {
+export function ludoUI(r, prev, send, chime) {
   for (const i of [0, 1]) {
     const face = $(".player.p" + i + " b");
     face.className = "avatar";
@@ -215,10 +150,4 @@ export function ludoUI(r, prev, send, modal, chime) {
       ],
       { duration: 560, easing: "ease-out" },
     );
-  const prefs = document.createElement("button");
-  prefs.className = "back prefs";
-  prefs.textContent = "⚙";
-  prefs.setAttribute("aria-label", "Ludo settings");
-  prefs.onclick = () => settings(r, send, modal, reschedule);
-  $("#invite").before(prefs);
 }
