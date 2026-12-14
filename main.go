@@ -23,6 +23,12 @@ import (
 var assets embed.FS
 
 type Room struct {
+	TimerSeconds    int
+	Deadline        int64
+	Remaining       int64
+	clock           *time.Timer
+	Avatars         [2]int
+	Delivered, Seen [2]uint64
 	// Serialize one room’s mutations and durable writes; never lock another room.
 	update sync.Mutex
 	Match
@@ -42,11 +48,23 @@ type Room struct {
 	From                int
 	Unsaved             bool `json:"-"`
 }
+type Quote struct {
+	ID     uint64
+	Player int
+	Text   string
+}
 type Message struct {
+	Reply  *Quote `json:",omitempty"`
+	Hearts [2]bool
+	ID     uint64
+	SentAt int64
 	Player int
 	Text   string
 }
 type Command struct {
+	MessageID                     uint64
+	ChatUpdates                   bool
+	Typing, SupportsTyping        bool
 	Text                          string
 	Stroke                        Stroke
 	Round, Step                   int
@@ -67,10 +85,12 @@ var upgrade = websocket.Upgrader{HandshakeTimeout: 5 * time.Second}
 // Only the writer goroutine writes to a joined socket. A slow client gets
 // disconnected rather than dropping a delta and silently diverging.
 type peer struct {
-	ws   *websocket.Conn
-	out  chan []byte
-	done chan struct{}
-	once sync.Once
+	chatUpdates    bool
+	supportsTyping bool
+	ws             *websocket.Conn
+	out            chan []byte
+	done           chan struct{}
+	once           sync.Once
 }
 
 func (p *peer) stop() { p.once.Do(func() { close(p.done) }) }
@@ -185,6 +205,7 @@ func admit(c Command, p *peer) (*Room, int, string) {
 			}
 			r.peers[i][p] = struct{}{}
 			r.Online[i] = true
+			r.syncClock(false)
 			r.persist()
 			r.emit(nil)
 		}
@@ -206,12 +227,13 @@ func (r *Room) view(i int) any {
 	}
 	return struct {
 		*Room
-		You       int
-		Choices   [2]string
-		Word      string
-		Totals    map[string]Record
-		SaveError bool
-	}{r, i, choices, word, r.totals(), r.Unsaved}
+		ServerTime int64
+		You        int
+		Choices    [2]string
+		Word       string
+		Totals     map[string]Record
+		SaveError  bool
+	}{r, time.Now().UnixMilli(), i, choices, word, r.totals(), r.Unsaved}
 }
 func (r *Room) emit(event any) {
 	for i, peers := range r.peers {
@@ -285,6 +307,9 @@ func (r *Room) play(i int, c Command) bool {
 			r.reset(r.Game)
 		}
 	} else {
+		if r.Game == "ludo" && r.paused() {
+			return false
+		}
 		// Simultaneous answers and drawing guesses have their own question guard.
 		if c.Rev != r.Rev && c.Action != "answer" && c.Action != "guess" && c.Action != "clear" {
 			return false
@@ -306,11 +331,76 @@ func (r *Room) play(i int, c Command) bool {
 func (r *Room) handle(i int, c Command) bool {
 	text := strings.TrimSpace(c.Text)
 	switch c.Action {
+	case "pause":
+		if r.Game != "ludo" || r.Winner >= 0 || r.Round != c.Round || !r.Online[0] || !r.Online[1] {
+			return false
+		}
+		was := r.paused()
+		if was {
+			r.PauseVotes = [2]bool{}
+		} else {
+			r.PauseVotes[i] = !r.PauseVotes[i]
+		}
+		if was != r.paused() {
+			r.Rev++
+			r.syncClock(false)
+		}
+		r.persist()
+		r.emit(nil)
+	case "timer":
+		if r.Game != "ludo" || i != 0 || len(r.History) > 0 || r.Round != c.Round || r.Die != 0 {
+			return false
+		}
+		switch c.Piece {
+		case -1, 15, 30, 60:
+			r.TimerSeconds = c.Piece
+		default:
+			return false
+		}
+		r.syncClock(true)
+		r.persist()
+		r.emit(nil)
+	case "avatar":
+		if r.Game != "ludo" || c.Piece < 0 || c.Piece >= 8 {
+			return false
+		}
+		r.Avatars[i] = c.Piece
+		r.persist()
+		r.emit(nil)
+	case "heart":
+		msg := r.message(c.MessageID)
+		if msg == nil {
+			return false
+		}
+		msg.Hearts[i] = !msg.Hearts[i]
+		r.chatUpdate(msg)
+	case "delivered", "seen":
+		msg := r.message(c.MessageID)
+		if msg == nil || msg.Player == i {
+			return false
+		}
+		if c.Action == "seen" {
+			if r.Seen[i] >= msg.ID {
+				return false
+			}
+			r.Seen[i] = msg.ID
+		} else if r.Delivered[i] >= msg.ID {
+			return false
+		}
+		r.Delivered[i] = max(msg.ID, r.Delivered[i])
+		r.chatUpdate(nil)
 	case "chat":
 		if text == "" || len([]rune(text)) > 300 {
 			return false
 		}
-		msg := Message{i, text}
+		id := uint64(1)
+		if n := len(r.Chat); n > 0 {
+			id = r.Chat[n-1].ID + 1
+		}
+		msg := Message{Player: i, Text: text, ID: id, SentAt: time.Now().UnixMilli()}
+		if original := r.message(c.MessageID); original != nil {
+			msg.Reply = &Quote{original.ID, original.Player, original.Text}
+		}
 		r.Chat = append(r.Chat, msg)
 		if len(r.Chat) > 80 {
 			r.Chat = r.Chat[1:]
@@ -320,7 +410,7 @@ func (r *Room) handle(i int, c Command) bool {
 	case "react":
 		switch text {
 		case "❤️", "😂", "🔥", "👏", "😮", "😘":
-			r.emit(map[string]any{"Reaction": Message{i, text}})
+			r.emit(map[string]any{"Reaction": Message{Player: i, Text: text}})
 		default:
 			return false
 		}
@@ -342,8 +432,12 @@ func (r *Room) handle(i int, c Command) bool {
 		}
 		r.persist()
 	default:
+		before := r.Round
 		if !r.play(i, c) {
 			return false
+		}
+		if r.Round != before || c.Action == "move" || (c.Action == "roll" && len(r.Legal) == 0) {
+			r.syncClock(true)
 		}
 		r.persist()
 		// Avoid interrupting a live pointer stroke when the partner guesses.
@@ -368,7 +462,7 @@ func live(w http.ResponseWriter, req *http.Request) {
 	if ws.ReadJSON(&hello) != nil {
 		return
 	}
-	p := &peer{ws: ws, out: make(chan []byte, 64), done: make(chan struct{})}
+	p := &peer{chatUpdates: hello.ChatUpdates, supportsTyping: hello.SupportsTyping, ws: ws, out: make(chan []byte, 64), done: make(chan struct{})}
 	r, i, msg := admit(hello, p)
 	if msg != "" {
 		ws.SetWriteDeadline(time.Now().Add(2 * time.Second))
@@ -382,6 +476,7 @@ func live(w http.ResponseWriter, req *http.Request) {
 		defer r.update.Unlock()
 		delete(r.peers[i], p)
 		r.Online[i] = len(r.peers[i]) > 0
+		r.syncClock(false)
 		r.persist()
 		r.emit(nil)
 	}()
@@ -411,6 +506,17 @@ func (r *Room) dispatch(i int, p *peer, c Command) bool {
 		return false
 	default:
 	}
+	// Typing is ephemeral. Only the other seat needs the update.
+	if c.Action == "typing" {
+		data, _ := json.Marshal(struct{ Typing bool }{c.Typing})
+		for partner := range r.peers[1-i] {
+			if partner.supportsTyping {
+				partner.send(data)
+			}
+		}
+		return true
+	}
+	r.expire(time.Now().UnixMilli())
 	accepted := r.handle(i, c)
 	if (c.Action == "answer" || c.Action == "guess") && c.RequestID != "" && len(c.RequestID) <= 128 {
 		// Accepted is server acceptance, not a durability guarantee: a failed
@@ -442,4 +548,24 @@ func main() {
 	log.Print("DuoPlay listening on :" + port)
 	server := http.Server{Addr: ":" + port, ReadHeaderTimeout: 5 * time.Second, IdleTimeout: 60 * time.Second}
 	log.Fatal(server.ListenAndServe())
+}
+
+func (r *Room) message(id uint64) *Message {
+	for j := range r.Chat {
+		if id != 0 && r.Chat[j].ID == id {
+			return &r.Chat[j]
+		}
+	}
+	return nil
+}
+func (r *Room) chatUpdate(msg *Message) {
+	r.persist()
+	data, _ := json.Marshal(map[string]any{"Receipt": true, "Seen": r.Seen, "Delivered": r.Delivered, "Update": msg, "SaveError": r.Unsaved})
+	for _, peers := range r.peers {
+		for p := range peers {
+			if p.chatUpdates {
+				p.send(data)
+			}
+		}
+	}
 }
