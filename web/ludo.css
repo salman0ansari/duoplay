@@ -206,3 +206,22 @@
 .cube .die:nth-child(6) {
   transform: rotateY(-90deg) translateZ(4.5cqw);
 }
+
+#board.ludoBoard button.pawn {
+  outline: 0.5cqw solid white;
+  animation: glow 0.8s ease-in-out infinite alternate;
+}
+@keyframes glow {
+  from {
+    filter: drop-shadow(0 0 0.4cqw #fff);
+  }
+  to {
+    filter: drop-shadow(0 0 1.3cqw #ffda42);
+    scale: 1.11;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #board.ludoBoard button.pawn {
+    animation: none;
+  }
+}
