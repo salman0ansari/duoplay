@@ -2,7 +2,11 @@ import { boards } from "./boards.js";
 const $ = (s) => document.querySelector(s);
 const faces = ["", "🐯", "🐼", "🦊", "🐸", "🐱", "🐧", "🦁"];
 const themes = ["Classic", "Midnight", "Pastel", "Wooden", "Neon"];
-const toggles = { autoMove: "Auto move", autoRoll: "Auto roll" };
+const toggles = {
+  autoMove: "Auto move",
+  autoRoll: "Auto roll",
+  danger: "Danger hints",
+};
 function settings(r, send, modal) {
   modal(
     `<h2>Ludo settings</h2><div class="options">${Object.entries(toggles)
@@ -33,6 +37,7 @@ function settings(r, send, modal) {
         const k = b.dataset.toggle;
         localStorage[k] = localStorage[k] === "on" ? "off" : "on";
         b.setAttribute("aria-pressed", String(localStorage[k] === "on"));
+        $("#board").classList.toggle("hints", localStorage.danger === "on");
       }),
   );
   $("#haptics").onclick = (e) => {
@@ -84,6 +89,7 @@ export function ludoUI(r, prev, send, modal, chime) {
     $("#board .corner.p" + (1 - r.Turn)).append(pause);
   }
   const board = $("#board");
+  board.classList.toggle("hints", localStorage.danger === "on");
   function automatic() {
     if (
       !board.isConnected ||
