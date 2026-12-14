@@ -24,3 +24,14 @@
 .rotated :is(.pawn, .cell, .upright) {
   rotate: 180deg;
 }
+
+.ludoBoard .safe {
+  color: #a26903;
+  background: radial-gradient(circle, #fff9c9, #ffdf77);
+  text-shadow: 0 0 0.7cqw #fff;
+  box-shadow: inset 0 0 1cqw #ffbd38;
+}
+.ludoBoard .safe[class*=" c"] {
+  background: var(--color);
+  box-shadow: inset 0 0 1.5cqw #fff8;
+}

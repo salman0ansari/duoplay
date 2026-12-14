@@ -111,7 +111,7 @@ function ludo(el, r, move, prev) {
       (html += cell(
         x,
         y,
-        i % 13 === 0 ? "c" + i / 13 : "",
+        i % 13 === 0 ? "safe c" + i / 13 : i % 13 === 8 ? "safe" : "",
         i % 13 === 8 || i % 13 === 0 ? "★" : "",
       )),
   );
