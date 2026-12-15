@@ -12,6 +12,7 @@ type LudoEvent struct {
 	Note              string
 }
 type Match struct {
+	Moves []int    `json:",omitempty"`
 	Live  *Arena   `json:",omitempty"`
 	Golf  *Course  `json:",omitempty"`
 	Photo string   `json:",omitempty"`

@@ -9,10 +9,13 @@ import (
 	"duoplay/internal/games/categories"
 	"duoplay/internal/games/chain"
 	"duoplay/internal/games/charades"
+	"duoplay/internal/games/checkers"
+	"duoplay/internal/games/chess"
 	"duoplay/internal/games/city"
 	"duoplay/internal/games/color"
 	"duoplay/internal/games/connect"
 	"duoplay/internal/games/cricket"
+	"duoplay/internal/games/dominoes"
 	"duoplay/internal/games/dots"
 	"duoplay/internal/games/draw"
 	"duoplay/internal/games/emoji"
@@ -52,6 +55,9 @@ func Has(id string) bool               { return engine.Has(id) }
 func IDs() []string                    { return engine.IDs() }
 func Start(id string, first int) Match { return engine.Start(id, first) }
 func init() {
+	engine.Register("dominoes", dominoes.Game)
+	engine.Register("checkers", checkers.Game)
+	engine.Register("chess", chess.Game)
 	engine.Register("archery", archery.Game)
 	engine.Register("badminton", badminton.Game)
 	engine.Register("blocks", blocks.Game)

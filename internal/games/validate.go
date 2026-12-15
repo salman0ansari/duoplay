@@ -11,6 +11,14 @@ import (
 
 func Validate(r *Match) error {
 	switch r.Game {
+	case "checkers":
+		if len(r.Line) != 64 {
+			return errors.New("invalid checkers board")
+		}
+	case "dominoes":
+		if r.Cards == nil {
+			return errors.New("missing tiles")
+		}
 	case "categories":
 		if len(r.Private.Deck) != 5 || r.Step >= 5 {
 			return errors.New("invalid letters")
