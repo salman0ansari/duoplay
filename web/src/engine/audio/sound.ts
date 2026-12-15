@@ -20,7 +20,7 @@ document.addEventListener("click", (e) => {
 });
 function chime(freq = 510) {
   if (muted || !ctx) return;
-  let osc = ctx.createOscillator(),
+  const osc = ctx.createOscillator(),
     gain = ctx.createGain(),
     t = ctx.currentTime;
   osc.frequency.value = freq;
