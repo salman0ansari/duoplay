@@ -15,6 +15,7 @@ import (
 	"duoplay/internal/games/color"
 	"duoplay/internal/games/connect"
 	"duoplay/internal/games/cricket"
+	"duoplay/internal/games/crossword"
 	"duoplay/internal/games/dominoes"
 	"duoplay/internal/games/dots"
 	"duoplay/internal/games/draw"
@@ -26,6 +27,7 @@ import (
 	"duoplay/internal/games/jigsaw"
 	"duoplay/internal/games/know"
 	"duoplay/internal/games/ludo"
+	"duoplay/internal/games/maze"
 	"duoplay/internal/games/memory"
 	"duoplay/internal/games/mind"
 	"duoplay/internal/games/mines"
@@ -38,6 +40,7 @@ import (
 	"duoplay/internal/games/snake"
 	"duoplay/internal/games/snakes"
 	"duoplay/internal/games/song"
+	"duoplay/internal/games/sudoku"
 	"duoplay/internal/games/ttt"
 )
 
@@ -55,6 +58,9 @@ func Has(id string) bool               { return engine.Has(id) }
 func IDs() []string                    { return engine.IDs() }
 func Start(id string, first int) Match { return engine.Start(id, first) }
 func init() {
+	engine.Register("maze", maze.Game)
+	engine.Register("crossword", crossword.Game)
+	engine.Register("sudoku", sudoku.Game)
 	engine.Register("dominoes", dominoes.Game)
 	engine.Register("checkers", checkers.Game)
 	engine.Register("chess", chess.Game)

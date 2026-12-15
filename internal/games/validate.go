@@ -11,6 +11,18 @@ import (
 
 func Validate(r *Match) error {
 	switch r.Game {
+	case "sudoku":
+		if len(r.Line) != 81 || len(r.Private.Deck) != 81 {
+			return errors.New("invalid sudoku")
+		}
+	case "crossword":
+		if len(r.Options) == 0 || len(r.Line) != len(r.Options)*len(r.Options) || len(r.Private.Answer) != len(r.Line) {
+			return errors.New("invalid crossword")
+		}
+	case "maze":
+		if len(r.Line) != 121 {
+			return errors.New("invalid maze")
+		}
 	case "checkers":
 		if len(r.Line) != 64 {
 			return errors.New("invalid checkers board")
