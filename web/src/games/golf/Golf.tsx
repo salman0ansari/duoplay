@@ -4,7 +4,7 @@ const Scene = lazy(() => import("./Green"));
 const webgl = !!document.createElement("canvas").getContext("webgl2");
 export default function Golf({ r, active, mine, send }: Props) {
   const [aim, setAim] = useState([0, -60]);
-  const g = r.Golf,
+  const g = r.Golf!,
     ball = g.Balls[r.You];
   const [x, y] = aim;
   return (

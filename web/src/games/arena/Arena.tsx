@@ -1,4 +1,4 @@
-import { useEffect, useRef, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 import type { Props, Arena as State } from "../types";
 import { paint } from "./paint";
 type Renderer = (
@@ -35,7 +35,8 @@ const controls: Record<string, [string, number][]> = {
   ],
 };
 export default function Arena({ r, active, send }: Props) {
-  const el = useRef<HTMLDivElement>(null),
+  const [basic, setBasic] = useState(false),
+    el = useRef<HTMLCanvasElement>(null),
     a = r.Live!,
     state = useRef(a),
     game = r.Game,
@@ -45,15 +46,9 @@ export default function Arena({ r, active, send }: Props) {
     const root = el.current!;
     let cancelled = false,
       dispose: (() => void) | undefined;
-    function canvas() {
-      const c = document.createElement("canvas");
-      c.width = c.height = 500;
-      root.append(c);
-      return c;
-    }
     function fallback() {
       if (cancelled) return;
-      const c = canvas(),
+      const c = root,
         ctx = c.getContext("2d")!;
       let last: State | undefined,
         id = 0;
@@ -69,25 +64,24 @@ export default function Arena({ r, active, send }: Props) {
     }
     if (
       engines[game] &&
-      document.createElement("canvas").getContext("webgl2")
+      !basic &&
+      typeof WebGL2RenderingContext !== "undefined"
     ) {
-      const c = canvas();
+      const c = root;
       engines[game](c, () => state.current)
         .then((stop) => {
           if (cancelled) stop();
           else dispose = stop;
         })
         .catch(() => {
-          c.remove();
-          fallback();
+          if (!cancelled) setBasic(true);
         });
     } else fallback();
     return () => {
       cancelled = true;
       dispose?.();
-      root.querySelectorAll("canvas").forEach((c) => c.remove());
     };
-  }, [game, me]);
+  }, [game, me, basic]);
   const ready = r.Locked.every(Boolean);
   function tap(e: PointerEvent<HTMLDivElement>) {
     if (!active || !ready || a.Delay) return;
@@ -107,12 +101,12 @@ export default function Arena({ r, active, send }: Props) {
     <>
       <div
         className="stage"
-        ref={el}
         onPointerDown={tap}
         onPointerMove={(e) => {
           if (game === "badminton" && e.buttons) tap(e);
         }}
       >
+        <canvas key={String(basic)} ref={el} width={500} height={500} />
         {active && ready && a.Delay > 0 && (
           <strong className="countdown">{Math.ceil(a.Delay / 20)}</strong>
         )}

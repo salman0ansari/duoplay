@@ -8,8 +8,8 @@ export default function City({ r, active, send, mine }: Props) {
   return (
     <>
       <small>
-        🪙 {r.City.Funds} · ⚡ {r.City.Power} · 🏡 {r.City.Population}/30 · 🌳{" "}
-        {r.City.Parks}/3
+        🪙 {r.City!.Funds} · ⚡ {r.City!.Power} · 🏡 {r.City!.Population}/30 ·
+        🌳 {r.City!.Parks}/3
       </small>
       <div className="cells five">
         {r.Grid.slice(0, 25).map((v, i) => (
@@ -30,8 +30,8 @@ export default function City({ r, active, send, mine }: Props) {
                 key={i}
                 aria-pressed={zone === i}
                 disabled={
-                  r.City.Funds < [0, 2, 3, 2, 0][i] ||
-                  (i === 1 && !r.City.Power)
+                  r.City!.Funds < [0, 2, 3, 2, 0][i] ||
+                  (i === 1 && !r.City!.Power)
                 }
                 onClick={() => setZone(i)}
               >

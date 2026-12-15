@@ -10,15 +10,15 @@ export default function ColorClash({ r, active, send, mine }: Props) {
     <>
       <small>
         Discard ·{" "}
-        {r.Cards.Debt
-          ? "Stack +2 or draw " + r.Cards.Debt
+        {r.Cards!.Debt
+          ? "Stack +2 or draw " + r.Cards!.Debt
           : "Match colour or symbol"}
       </small>
       <strong
         className="discard"
-        style={{ background: colors[Math.floor(r.Cards.Top / 12)] }}
+        style={{ background: colors[Math.floor(r.Cards!.Top / 12)] }}
       >
-        {face(r.Cards.Top)}
+        {face(r.Cards!.Top)}
       </strong>
       <div className="hand">
         {r.Hand?.map((n) => (
@@ -27,10 +27,10 @@ export default function ColorClash({ r, active, send, mine }: Props) {
             style={{ background: colors[Math.floor(n / 12)] }}
             disabled={
               !can ||
-              (r.Cards.Debt
+              (r.Cards!.Debt
                 ? n % 12 !== 11
-                : n % 12 !== r.Cards.Top % 12 &&
-                  Math.floor(n / 12) !== Math.floor(r.Cards.Top / 12))
+                : n % 12 !== r.Cards!.Top % 12 &&
+                  Math.floor(n / 12) !== Math.floor(r.Cards!.Top / 12))
             }
             onClick={() => send("card", n)}
           >
@@ -39,7 +39,7 @@ export default function ColorClash({ r, active, send, mine }: Props) {
         ))}
       </div>
       <button disabled={!can} onClick={() => send("card", -1)}>
-        Draw {r.Cards.Debt || 1}
+        Draw {r.Cards!.Debt || 1}
       </button>
     </>
   );
