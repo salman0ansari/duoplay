@@ -205,7 +205,7 @@ func validateRoom(r *Room) error {
 	if r.Proposal != "" && (!games.Has(r.Proposal) || r.From < 0 || r.From > 1) {
 		return errors.New("invalid proposed game")
 	}
-	return r.Match.Validate()
+	return games.Validate(&r.Match)
 }
 func readRoom(path string) (*Room, error) {
 	data, err := os.ReadFile(path)

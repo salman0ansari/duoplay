@@ -1,8 +1,15 @@
 package games
 
-import "errors"
+import (
+	"errors"
+)
+import (
+	"duoplay/internal/games/blocks"
+	"duoplay/internal/games/quiz"
+	"duoplay/internal/games/song"
+)
 
-func (r *Match) Validate() error {
+func Validate(r *Match) error {
 	switch r.Game {
 	case "categories":
 		if len(r.Private.Deck) != 5 || r.Step >= 5 {
@@ -41,7 +48,7 @@ func (r *Match) Validate() error {
 			return errors.New("missing arena")
 		}
 		for i := range 2 {
-			if r.Game == "blocks" && (len(r.Live.Fields[i]) != 128 || r.Live.Shape[i] < 0 || r.Live.Shape[i] >= len(shapes)) {
+			if r.Game == "blocks" && (len(r.Live.Fields[i]) != 128 || r.Live.Shape[i] < 0 || r.Live.Shape[i] >= len(blocks.Shapes)) {
 				return errors.New("invalid blocks")
 			}
 			if r.Game == "snake" {
@@ -66,7 +73,7 @@ func (r *Match) Validate() error {
 			}
 		}
 	case "song":
-		if r.Step > 10 || r.Reveal && songKey(r.Prompt) == "" {
+		if r.Step > 10 || r.Reveal && song.Key(r.Prompt) == "" {
 			return errors.New("invalid song round")
 		}
 	case "escape":
@@ -95,7 +102,7 @@ func (r *Match) Validate() error {
 			return errors.New("invalid move index")
 		}
 	}
-	if deck, ok := decks[r.Game]; ok {
+	if deck, ok := quiz.Decks[r.Game]; ok {
 		if r.Step >= Rounds || len(r.Private.Deck) != Rounds {
 			return errors.New("invalid question state")
 		}
