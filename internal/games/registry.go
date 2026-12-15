@@ -25,6 +25,8 @@ import (
 	"duoplay/internal/games/emoji"
 	"duoplay/internal/games/escape"
 	"duoplay/internal/games/fleet"
+	"duoplay/internal/games/foosball"
+	"duoplay/internal/games/football"
 	"duoplay/internal/games/golf"
 	"duoplay/internal/games/hangman"
 	"duoplay/internal/games/hockey"
@@ -38,6 +40,8 @@ import (
 	"duoplay/internal/games/mystery"
 	"duoplay/internal/games/paper"
 	"duoplay/internal/games/penalty"
+	"duoplay/internal/games/pingpong"
+	"duoplay/internal/games/platform"
 	"duoplay/internal/games/pool"
 	"duoplay/internal/games/racing"
 	"duoplay/internal/games/reversi"
@@ -68,6 +72,10 @@ func Has(id string) bool               { return engine.Has(id) }
 func IDs() []string                    { return engine.IDs() }
 func Start(id string, first int) Match { return engine.Start(id, first) }
 func init() {
+	engine.Register("platform", platform.Game)
+	engine.Register("football", football.Game)
+	engine.Register("foosball", foosball.Game)
+	engine.Register("pingpong", pingpong.Game)
 	engine.Register("paper", paper.Game)
 	engine.Register("tower", tower.Game)
 	engine.Register("bowling", bowling.Game)
