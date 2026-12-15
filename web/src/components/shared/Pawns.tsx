@@ -43,7 +43,7 @@ function Pawn({
     const before = prev?.Pieces[p][i];
     if (
       before === undefined ||
-      prev.Round !== r.Round ||
+      prev?.Round !== r.Round ||
       before === v ||
       matchMedia("(prefers-reduced-motion: reduce)").matches
     )

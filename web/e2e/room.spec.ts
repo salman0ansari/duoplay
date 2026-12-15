@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-test("two seats can open all 34 games in one room", async ({
+test("two seats can open all 54 games in one room", async ({
   browser,
   page: a,
 }) => {
@@ -9,7 +9,7 @@ test("two seats can open all 34 games in one room", async ({
   for (const page of [a, b])
     page.on("pageerror", (e) => errors.push(e.message));
   await a.goto("/");
-  await expect(a.locator(".card")).toHaveCount(34);
+  await expect(a.locator(".card")).toHaveCount(54);
   const ids = await a
     .locator(".card")
     .evaluateAll((nodes) => nodes.map((n) => n.getAttribute("data-id")!));

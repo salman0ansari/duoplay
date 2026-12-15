@@ -191,3 +191,48 @@
 .duoGame.charades input {
   width: 70%;
 }
+.arcade .tiles.six {
+  --cols: 6;
+  width: 88%;
+  margin: auto;
+}
+.arcade .tiles {
+  max-height: 84cqw;
+}
+.arcade .tiles:has(+ button) {
+  width: 80%;
+}
+.arcade > .bar button,
+.arcade > button,
+.arcade .answer button,
+#board.prompt > .primary,
+.draw > .bar button {
+  padding: 1.4cqw 3cqw;
+  margin: auto;
+  border-radius: 2cqw;
+}
+.bar {
+  display: flex;
+  gap: 1cqw;
+  align-items: center;
+  justify-content: center;
+}
+.duoGame input[type="range"] {
+  padding: 0;
+  max-width: 35cqw;
+  display: block;
+  accent-color: var(--pink);
+}
+.duoGame svg {
+  flex-shrink: 0;
+}
+.messageStatus button {
+  padding: 0;
+  background: none;
+  border: none;
+  min-width: 22px;
+  min-height: 20px;
+}
+.reaction {
+  left: 50%;
+}

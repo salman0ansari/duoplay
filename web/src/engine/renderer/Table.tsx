@@ -16,7 +16,7 @@ function circle(
   x: number,
   y: number,
   r: number,
-  fill: string,
+  fill: string|CanvasGradient,
 ) {
   ctx.beginPath();
   ctx.arc(x, y, r, 0, Math.PI * 2);
