@@ -15,5 +15,16 @@ const icons = {
   join: "M12 4h8v16h-8 M2 12h12m-5-5 5 5-5 5",
   link: "M9 14l6-6m-5 0 3-3a4.5 4.5 0 1 1 6 6l-3 3m-2 1-3 3a4.5 4.5 0 1 1-6-6l3-3",
 };
-export const icon = (k) =>
-  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${icons[k]}"/></svg>`;
+export const icon = (k: keyof typeof icons) => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.9"
+    strokeLinejoin="round"
+    strokeLinecap="round"
+    aria-hidden="true"
+  >
+    <path d={icons[k]} />
+  </svg>
+);

@@ -1,6 +1,4 @@
-import { icon } from "./icons";
-const $ = (s) => document.querySelector(s);
-let ctx,
+let ctx: AudioContext | undefined,
   muted = localStorage.mute === "1";
 function audio() {
   if (!muted && window.AudioContext) {
@@ -9,14 +7,14 @@ function audio() {
   }
 }
 document.addEventListener("pointerdown", audio);
-function buzz(pattern = 12) {
+function buzz(pattern: number | number[] = 12) {
   if (!document.hidden && localStorage.haptics !== "off")
     navigator.vibrate?.(pattern);
 }
 document.addEventListener("click", (e) => {
   if (
-    e.target.closest("button:enabled") &&
-    !e.target.closest(".panel .primary, .pawn, [data-move]")
+    (e.target as Element).closest("button:enabled") &&
+    !(e.target as Element).closest(".panel .primary, .pawn, [data-move]")
   )
     buzz();
 });
@@ -33,17 +31,10 @@ function chime(freq = 510) {
   osc.start();
   osc.stop(t + 0.21);
 }
-function volume() {
-  $("#sound").innerHTML = icon(muted ? "mute" : "sound");
-  $("#sound").title = muted ? "Turn sound on" : "Mute sound";
-}
-volume();
-$("#sound").onclick = () => {
-  muted = !muted;
-  localStorage.mute = +muted;
-  audio();
-  volume();
-  chime();
-};
-
 export { chime, buzz };
+export function mute(value: boolean) {
+  muted = value;
+  localStorage.mute = String(+value);
+  audio();
+  chime();
+}
