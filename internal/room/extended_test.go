@@ -1,6 +1,8 @@
 package room
 
 import (
+	"duoplay/internal/games/connect"
+	"duoplay/internal/games/dots"
 	"encoding/json"
 	"math/rand/v2"
 	"reflect"
@@ -12,7 +14,7 @@ func TestConnect(t *testing.T) {
 	for _, moves := range [][]int{{0, 1, 0, 1, 0, 1, 0}, {0, 0, 1, 1, 2, 2, 3}, {0, 1, 1, 2, 3, 2, 2, 3, 4, 3, 3}} {
 		m := start("connect", 0)
 		for _, c := range moves {
-			if !m.Drop(c) {
+			if !connect.Drop(&m, c) {
 				t.Fatal(moves)
 			}
 		}
@@ -22,22 +24,22 @@ func TestConnect(t *testing.T) {
 	}
 	m := start("connect", 0)
 	for range 6 {
-		m.Drop(0)
+		connect.Drop(&m, 0)
 	}
-	if m.Drop(0) || m.Drop(-1) || m.Drop(7) {
+	if connect.Drop(&m, 0) || connect.Drop(&m, -1) || connect.Drop(&m, 7) {
 		t.Fatal("invalid column")
 	}
 }
 func TestDoubleBox(t *testing.T) {
 	m := start("dots", 0)
 	for _, e := range []int{0, 1, 4, 5, 20, 22, 21} {
-		m.Edge(e)
+		dots.Edge(&m, e)
 	}
-	if m.Points[0] != 2 || m.Turn != 0 || m.Edge(21) {
+	if m.Points[0] != 2 || m.Turn != 0 || dots.Edge(&m, 21) {
 		t.Fatal("double box")
 	}
 	for e := range 40 {
-		m.Edge(e)
+		dots.Edge(&m, e)
 	}
 	if m.Winner < 0 || m.Points[0]+m.Points[1] != 16 {
 		t.Fatal("incomplete")
@@ -152,9 +154,9 @@ func TestBoards(t *testing.T) {
 					break
 				}
 				if id == "connect" {
-					m.Drop(idx % 7)
+					connect.Drop(&m, idx%7)
 				} else {
-					m.Edge(idx)
+					dots.Edge(&m, idx)
 				}
 			}
 			if m.Winner < 0 {
