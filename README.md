@@ -5,7 +5,7 @@
   </picture>
 </p>
 
-<h3 align="center">34 games. One room for two.</h3>
+<h3 align="center">54 games. One room for two.</h3>
 <p align="center">Send one invite, play a few rounds and pick up where you left off.</p>
 
 <p align="center">
@@ -37,7 +37,9 @@ Tap the speech bubble to chat. Use the emoji buttons below the Ludo board for qu
 - **Ludo** defaults to the Midnight board and a 30-second clock. A turn covers the roll and pawn choice. Expiry passes the turn. Bonus rolls start new turns. Disconnects freeze the clock. Both players must agree to pause and either can resume.
 - **Board controls** show numbered destinations, a lightning bolt for captures and a dashed ring on the latest move. Tap a stack to inspect its pawns.
 
-On browsers supporting vibration, use **How to play** to toggle haptic feedback. Animations respect reduced motion preferences.
+Open **Settings** in the lobby or **How to play → Settings** in a room. Choose a theme and accent, enable game music, toggle celebrations and haptics, or enter fullscreen. Swipe horizontally across the lobby to change categories. Swipe down on a mobile sheet to dismiss it.
+
+**Install and notifications.** Serve over HTTPS and choose **Install DuoPlay**. On iPhone, use Share → Add to Home Screen and open the installed app. Enable alerts from a room to receive an offline chat notification on supported devices. The notification omits message text. The service worker caches the lobby and public assets. Joining a room, playing and chatting still require a connection.
 
 Outside Ludo, **Stats** shows wins and draws across completed games for your two browser profiles. Same Mind tracks shared matches separately. Switching away from an unfinished game leaves the record unchanged.
 
@@ -82,6 +84,26 @@ Outside Ludo, **Stats** shows wins and draws across completed games for your two
 | 💎 Minesweeper Duel | Race to uncover safe cells. Each mine costs three points. |
 | ✍️ Name Place Animal Thing | Enter four words per letter. The server checks initials and duplicates. Players judge category fit. |
 | 🎭 Dumb Charades | Act out six films in person or with optional video. |
+| ♟ Chess | Select a piece and a legal destination. Choose a promotion on the last rank. |
+| 🔴 Checkers | Chain compulsory captures and crown kings. |
+| 🀄 Dominoes | Match either open end, draw when stuck and empty your hand. |
+| 🏓 Table Tennis | Drag a paddle to change the angle of the return. |
+| 🥅 Foosball | Move both rods together to defend and score. |
+| ⚽ Mini Football | Steer your player into the ball to shoot. |
+| 🎳 Mini Bowling | Set aim and power for five frames each. |
+| 🔺 Paper Football | Allow for drag and land in the gold strip. |
+| 🏗️ Virtual Block Tower | Time each drop and balance the full stack. |
+| 💡 Blinking Memory | Repeat a growing pattern of four lights. |
+| 🔤 Word Duel | Unscramble a word before your partner. |
+| ⌨️ Typing Race | Copy each phrase exactly to score. |
+| 🔡 Hangman | Take turns guessing letters before six misses. |
+| 🔢 Sudoku Together | Complete one grid with optional candidate filtering. |
+| 📝 Crossword Together | Solve a shared word square across and down. |
+| 🌀 Maze Escape | Navigate from opposite corners and meet in the maze. |
+| 🌄 Cooperative Platformer | Both players jump to the flag. |
+| 🎬 Bollywood Trivia | Lock in film answers and reveal them together. |
+| 🎲 Truth or Dare | Pick a prompt, share it in chat or skip. |
+| 🤔 Would You Rather | Choose privately and compare preferences. |
 
 **Photos and video.** Jigsaw crops and compresses a chosen photo locally, then saves it in the current room snapshot. Anyone in the room can see it. Camera play requires HTTPS or localhost. Direct video uses WebRTC with Google STUN and no microphone. If direct video fails, disconnect and have both players select server relay before reconnecting. Relay forwards low-resolution JPEG frames through the room server at up to five frames per second. DuoPlay excludes these frames and signaling from snapshots and chat.
 
@@ -108,9 +130,9 @@ PORT=8080 DUOPLAY_DATA=./duoplay-data ./duoplay
 | Setting | Default | Purpose |
 | --- | --- | --- |
 | `PORT` | `8080` | HTTP and WebSocket listener on all interfaces |
-| `DUOPLAY_DATA` | `./duoplay-data` | Room snapshots, statistics and the latest 80 chat messages per room |
+| `DUOPLAY_DATA` | `./duoplay-data` | SQLite database, notification keys and drawing journals |
 
-Keep the entire directory on persistent storage and back it up before moving servers, including any `.json.ink` drawing journals. Room snapshots contain game state, private answers, chat and hashed seat keys. Treat backups as private and stop the server before restoring them. If a room file is unreadable, DuoPlay logs it and leaves it in place while serving the other rooms.
+**Back up before upgrading.** Stop the server and copy the entire data directory, including any drawing journals. The first startup imports legacy JSON snapshots into `duoplay.sqlite`. Existing database rows take priority. Legacy JSON files remain on disk and no longer receive updates. To roll back, restore the pre-upgrade backup with the old binary. Treat backups as private because they include chat, seat hashes, private answers and notification keys.
 
 <details>
 <summary><strong>HTTPS with Caddy</strong></summary>
@@ -144,18 +166,23 @@ cd web
 bun run prettier --write src e2e index.html
 bunx playwright install chromium
 bunx playwright test
+bun run storybook
 ```
 
-The Playwright test starts a disposable server on port 8112. It uses two independent browser contexts and a simulated camera. Run `make build` first.
+The Playwright suite starts a disposable server on port 8112. It uses two independent browser contexts and a simulated camera. Run `make build` first.
 
 | Location | Responsibility |
 | --- | --- |
 | `main.go` | Embed the Vite build and start the HTTP server. |
-| `internal/server` | Authenticate seats, coordinate rooms and clocks, transport updates and save snapshots. |
-| `internal/games` | Register rules in `match.go`, validate saved state and resolve moves. The server advances live games at 20 Hz. |
-| `web/src/features` | React lobby, room shell, pairing controls and chat. |
-| `web/src/services` and `stores` | WebSocket lifecycle and Zustand session updates. |
-| `web/src/games` | Game views and metadata. The original boards use DOM adapters. Ludo retains its board, pawns and control logic. |
+| `internal/server` | Serve embedded assets, start HTTP routes and negotiate the optional binary WebSocket protocol. |
+| `internal/room` | Manage seats, clocks, pairing, persistence and the 20 Hz loop. |
+| `internal/social` and `internal/storage` | Handle chat, push subscriptions and SQLite storage. |
+| `internal/engine` | Share match types, game interfaces and physics. |
+| `internal/games/<id>` | Own the rules for one game. Register each game in `internal/games/registry.go`. |
+| `web/src/app` | Mount the router, providers and React application. |
+| `web/src/components` and `web/src/features` | Share UI and compose the lobby, room, pairing, chat and statistics screens. |
+| `web/src/services`, `web/src/stores` and `web/src/types` | Decode socket messages, validate with Zod, store state with Zustand and manage offline assets. |
+| `web/src/games/<id>/index.tsx` | Provide a lazy React screen per game. Shared rendering, audio and physics helpers live in `web/src/engine`. |
 
 The lobby uses Framer Motion and use-sound. Mini Racing loads PixiJS, Badminton loads Phaser and Snake Duel loads Kaboom. These three games have Canvas fallbacks. Kaboom is unmaintained and isolated in its own renderer. Mini Golf loads React Three Fiber, Drei and Rapier for the course. Go computes the scored shot trajectory. On devices without WebGL 2 the SVG overlay can render the whole course.
 
