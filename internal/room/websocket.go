@@ -125,6 +125,11 @@ func (r *Room) dispatch(i int, p *peer, c Command) bool {
 	default:
 	}
 	// Typing is ephemeral. Only the other seat needs the update.
+	if c.Action == "subscribe" {
+		ok := notifications != nil && len(c.Text) < 4096 && notifications.Subscribe(r.keys[i], c.Text)
+		data, _ := json.Marshal(map[string]bool{"Subscribed": ok})
+		return p.send(data)
+	}
 	if c.Action == "typing" {
 		data, _ := json.Marshal(struct{ Typing bool }{c.Typing})
 		for partner := range r.peers[1-i] {
