@@ -29,7 +29,7 @@ func tick(m *engine.Match) {
 var Shapes = [][]int{{0, 1, 2, 3}, {0, 8, 16, 24}, {0, 1, 8, 9}, {0, 1, 2, 9}, {0, 8, 9, 16}, {1, 8, 9, 10}, {1, 8, 9, 17}}
 
 func spawn(a *engine.Arena, i int) {
-	a.Players[i] = engine.Vec{2, 0}
+	a.Players[i] = engine.Vec{X: 2, Y: 0}
 	a.Shape[i] = rand.IntN(len(Shapes))
 	a.Trails[i] = Shapes[a.Shape[i]]
 }
@@ -62,7 +62,7 @@ func move(a *engine.Arena, i, n int) bool {
 	if !fits(a, i, x, y, k) {
 		return false
 	}
-	a.Players[i] = engine.Vec{float64(x), float64(y)}
+	a.Players[i] = engine.Vec{X: float64(x), Y: float64(y)}
 	a.Shape[i] = k
 	a.Trails[i] = Shapes[k]
 	return true

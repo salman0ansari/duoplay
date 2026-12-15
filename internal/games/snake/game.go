@@ -11,7 +11,7 @@ func setup(m *engine.Match) {
 	a.Trails = [2][]int{{83, 82, 81}, {316, 317, 318}}
 	a.Direction = [2]int{1, -1}
 	a.Pending = a.Direction
-	a.Ball = engine.Vec{10, 10}
+	a.Ball = engine.Vec{X: 10, Y: 10}
 }
 func control(m *engine.Match, i int, c engine.Command) bool {
 	a := m.Live
@@ -63,7 +63,7 @@ func crawl(m *engine.Match) {
 	if eat {
 		for _, n := range rand.Perm(400) {
 			if !used[n] {
-				a.Ball = engine.Vec{float64(n % 20), float64(n / 20)}
+				a.Ball = engine.Vec{X: float64(n % 20), Y: float64(n / 20)}
 				return
 			}
 		}

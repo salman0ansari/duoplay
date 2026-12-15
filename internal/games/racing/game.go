@@ -7,7 +7,7 @@ import (
 func setup(m *engine.Match) {
 	a := &engine.Arena{Delay: 40}
 	m.Live = a
-	a.Players = [2]engine.Vec{{1, 0}, {1, 0}}
+	a.Players = [2]engine.Vec{{X: 1, Y: 0}, {X: 1, Y: 0}}
 }
 func control(m *engine.Match, i int, c engine.Command) bool {
 	a := m.Live

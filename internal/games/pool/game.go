@@ -10,11 +10,11 @@ import (
 func setupPool(m *engine.Match) {
 	t := &physics.Table{Balls: make([]physics.Disc, 16)}
 	m.Table = t
-	t.Balls[0] = physics.Disc{300, 700, false}
+	t.Balls[0] = physics.Disc{X: 300, Y: 700, Down: false}
 	order := []int{1, 9, 2, 3, 8, 10, 11, 4, 12, 5, 6, 13, 7, 14, 15}
 	for row := 0; row < 5; row++ {
 		for col := 0; col <= row; col++ {
-			t.Balls[order[0]] = physics.Disc{300 + float64(2*col-row)*16.1, 310 - float64(row)*28, false}
+			t.Balls[order[0]] = physics.Disc{X: 300 + float64(2*col-row)*16.1, Y: 310 - float64(row)*28, Down: false}
 			order = order[1:]
 		}
 	}

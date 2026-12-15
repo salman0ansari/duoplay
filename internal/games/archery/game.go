@@ -8,7 +8,7 @@ import (
 func setup(m *engine.Match) {
 	a := &engine.Arena{Delay: 40}
 	m.Live = a
-	a.Ball = engine.Vec{50, 50}
+	a.Ball = engine.Vec{X: 50, Y: 50}
 }
 func control(m *engine.Match, i int, c engine.Command) bool {
 	a := m.Live
@@ -23,7 +23,7 @@ func control(m *engine.Match, i int, c engine.Command) bool {
 func tick(m *engine.Match) {
 	a := m.Live
 	t := float64(a.Frame)
-	a.Ball = engine.Vec{50 + 34*math.Sin(t*.063), 50 + 30*math.Cos(t*.094)}
+	a.Ball = engine.Vec{X: 50 + 34*math.Sin(t*.063), Y: 50 + 30*math.Cos(t*.094)}
 	if a.Frame >= 900 {
 		m.Finish()
 	}
