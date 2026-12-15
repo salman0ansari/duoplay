@@ -58,6 +58,9 @@ export function Chat({ r }: { r: Room }) {
     <>
       <button
         id="bubble"
+        data-count={
+          r.Chat.filter((m) => m.Player === other && m.ID > r.Seen[me]).length
+        }
         aria-label="Chat"
         aria-expanded={open}
         className={(unread ? "unread " : "") + (typing ? "typing" : "")}
@@ -164,9 +167,21 @@ export function Chat({ r }: { r: Room }) {
                     minute: "2-digit",
                   })}
                   {m.Player === me && (
-                    <span className="tick">
+                    <span
+                      className="tick"
+                      aria-label={
+                        r.Seen[other] >= m.ID
+                          ? "Seen"
+                          : r.Delivered[other] >= m.ID
+                            ? "Delivered"
+                            : "Sent"
+                      }
+                      style={{
+                        color: r.Seen[other] >= m.ID ? "#116dbe" : undefined,
+                      }}
+                    >
                       {r.Seen[other] >= m.ID
-                        ? "Seen"
+                        ? "✓✓"
                         : r.Delivered[other] >= m.ID
                           ? "✓✓"
                           : "✓"}

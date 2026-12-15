@@ -28,14 +28,21 @@ export default function Blink({ r, active, send }: Props) {
               : "Repeat · " + r.Grid[r.You] + "/" + r.Line.length}
       </small>
       <div
-        className="four"
-        style={{ gridTemplateColumns: "repeat(2,1fr)", width: "72%" }}
+        className="pads"
+        style={{
+          display: "grid",
+          gap: "2cqw",
+          gridTemplateColumns: "repeat(2,1fr)",
+          width: "72%",
+        }}
       >
         {["#ff5180", "#4bd7ae", "#887aff", "#ffa538"].map((color, i) => (
           <button
             key={i}
             style={{
               background: color,
+              width: "100%",
+              fontSize: "7cqw",
               aspectRatio: 1,
               opacity: flash === i ? 1 : 0.55,
               filter: flash === i ? "brightness(1.6)" : "",

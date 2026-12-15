@@ -1,8 +1,9 @@
 import { icon } from "../ui/icons";
-import { show } from "../../stores/session";
+import { show, useSession } from "../../stores/session";
 import { mute } from "../../engine/audio/sound";
 import { useState } from "react";
 export function Header() {
+  const inRoom = useSession((s) => !!s.room);
   const [muted, set] = useState(localStorage.mute === "1");
   return (
     <header>
@@ -24,9 +25,11 @@ export function Header() {
         <button id="help" aria-label="How to play" onClick={() => show("help")}>
           {icon("help")}
         </button>
-        <button aria-label="Settings" onClick={() => show("settings")}>
-          ⚙
-        </button>
+        {!inRoom && (
+          <button aria-label="Settings" onClick={() => show("settings")}>
+            ⚙
+          </button>
+        )}
       </nav>
     </header>
   );
