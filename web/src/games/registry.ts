@@ -263,64 +263,8 @@ for (const [id, [title, symbol, color, category, rules]] of Object.entries(
   };
 }
 export const views: Partial<Record<string, ComponentType<Props>>> = {};
-function register(
-  ids: string[],
-  load: () => Promise<{ default: ComponentType<Props> }>,
-) {
-  const view = lazy(load);
-  for (const id of ids) views[id] = view;
-}
-register(["platform"], () => import("./platform"));
-register(["football"], () => import("./football"));
-register(["foosball"], () => import("./foosball"));
-register(["pingpong"], () => import("./pingpong"));
-register(["paper"], () => import("./paper"));
-register(["tower"], () => import("./tower"));
-register(["bowling"], () => import("./bowling"));
-register(["bollywood"], () => import("./bollywood"));
-register(["would"], () => import("./would"));
-register(["truth"], () => import("./truth"));
-register(["blink"], () => import("./blink"));
-register(["hangman"], () => import("./hangman"));
-register(["typing"], () => import("./typing"));
-register(["word"], () => import("./word"));
-register(["maze"], () => import("./maze"));
-register(["crossword"], () => import("./crossword"));
-register(["sudoku"], () => import("./sudoku"));
-register(["dominoes"], () => import("./dominoes"));
-register(["checkers"], () => import("./checkers"));
-register(["chess"], () => import("./chess"));
-register(["archery"], () => import("./archery"));
-register(["badminton"], () => import("./badminton"));
-register(["blocks"], () => import("./blocks"));
-register(["carrom"], () => import("./carrom"));
-register(["categories"], () => import("./categories"));
-register(["chain"], () => import("./chain"));
-register(["charades"], () => import("./charades/Charades"));
-register(["city"], () => import("./city/City"));
-register(["color"], () => import("./color/ColorClash"));
-register(["connect"], () => import("./connect"));
-register(["cricket"], () => import("./cricket"));
-register(["dots"], () => import("./dots"));
-register(["draw"], () => import("./draw"));
-register(["emoji"], () => import("./emoji"));
-register(["escape"], () => import("./escape"));
-register(["fleet"], () => import("./fleet"));
-register(["golf"], () => import("./golf/Golf"));
-register(["hockey"], () => import("./hockey"));
-register(["jigsaw"], () => import("./jigsaw/Jigsaw"));
-register(["know"], () => import("./know"));
-register(["ludo"], () => import("./ludo"));
-register(["memory"], () => import("./memory"));
-register(["mind"], () => import("./mind"));
-register(["mines"], () => import("./mines/Mines"));
-register(["mystery"], () => import("./mystery/Mystery"));
-register(["penalty"], () => import("./penalty"));
-register(["pool"], () => import("./pool"));
-register(["racing"], () => import("./racing"));
-register(["reversi"], () => import("./reversi"));
-register(["rps"], () => import("./rps"));
-register(["snake"], () => import("./snake"));
-register(["snakes"], () => import("./snakes"));
-register(["song"], () => import("./song"));
-register(["ttt"], () => import("./ttt"));
+const screens = import.meta.glob<{ default: ComponentType<Props> }>(
+  "./*/index.tsx",
+);
+for (const [path, component] of Object.entries(screens))
+  views[path.split("/")[1]] = lazy(component);

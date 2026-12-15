@@ -1,5 +1,5 @@
 import { Application, Graphics } from "pixi.js";
-import { gates, colors } from "./paint";
+import { gates, colors } from "../../engine/renderer/paint";
 import type { Arena } from "../types";
 export async function start(canvas: HTMLCanvasElement, state: () => Arena) {
   const app = new Application();

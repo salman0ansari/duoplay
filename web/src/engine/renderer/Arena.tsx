@@ -1,40 +1,17 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
-import type { Props, Arena as State } from "../types";
+import type { Props, Arena as State } from "../../games/types";
 import { paint } from "./paint";
-type Renderer = (
+export type Renderer = (
   canvas: HTMLCanvasElement,
   state: () => State,
 ) => Promise<() => void>;
-const engines: Record<string, Renderer> = {
-  racing: async (...args) => (await import("./race")).start(...args),
-  badminton: async (...args) => (await import("./court")).start(...args),
-  snake: async (...args) => (await import("./snake")).start(...args),
-};
-const controls: Record<string, [string, number][]> = {
-  racing: [
-    ["Left", 0],
-    ["Middle", 1],
-    ["Right", 2],
-  ],
-  snake: [
-    ["←", -1],
-    ["↑", -20],
-    ["↓", 20],
-    ["→", 1],
-  ],
-  blocks: [
-    ["←", -1],
-    ["Rotate", 0],
-    ["Drop", 2],
-    ["→", 1],
-  ],
-  badminton: [
-    ["Left", 10],
-    ["Centre", 25],
-    ["Right", 40],
-  ],
-};
-export default function Arena({ r, active, send }: Props) {
+export default function Arena({
+  r,
+  active,
+  send,
+  engine,
+  controls,
+}: Props & { engine?: Renderer; controls: [string, number][] }) {
   const [basic, setBasic] = useState(false),
     el = useRef<HTMLCanvasElement>(null),
     a = r.Live!,
@@ -62,13 +39,9 @@ export default function Arena({ r, active, send }: Props) {
       draw();
       dispose = () => cancelAnimationFrame(id);
     }
-    if (
-      engines[game] &&
-      !basic &&
-      typeof WebGL2RenderingContext !== "undefined"
-    ) {
+    if (engine && !basic && typeof WebGL2RenderingContext !== "undefined") {
       const c = root;
-      engines[game](c, () => state.current)
+      engine(c, () => state.current)
         .then((stop) => {
           if (cancelled) stop();
           else dispose = stop;
@@ -118,7 +91,7 @@ export default function Arena({ r, active, send }: Props) {
         </small>
       ) : (
         <div className="bar">
-          {controls[game].map(([label, value]) => (
+          {controls.map(([label, value]) => (
             <button
               key={label}
               disabled={!active || !ready}
