@@ -3,6 +3,7 @@ package room
 import (
 	"bufio"
 	"duoplay/internal/games"
+	"duoplay/internal/storage"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -15,6 +16,7 @@ import (
 )
 
 var dataDir string
+var database *storage.Store
 
 type snapshot struct {
 	Room                *Room
@@ -103,12 +105,18 @@ func save(r *Room) error {
 		return err
 	}
 	path := filepath.Join(dataDir, r.Code+".json")
-	tmp := path + ".tmp"
-	if err = writeSync(tmp, os.O_TRUNC, data); err != nil {
-		return err
-	}
-	if err = os.Rename(tmp, path); err != nil {
-		return err
+	if database != nil {
+		if err = database.Save(r.Code, r.Game, data); err != nil {
+			return err
+		}
+	} else {
+		tmp := path + ".tmp"
+		if err = writeSync(tmp, os.O_TRUNC, data); err != nil {
+			return err
+		}
+		if err = os.Rename(tmp, path); err != nil {
+			return err
+		}
 	}
 	// After a crash between rename and journal cleanup, the persisted sequence
 	// number lets replay skip segments already represented by this snapshot.
@@ -204,6 +212,10 @@ func readRoom(path string) (*Room, error) {
 	if err != nil {
 		return nil, err
 	}
+	return decodeRoom(path, data)
+}
+func decodeRoom(path string, data []byte) (*Room, error) {
+	var err error
 	var s snapshot
 	if err = json.Unmarshal(data, &s); err != nil {
 		return nil, err
@@ -240,7 +252,21 @@ func readRoom(path string) (*Room, error) {
 
 // Startup only. Leave unreadable snapshots in place, reserve their codes and
 // let healthy rooms run; a missing/unreadable data directory remains fatal.
-func LoadRooms(dir string) error {
+func LoadRooms(dir string) error { return restore(dir, nil) }
+
+// Open imports legacy room files once per code. Existing database rows always win.
+func Open(dir string) error {
+	db, err := storage.Open(dir)
+	if err != nil {
+		return err
+	}
+	if err = restore(dir, db); err != nil {
+		db.Close()
+		return err
+	}
+	return nil
+}
+func restore(dir string, db *storage.Store) error {
 	if err := os.MkdirAll(dir, 0700); err != nil {
 		return err
 	}
@@ -250,7 +276,30 @@ func LoadRooms(dir string) error {
 	}
 	restored := map[string]*Room{}
 	blocked := map[string]bool{}
+	if db != nil {
+		err = db.Each(func(code string, data []byte) {
+			if len(code) != 8 || strings.Trim(code, "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567") != "" {
+				return
+			}
+			r, e := decodeRoom(filepath.Join(dir, code+".json"), data)
+			if e != nil {
+				blocked[code] = true
+				log.Printf("Room %q unavailable: %v", code, e)
+				return
+			}
+			restored[code] = r
+		})
+		if err != nil {
+			return err
+		}
+	}
+	var imported []*Room
 	for _, f := range files {
+		code := strings.TrimSuffix(f.Name(), ".json")
+		if restored[code] != nil || blocked[code] {
+			continue
+		}
+
 		if filepath.Ext(f.Name()) != ".json" {
 			continue
 		}
@@ -261,7 +310,15 @@ func LoadRooms(dir string) error {
 			continue
 		}
 		restored[r.Code] = r
+		imported = append(imported, r)
 	}
-	rooms, unavailable, dataDir = restored, blocked, dir
+	rooms, unavailable, dataDir, database = restored, blocked, dir, db
+	if db != nil {
+		for _, r := range imported {
+			if err := save(r); err != nil {
+				return err
+			}
+		}
+	}
 	return nil
 }

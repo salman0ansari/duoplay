@@ -14,7 +14,7 @@ func Run(root fs.FS) {
 	if dir == "" {
 		dir = "duoplay-data"
 	}
-	if err := room.LoadRooms(dir); err != nil {
+	if err := room.Open(dir); err != nil {
 		log.Fatal(err)
 	}
 
