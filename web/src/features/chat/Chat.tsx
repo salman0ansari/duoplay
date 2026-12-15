@@ -79,6 +79,9 @@ export function Chat({ r }: { r: Room }) {
       <dialog
         ref={dialog}
         id="chatLayer"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) close();
+        }}
         aria-label="Room chat"
         onCancel={close}
       >

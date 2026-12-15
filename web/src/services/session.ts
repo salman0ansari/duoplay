@@ -66,7 +66,7 @@ function apply(data: unknown, hello: Hello) {
     window.dispatchEvent(new CustomEvent("duo-signal", { detail: e.Signal }));
   else if (e.Stroke) patch({ Ink: [...room.Ink, e.Stroke] });
   else if (e.Guess) patch({ LastGuess: e.Guess, Rev: e.Rev ?? room.Rev });
-  else if (e.Message) patch({ Chat: [...room.Chat, e.Message].slice(-100) });
+  else if (e.Message) patch({ Chat: [...room.Chat, e.Message].slice(-80) });
   else if (e.Receipt)
     patch({
       Chat: e.Update

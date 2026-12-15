@@ -1,3 +1,6 @@
+import { useExperience } from "../hooks/useExperience";
+import { Celebration } from "../components/ui/Celebration";
+import { together } from "../games/library";
 import { useSession } from "../stores/session";
 import { Header } from "../components/layout/Header";
 import { Sheets } from "../features/room/Sheets";
@@ -6,6 +9,7 @@ import Room from "../features/room/Room";
 import { Skeleton } from "../components/ui/Skeleton";
 export default function App() {
   const { room, connecting, notice } = useSession();
+  useExperience(room?.Game);
   return (
     <>
       <Header />
@@ -19,6 +23,11 @@ export default function App() {
       ) : (
         <Lobby />
       )}
+      {room &&
+        room.Winner >= 0 &&
+        (room.Winner === room.You || together.includes(room.Game)) && (
+          <Celebration key={room.Round} />
+        )}
       <Sheets />
       <div id="toast" role="status">
         {notice}
