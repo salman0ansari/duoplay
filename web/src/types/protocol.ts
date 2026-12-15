@@ -108,9 +108,15 @@ export const snapshot = z.object({
     .object({
       Balls: vec.array(),
       Cup: vec,
-      Bumpers: vec.array().nullable(),
+      Bumpers: vec
+        .array()
+        .nullable()
+        .transform((v) => v ?? []),
       Player: n,
-      Path: vec.array().nullable(),
+      Path: vec
+        .array()
+        .nullable()
+        .transform((v) => v ?? []),
       Strokes: nums,
     })
     .optional(),

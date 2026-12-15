@@ -131,11 +131,11 @@ function register(
   for (const id of ids) views[id] = view;
 }
 register(["cricket", "penalty", "categories"], () => import("./duels/Duels"));
-register(["city"], () => import("./tabletop/City"));
-register(["color"], () => import("./tabletop/ColorClash"));
-register(["jigsaw"], () => import("./tabletop/Jigsaw"));
-register(["mystery"], () => import("./tabletop/Mystery"));
-register(["mines"], () => import("./tabletop/Mines"));
+register(["city"], () => import("./city/City"));
+register(["color"], () => import("./color/ColorClash"));
+register(["jigsaw"], () => import("./jigsaw/Jigsaw"));
+register(["mystery"], () => import("./mystery/Mystery"));
+register(["mines"], () => import("./mines/Mines"));
 
 register(["golf"], () => import("./golf/Golf"));
 register(["charades"], () => import("./charades/Charades"));
