@@ -1,0 +1,1 @@
+import{j as i}from"./index-Cfd0Ohpg.js";function t({r:l,active:a,send:n}){return i.jsx("div",{className:"cells six",children:l.Grid.slice(0,36).map((e,s)=>i.jsx("button",{"aria-label":"Tile "+(s+1),className:e?"open":"",disabled:!a||!!e,onClick:()=>n("dig",s),children:e===-1?"💥":e===0?"◇":e-1},s))})}export{t as default};
