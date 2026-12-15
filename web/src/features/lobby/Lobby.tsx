@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { useState, type CSSProperties } from "react";
 import { motion } from "framer-motion";
 import useSound from "use-sound";
@@ -43,6 +44,17 @@ export default function Lobby() {
           : categories[id] === filter)) &&
       catalog[id].title.toLowerCase().includes(query.trim().toLowerCase()),
   );
+  const start = useRef<{ x: number; y: number } | null>(null);
+  const filters = [
+    "All",
+    "Favourites",
+    "Board",
+    "Sports",
+    "Arcade",
+    "Brain",
+    "Social",
+    "Together",
+  ];
   const showFeatured = filter === "All" && !query;
   function choose(id: string) {
     if (localStorage.mute !== "1") play();
@@ -104,7 +116,33 @@ export default function Lobby() {
     );
   }
   return (
-    <main className="home">
+    <main
+      className="home"
+      onTouchStart={(e) => {
+        const t = e.touches[0];
+        start.current = (e.target as Element).closest("input,." + css.filters)
+          ? null
+          : { x: t.clientX, y: t.clientY };
+      }}
+      onTouchEnd={(e) => {
+        const t = e.changedTouches[0],
+          a = start.current;
+        if (
+          !a ||
+          Math.abs(t.clientY - a.y) > 45 ||
+          Math.abs(t.clientX - a.x) < 90
+        )
+          return;
+        setFilter(
+          filters[
+            Math.min(
+              filters.length - 1,
+              Math.max(0, filters.indexOf(filter) + (a.x > t.clientX ? 1 : -1)),
+            )
+          ],
+        );
+      }}
+    >
       <div className="intro">
         <div>
           <h1>Pick a game</h1>
@@ -155,16 +193,7 @@ export default function Lobby() {
         />
       </div>
       <div className={css.filters}>
-        {[
-          "All",
-          "Favourites",
-          "Board",
-          "Sports",
-          "Arcade",
-          "Brain",
-          "Social",
-          "Together",
-        ].map((f) => (
+        {filters.map((f) => (
           <button
             key={f}
             aria-pressed={f === filter}

@@ -38,3 +38,34 @@ export function mute(value: boolean) {
   audio();
   chime();
 }
+// Each game has a repeatable phrase, tempo and bass line.
+export function soundtrack(game: string) {
+  const seed = Array.from(game).reduce(
+    (n, v) => (31 * n + v.charCodeAt(0)) >>> 0,
+    7,
+  );
+  const scale = [0, 3, 5, 7, 10, 12, 15, 17],
+    beat = 270 + (seed % 190);
+  let step = 0;
+  const timer = window.setInterval(() => {
+    if (!ctx || muted || document.hidden) return;
+    const degree = (seed >>> ((step % 8) * 3)) & 7;
+    const note = ctx.createOscillator(),
+      volume = ctx.createGain(),
+      time = ctx.currentTime;
+    note.type = step % 4 ? "sine" : "triangle";
+    note.frequency.value =
+      146.83 *
+      2 **
+        (((seed % 7) + (step % 4 ? 12 + scale[degree] : step % 8 ? 5 : 0)) /
+          12);
+    volume.gain.setValueAtTime(0.0001, time);
+    volume.gain.exponentialRampToValueAtTime(0.023, time + 0.04);
+    volume.gain.exponentialRampToValueAtTime(0.0001, time + 0.75);
+    note.connect(volume).connect(ctx.destination);
+    note.start();
+    note.stop(time + 0.8);
+    step++;
+  }, beat);
+  return () => clearInterval(timer);
+}

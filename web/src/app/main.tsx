@@ -15,3 +15,4 @@ createRoot(document.getElementById("root")!).render(
   </Providers>,
 );
 import "../services/install";
+import "../styles/theme.css";
