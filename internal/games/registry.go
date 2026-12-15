@@ -4,7 +4,9 @@ import (
 	"duoplay/internal/engine"
 	"duoplay/internal/games/archery"
 	"duoplay/internal/games/badminton"
+	"duoplay/internal/games/blink"
 	"duoplay/internal/games/blocks"
+	"duoplay/internal/games/bollywood"
 	"duoplay/internal/games/carrom"
 	"duoplay/internal/games/categories"
 	"duoplay/internal/games/chain"
@@ -23,6 +25,7 @@ import (
 	"duoplay/internal/games/escape"
 	"duoplay/internal/games/fleet"
 	"duoplay/internal/games/golf"
+	"duoplay/internal/games/hangman"
 	"duoplay/internal/games/hockey"
 	"duoplay/internal/games/jigsaw"
 	"duoplay/internal/games/know"
@@ -41,7 +44,11 @@ import (
 	"duoplay/internal/games/snakes"
 	"duoplay/internal/games/song"
 	"duoplay/internal/games/sudoku"
+	"duoplay/internal/games/truth"
 	"duoplay/internal/games/ttt"
+	"duoplay/internal/games/typing"
+	"duoplay/internal/games/word"
+	"duoplay/internal/games/would"
 )
 
 type Match = engine.Match
@@ -58,6 +65,13 @@ func Has(id string) bool               { return engine.Has(id) }
 func IDs() []string                    { return engine.IDs() }
 func Start(id string, first int) Match { return engine.Start(id, first) }
 func init() {
+	engine.Register("bollywood", bollywood.Game)
+	engine.Register("would", would.Game)
+	engine.Register("truth", truth.Game)
+	engine.Register("blink", blink.Game)
+	engine.Register("hangman", hangman.Game)
+	engine.Register("typing", typing.Game)
+	engine.Register("word", word.Game)
 	engine.Register("maze", maze.Game)
 	engine.Register("crossword", crossword.Game)
 	engine.Register("sudoku", sudoku.Game)
