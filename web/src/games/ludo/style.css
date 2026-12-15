@@ -20,7 +20,7 @@
   aspect-ratio: 64/84;
   bottom: 29%;
   left: 0;
-  background: url("pin.svg") center/contain no-repeat;
+  background: url("../../assets/pin.svg") center/contain no-repeat;
   filter: drop-shadow(0.12cqw 0.25cqw 0.24cqw #09061a99);
   transform-origin: 50% 95%;
 }

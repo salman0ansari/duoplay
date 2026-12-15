@@ -1,93 +1,19 @@
-import { additions, custom, esc, paint, progress } from "./games.js";
-import { switcher, stats, social, event, randomGame } from "./social.js";
-import { ludoUI } from "./ludo.js";
-import { boards } from "./boards.js";
+import { chime, buzz } from "../app/feedback";
+import { update } from "../stores/session";
+import { icon } from "../app/icons";
+import { games } from "../games/library";
+import { esc, paint } from "../games/catalog.js";
+import {
+  switcher,
+  stats,
+  social,
+  event,
+  randomGame,
+} from "../features/room/social.js";
+
 const $ = (s) => document.querySelector(s),
-  main = $("main"),
   dialog = $("dialog");
-const icons = {
-  chat: "M21 11a9 9 0 0 1-12 8.5L3 21l1.5-5A9 9 0 1 1 21 11 M8 10h8m-8 4h5",
-  random:
-    "M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3q2 0 4-3m4-6q2-3 4-3h3m-3-3 3 3-3 3",
-  stats: "M4 20v-7h4v7zM10 20V4h4v16zM16 20V9h4v11z",
-  games: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
-  sound: "M3 9h4l5-4v14l-5-4H3z M16 8q4 4 0 8 M19 5q7 7 0 14",
-  mute: "M3 9h4l5-4v14l-5-4H3z M16 10l5 5m0-5-5 5",
-  help: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M9 9a3 3 0 1 1 4 3q-1 .5-1 2m0 3v.1",
-  arrow: "M4 12h16m-7-7 7 7-7 7",
-  back: "M20 12H4m7-7-7 7 7 7",
-  people:
-    "M12 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M1 20v-1q0-5 7-5t7 5v1 M16 4q6 4 0 8m2 3q4 1 4 5",
-  clock: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2",
-  join: "M12 4h8v16h-8 M2 12h12m-5-5 5 5-5 5",
-  link: "M9 14l6-6m-5 0 3-3a4.5 4.5 0 1 1 6 6l-3 3m-2 1-3 3a4.5 4.5 0 1 1-6-6l3-3",
-};
-const icon = (k) =>
-  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${icons[k]}"/></svg>`;
-const games = {
-  ludo: {
-    title: "Ludo",
-    time: "15–30 min",
-    rules:
-      "Roll a six to bring a pawn out. Tap a glowing pawn to move. Land on rivals to send them back, except on stars and starts. Sixes, captures and reaching home give another roll. A third consecutive six ends your turn. Get all four home by exact rolls.",
-  },
-  snakes: {
-    title: "Snakes & Ladders",
-    time: "5–10 min",
-    rules:
-      "Start off the board. Roll to move automatically. Climb from the foot of a ladder or slide down from a snake’s head. Six earns another roll. Reach 100 exactly to win.",
-  },
-  ...additions,
-};
-let state,
-  ws,
-  retry,
-  timer,
-  ctx,
-  muted = localStorage.mute === "1";
-function audio() {
-  if (!muted && window.AudioContext) {
-    ctx ??= new AudioContext();
-    ctx.resume();
-  }
-}
-document.addEventListener("pointerdown", audio);
-function buzz(pattern = 12) {
-  if (!document.hidden && localStorage.haptics !== "off")
-    navigator.vibrate?.(pattern);
-}
-document.addEventListener("click", (e) => {
-  if (
-    e.target.closest("button:enabled") &&
-    !e.target.closest(".panel .primary, .pawn, [data-move]")
-  )
-    buzz();
-});
-function chime(freq = 510) {
-  if (muted || !ctx) return;
-  let osc = ctx.createOscillator(),
-    gain = ctx.createGain(),
-    t = ctx.currentTime;
-  osc.frequency.value = freq;
-  osc.type = "sine";
-  gain.gain.setValueAtTime(0.1, t);
-  gain.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
-  osc.connect(gain).connect(ctx.destination);
-  osc.start();
-  osc.stop(t + 0.21);
-}
-function volume() {
-  $("#sound").innerHTML = icon(muted ? "mute" : "sound");
-  $("#sound").title = muted ? "Turn sound on" : "Mute sound";
-}
-volume();
-$("#sound").onclick = () => {
-  muted = !muted;
-  localStorage.mute = +muted;
-  audio();
-  volume();
-  chime();
-};
+let state, ws, retry, timer;
 $("#help").innerHTML = icon("help");
 $("#help").onclick = () =>
   modal(
@@ -124,11 +50,7 @@ function toast(t) {
   timer = setTimeout(() => ($("#toast").textContent = ""), 2500);
 }
 const featured = ["ludo", "snakes"];
-const cover = (id) => games[id].art || id + ".webp";
-function card(id) {
-  const g = games[id];
-  return `<button class="card ${id}" style="--accent:${g.color || ""}" data-id="${id}"><div class="art"><i></i><img src="${cover(id)}" alt=""></div><div class="info"><div><h2>${g.title}</h2><div class="meta"><span>${icon("people")}2 players</span><span>${icon("clock")}${g.time}</span></div></div><span class="arrow">${icon("arrow")}</span></div></button>`;
-}
+const cover = (id) => games[id].art || "assets/covers/" + id + ".webp";
 let requestedGame;
 async function loadDuos(container) {
   try {
@@ -222,44 +144,10 @@ function pairing(r) {
   $("#chat .flex strong").after(btn);
 }
 function home() {
-  main.className = "home";
   $("#bubble")?.remove();
-  $("#chatLayer")?.close();
   $("#chatLayer")?.remove();
   $("#chatPreview")?.remove();
-  const saved = JSON.parse(localStorage.duoRooms || "[]").filter(
-    (item) => games[item.game] && /^[A-Z2-7]{8}$/.test(item.code),
-  );
-
-  main.innerHTML = `<div class="intro"><div><h1>Pick a game</h1><p>${Object.keys(games).length} games. Just the two of you.</p></div><div class="actions"><button id="random">${icon("random")}Surprise me</button><button class="join">${icon("join")}Join with code</button></div></div>
- <div id="duos"></div>
- ${saved.length ? `<div class="resume"><a href="/#${saved[0].code}"><img src="${cover(saved[0].game)}" alt=""><div><strong>Resume · ${games[saved[0].game].title}</strong><small>${esc(saved[0].names)} · ${saved[0].code}</small></div>${icon("arrow")}</a>${saved.length > 1 ? '<button id="rooms">My rooms</button>' : ""}</div>` : ""}<div class="cards featured" role="group" aria-label="Featured games">${featured.map(card).join("")}</div>
- <h2 class="gallery-title" id="more">More games</h2>
- <div class="cards gallery" role="group" aria-labelledby="more">${Object.keys(
-   games,
- )
-   .filter((id) => !featured.includes(id))
-   .map(card)
-   .join("")}</div>`;
-  loadDuos($("#duos"));
-  $("#random").onclick = () => entry(randomGame(games));
-  if ($("#rooms"))
-    $("#rooms").onclick = () =>
-      modal(
-        '<h2>My rooms</h2><div class="selectgame">' +
-          saved
-            .map(
-              (item) =>
-                `<a href="/#${item.code}">${games[item.game].title} · ${item.code}</a>`,
-            )
-            .join("") +
-          "</div>",
-      );
-
-  document
-    .querySelectorAll(".card")
-    .forEach((b) => (b.onclick = () => entry(b.dataset.id)));
-  $(".join").onclick = () => entry();
+  update({});
 }
 function entry(game, code = "") {
   modal(
@@ -325,8 +213,7 @@ function acknowledge({ Ack, Accepted }) {
 }
 function connect(hello) {
   clearTimeout(retry);
-  if (!state)
-    main.innerHTML = '<p>Connecting…</p><a class="join" href="/">Cancel</a>';
+  if (!state) update({ connecting: true });
   const sock = (ws = new WebSocket(
     (location.protocol === "https:" ? "wss" : "ws") +
       "://" +
@@ -369,6 +256,18 @@ function connect(hello) {
     watch();
     if (e.data === "pong") return;
     const r = JSON.parse(e.data);
+    if (r.Frame || r.Signal) {
+      if (state?.Round !== r.Round) return;
+      if (r.Frame) {
+        state.Live = r.Frame;
+        state.Points = r.Points;
+        update({ room: { ...state } });
+      } else if (r.Step === state.Step)
+        window.dispatchEvent(
+          new CustomEvent("duo-signal", { detail: r.Signal }),
+        );
+      return;
+    }
     if (r.Ice) {
       $("#board")?.paintRink?.(r.Ice);
       return;
@@ -440,6 +339,7 @@ function connect(hello) {
             : 15,
       );
     const prev = state;
+    if (prev && prev.Round !== r.Round) dialog.close();
     state = r;
     render(prev, changed);
     if (requestedGame) {
@@ -507,94 +407,38 @@ async function invite() {
     $("dialog input").select();
   }
 }
-function player(i) {
-  const r = state;
-  return `<div class="player p${i} ${r.Turn === i && !["mind", "emoji", "rps", "escape", "hockey"].includes(r.Game) ? "active" : ""}"><b></b><div><strong id="name${i}"></strong><small>${!r.Names[i] ? "Open seat" : r.Online[i] ? progress(r, i) : "Offline"}</small></div></div>`;
-}
 function render(prev, changed) {
-  const r = state,
-    me = r.You,
-    online = r.Online.every(Boolean),
-    turn = r.Turn === me,
-    won = r.Winner >= 0,
-    choose = r.Legal?.length,
-    can = online && turn && !won && !r.PauseVotes.every(Boolean);
-  const focused =
-    document.activeElement.matches(".answer input") &&
-    prev &&
-    draftKey(prev) === draftKey(r);
-  if (prev && r.Round !== prev.Round) dialog.close();
-  $(".stackTray")?.close();
-  const ludo = r.Game === "ludo";
-  const actions = `<div class="roomactions"><button id="switch">${icon("games")}Switch</button><button id="shuffle">${icon("random")}Random</button><button id="stats">${icon("stats")}Stats</button></div>`;
-  main.className = "room";
-  main.classList.toggle("arrive", !prev || prev.Round !== r.Round);
-  main.innerHTML = `<div class="roomtitle flex"><a class="back" href="/" aria-label="Lobby">${icon("back")}</a><h2>${games[r.Game].title}</h2>${ludo ? "" : `<button class="back" id="invite" aria-label="Copy invite">${icon("link")}</button>`}</div><div class="players flex">${player(0)}<span>${r.Score.join(" : ")}</span>${player(1)}</div><div class="playfield"><div id="board"></div></div><div class="panel flex" aria-live="polite"></div><div id="proposal" aria-live="polite"></div>${ludo ? "" : actions}`;
-  social(r, send, icon);
+  update({ room: { ...state }, prev, changed });
+}
+function attachChat(r) {
+  social(state, send, icon);
   $("#chat .pair")?.remove();
   pairing(r);
-  if (!ludo) {
-    $("#switch").onclick = () => switcher(r, games, modal, send);
-    $("#shuffle").onclick = () => switcher(r, games, modal, send, true);
-    $("#stats").onclick = () => stats(r, games, modal);
-    $("#switch").disabled = $("#shuffle").disabled = !joined || !!r.Proposal;
-  }
-  if (r.Proposal) {
-    const mine = r.From === me;
-    $("#proposal").innerHTML =
-      `<span>${mine ? "Suggested" : "Switch to"} ${games[r.Proposal].title}?</span>${mine ? "" : '<button id="accept">Accept</button>'}<button id="decline">${mine ? "Cancel" : "Decline"}</button>`;
-    if (!mine) {
-      $("#accept").disabled = !online;
-      $("#accept").onclick = () =>
-        send("accept", 0, "", r.Proposal, undefined, r.ProposalID);
-    }
-    $("#decline").disabled = !joined;
-    $("#decline").onclick = () =>
-      send("decline", 0, "", r.Proposal, undefined, r.ProposalID);
-  }
-
-  r.Names.forEach(
-    (n, i) =>
-      ($("#name" + i).textContent = n
-        ? n + (i === me ? " (you)" : "")
-        : "Waiting…"),
-  );
-  if (!ludo) $("#invite").onclick = invite;
-  const panel = $(".panel");
-  if (!boards[r.Game]) {
-    custom($("#board"), panel, r, send);
-    restoreDraft(r, focused);
-  } else
-    boards[r.Game](
-      $("#board"),
-      r,
-      can && choose ? (i) => send("move", i) : null,
-      prev?.Game === r.Game ? prev : null,
-    );
-  if (!r.Online[me]) panel.textContent = "Reconnecting…";
-  else if (!r.Names[1]) {
-    panel.innerHTML = `<div><small>Room code</small><strong>${r.Code}</strong></div><button class="primary">${icon("link")}Copy invite</button>`;
-    $(".panel .primary").onclick = invite;
-  } else if (!online)
-    panel.textContent = "Paused · Waiting for your partner to reconnect";
-  else if (won) {
-    panel.innerHTML = `<div><strong>${r.Game === "escape" ? "You both escaped!" : r.Game === "mind" ? r.Points[0] + " / 6 in sync" : r.Winner === 2 ? "It’s a draw!" : r.Winner === me ? "You won!" : "Your partner won!"}</strong><small>${r.Again[1 - me] ? "Rematch requested" : "Round " + (r.Round + 1)}</small></div><button class="primary" ${r.Again[me] ? "disabled" : ""}>${r.Again[me] ? "Waiting…" : "Rematch"}</button>`;
-    $(".panel .primary").onclick = () => send("again");
-  } else if (r.Game === "ludo" && can && choose) {
-    panel.innerHTML = `<div><strong>Move ${r.Die}</strong><small>Numbers show targets</small></div><div class="moves p${me}">${r.Legal.map((i) => `<button data-move="${i}" aria-label="Move pawn ${i + 1} by ${r.Die}">${i + 1}</button>`).join("")}</div>`;
-    panel
-      .querySelectorAll("[data-move]")
-      .forEach((b) => (b.onclick = () => send("move", Number(b.dataset.move))));
-  } else if (boards[r.Game]) {
-    panel.innerHTML = `<div><strong>${turn ? "Your turn" : "Partner’s turn"}</strong><small>${r.Note || (turn ? "Tap to roll" : "Waiting for a move")}</small></div><button class="primary" ${can && !choose ? "" : "disabled"}><span class="die ${changed ? "spin" : ""}">${Array.from({ length: 9 }, (_, i) => '<i style="opacity:' + Number(["", "4", "08", "048", "0268", "02468", "023568"][r.Die || 1].includes(i)) + '"></i>').join("")}</span>${choose || !turn ? "Rolled " + (r.Die || "–") : "Roll dice"}</button>`;
-    $(".panel .primary").onclick = () => send("roll");
-  }
-  if (r.Game === "ludo") ludoUI(r, prev, send, chime, buzz);
 }
-home();
-const code = location.hash.slice(1).toUpperCase();
-if (code)
-  localStorage["seat" + code]
-    ? connect({ Code: code, Name: localStorage["seat" + code] })
-    : entry(null, code);
-window.addEventListener("hashchange", () => location.reload());
+export function initialize() {
+  const code = location.hash.slice(1).toUpperCase();
+  if (code)
+    localStorage["seat" + code]
+      ? connect({ Code: code, Name: localStorage["seat" + code] })
+      : entry(null, code);
+  window.addEventListener("hashchange", () => location.reload());
+}
+
+export {
+  entry,
+  loadDuos,
+  icon,
+  cover,
+  games,
+  featured,
+  randomGame,
+  send,
+  modal,
+  switcher,
+  stats,
+  invite,
+  attachChat,
+  restoreDraft,
+  chime,
+  buzz,
+};

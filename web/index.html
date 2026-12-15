@@ -8,23 +8,23 @@
     />
     <meta name="theme-color" content="#100f21" />
     <title>DuoPlay · Games for two</title>
-    <link rel="stylesheet" href="style.css" />
-    <link rel="stylesheet" href="extra.css" />
-    <link rel="stylesheet" href="more-games.css" />
-    <link rel="stylesheet" href="ludo.css" />
-    <link rel="stylesheet" href="arcade.css" />
- <link rel="icon" href="logo.svg" />
-    <script type="module" src="app.js"></script>
+    <link rel="stylesheet" href="/src/app/base.css" />
+    <link rel="stylesheet" href="/src/games/rounds.css" />
+    <link rel="stylesheet" href="/src/games/classic/style.css" />
+    <link rel="stylesheet" href="/src/games/ludo/style.css" />
+    <link rel="stylesheet" href="/src/games/arcade/style.css" />
+    <link rel="icon" href="assets/logo.svg" />
+    <script type="module" src="/src/app/main.tsx"></script>
   </head>
   <body>
     <header>
-      <a href="/"><img src="logo.svg" width="41" alt="" />DuoPlay</a>
+      <a href="/"><img src="assets/logo.svg" width="41" alt="" />DuoPlay</a>
       <nav>
         <button id="sound" aria-label="Toggle sound"></button
         ><button id="help" aria-label="How to play"></button>
       </nav>
     </header>
-    <main></main>
+    <div id="root"></div>
     <dialog>
       <button id="close" aria-label="Close">×</button>
       <section></section>

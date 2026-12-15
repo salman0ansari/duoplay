@@ -6,11 +6,11 @@ import (
 	"io/fs"
 )
 
-//go:embed web
+//go:embed all:web/dist
 var assets embed.FS
 
 func main() {
-	root, err := fs.Sub(assets, "web")
+	root, err := fs.Sub(assets, "web/dist")
 	if err != nil {
 		panic(err)
 	}
