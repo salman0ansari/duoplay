@@ -5,7 +5,7 @@ export const moreGames = {
     rules:
       "Take turns placing an X or an O. Make a line of three in any direction. If the board fills without a line, it’s a draw.",
     color: "#b689f5",
-    art: "ttt.svg",
+    art: "assets/covers/ttt.svg",
   },
   reversi: {
     title: "Reversi",
@@ -13,7 +13,7 @@ export const moreGames = {
     rules:
       "On the 6×6 board, place a disc to trap and flip a line of your partner’s discs. Highlighted cells are legal moves. A player with no move passes automatically. Most discs wins.",
     color: "#68dcb5",
-    art: "reversi.svg",
+    art: "assets/covers/reversi.svg",
   },
   rps: {
     title: "Rock Paper Scissors",
@@ -21,7 +21,7 @@ export const moreGames = {
     rules:
       "Both choose in secret. Rock beats Scissors, Scissors beats Paper, and Paper beats Rock. First to win three rounds wins the match. After five rounds, most wins takes it; tied rounds give no points.",
     color: "#fbab68",
-    art: "rps.svg",
+    art: "assets/covers/rps.svg",
   },
 };
 
