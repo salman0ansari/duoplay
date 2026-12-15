@@ -1,6 +1,7 @@
 package room
 
 import (
+	"duoplay/internal/server/wire"
 	"encoding/json"
 	"github.com/gorilla/websocket"
 	"net/http"
@@ -8,7 +9,7 @@ import (
 	"time"
 )
 
-var upgrade = websocket.Upgrader{HandshakeTimeout: 5 * time.Second}
+var upgrade = websocket.Upgrader{Subprotocols: []string{wire.Protocol}, HandshakeTimeout: 5 * time.Second}
 
 // Only the writer goroutine writes to a joined socket. A slow client gets
 // disconnected rather than dropping a delta and silently diverging.
@@ -42,7 +43,14 @@ func (p *peer) writeLoop() {
 			return
 		case b := <-p.out:
 			p.ws.SetWriteDeadline(time.Now().Add(2 * time.Second))
-			if err := p.ws.WriteMessage(websocket.TextMessage, b); err != nil {
+			kind := websocket.TextMessage
+			if p.ws.Subprotocol() == wire.Protocol {
+				if packed, ok := wire.Encode(b); ok {
+					kind = websocket.BinaryMessage
+					b = packed
+				}
+			}
+			if err := p.ws.WriteMessage(kind, b); err != nil {
 				return
 			}
 		}
@@ -83,7 +91,17 @@ func Live(w http.ResponseWriter, req *http.Request) {
 	for {
 		ws.SetReadDeadline(time.Now().Add(50 * time.Second))
 		var c Command
-		if ws.ReadJSON(&c) != nil {
+		kind, data, err := ws.ReadMessage()
+		if err != nil {
+			return
+		}
+		if kind == websocket.BinaryMessage {
+			var ok bool
+			c, ok = wire.Input(data)
+			if !ok || ws.Subprotocol() != wire.Protocol {
+				return
+			}
+		} else if json.Unmarshal(data, &c) != nil {
 			return
 		}
 		if c.Action == "ping" {
