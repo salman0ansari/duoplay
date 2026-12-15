@@ -1,4 +1,4 @@
-package server
+package room
 
 import (
 	"encoding/json"
@@ -49,7 +49,7 @@ func (p *peer) writeLoop() {
 	}
 }
 
-func live(w http.ResponseWriter, req *http.Request) {
+func Live(w http.ResponseWriter, req *http.Request) {
 	ws, err := upgrade.Upgrade(w, req, nil)
 	if err != nil {
 		return

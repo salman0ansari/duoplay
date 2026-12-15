@@ -1,4 +1,4 @@
-package server
+package room
 
 import (
 	"encoding/json"
@@ -15,7 +15,7 @@ func TestPairLifecycle(t *testing.T) {
 	list := func(ch string) string {
 		req := httptest.NewRequest("POST", "/duos", strings.NewReader(fmt.Sprintf(`{"Key":%q}`, strings.Repeat(ch, 40))))
 		w := httptest.NewRecorder()
-		duos(w, req)
+		Duos(w, req)
 		return w.Body.String()
 	}
 	r.handle(0, Command{Action: "pair"})
@@ -23,7 +23,7 @@ func TestPairLifecycle(t *testing.T) {
 		t.Fatal("one-sided pairing")
 	}
 	r.handle(1, Command{Action: "pair"})
-	if err := loadRooms(dataDir); err != nil {
+	if err := LoadRooms(dataDir); err != nil {
 		t.Fatal(err)
 	}
 	if !strings.Contains(list("a"), r.Code) || !strings.Contains(list("b"), r.Code) || strings.Contains(list("c"), r.Code) {

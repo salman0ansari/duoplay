@@ -1,22 +1,13 @@
-package server
+package room
 
 import (
 	"encoding/json"
 )
 
-type Quote struct {
-	ID     uint64
-	Player int
-	Text   string
-}
-type Message struct {
-	Reply  *Quote `json:",omitempty"`
-	Hearts [2]bool
-	ID     uint64
-	SentAt int64
-	Player int
-	Text   string
-}
+import "duoplay/internal/social"
+
+type Message = social.Message
+type Quote = social.Quote
 
 func (r *Room) message(id uint64) *Message {
 	for j := range r.Chat {

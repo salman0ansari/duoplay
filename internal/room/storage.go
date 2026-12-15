@@ -1,4 +1,4 @@
-package server
+package room
 
 import (
 	"bufio"
@@ -240,7 +240,7 @@ func readRoom(path string) (*Room, error) {
 
 // Startup only. Leave unreadable snapshots in place, reserve their codes and
 // let healthy rooms run; a missing/unreadable data directory remains fatal.
-func loadRooms(dir string) error {
+func LoadRooms(dir string) error {
 	if err := os.MkdirAll(dir, 0700); err != nil {
 		return err
 	}
