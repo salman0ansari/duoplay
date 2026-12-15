@@ -11,6 +11,10 @@ import (
 
 func Validate(r *Match) error {
 	switch r.Game {
+	case "paper", "tower":
+		if len(r.Line) == 0 {
+			return errors.New("missing position")
+		}
 	case "blink":
 		if len(r.Line) < 2 || r.Step > 6 {
 			return errors.New("invalid sequence")
@@ -71,7 +75,7 @@ func Validate(r *Match) error {
 		if len(r.Private.Deck) != 6 || r.Step > 5 {
 			return errors.New("invalid movies")
 		}
-	case "racing", "archery", "badminton", "snake", "blocks":
+	case "pingpong", "foosball", "football", "platform", "racing", "archery", "badminton", "snake", "blocks":
 		if r.Live == nil {
 			return errors.New("missing arena")
 		}
