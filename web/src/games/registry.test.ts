@@ -1,7 +1,7 @@
 import { games } from "./library";
 import { it, expect } from "vitest";
 import { extra, views, groups } from "./registry";
-import { gates } from "./arena/paint";
+import { gates } from "../engine/renderer/paint";
 it("connects every additional title to a board and a lobby filter", () => {
   expect(Object.keys(extra)).toHaveLength(35);
   expect(Object.keys(games)).toHaveLength(54);

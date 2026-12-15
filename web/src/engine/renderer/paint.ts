@@ -1,4 +1,4 @@
-import type { Arena } from "../types";
+import type { Arena } from "../../games/types";
 export const colors = ["#ff658e", "#66c4ff"];
 export function paint(
   c: CanvasRenderingContext2D,
