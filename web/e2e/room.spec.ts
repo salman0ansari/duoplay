@@ -127,3 +127,64 @@ test("theme persists and the installed lobby opens offline", async ({
   await expect(page.locator("html")).toHaveAttribute("data-mode", "light");
   await context.setOffline(false);
 });
+
+test("Ludo keeps the original controls, pauses by agreement and resumes", async ({
+  page: a,
+  browser,
+}) => {
+  const b = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await a.goto("/");
+  await a.click("[data-id=ludo]");
+  await a.fill("[name=nick]", "One");
+  await a.click("dialog form button");
+  await a.waitForSelector("#board.ludoBoard .pawn");
+  await b.goto(a.url());
+  await b.fill("[name=nick]", "Two");
+  await b.click("dialog form button");
+  await b.waitForSelector("#pause");
+  for (const p of [a, b]) {
+    await expect(p.locator("#board")).toHaveAttribute("data-theme", "Midnight");
+    await expect(p.locator("#board .pawn")).toHaveCount(8);
+    await expect(p.locator(".roomactions")).toHaveCount(0);
+    await expect(p.locator("#sound")).toBeVisible();
+    await p.click("#sound", { timeout: 3000 });
+  }
+  await a.click("#pause");
+  await expect(b.locator("#pause")).toHaveText("Accept pause");
+  await b.click("#pause");
+  await expect(a.locator(".panel")).toHaveText("Game paused");
+  await a.click("#pause");
+  await expect(a.locator("#pause")).toHaveText("Pause");
+  const mover = (await a.locator(".panel .primary").isEnabled()) ? a : b;
+  await mover.locator(".panel .primary").click();
+  await expect(a.locator(".panel")).not.toContainText("Tap to roll");
+  await b.close();
+});
+test("live controls use the negotiated binary format", async ({
+  page: a,
+  browser,
+}) => {
+  const b = await browser.newPage();
+  const packets: Buffer[] = [];
+  a.on("websocket", (socket) =>
+    socket.on("framesent", ({ payload }) => {
+      if (Buffer.isBuffer(payload)) packets.push(payload);
+    }),
+  );
+  await a.goto("/");
+  await a.click("[data-id=pingpong]");
+  await a.fill("[name=nick]", "One");
+  await a.click("dialog form button");
+  await a.waitForSelector("#board.pingpong svg");
+  await b.goto(a.url());
+  await b.fill("[name=nick]", "Two");
+  await b.click("dialog form button");
+  for (const p of [a, b])
+    await p.getByRole("button", { name: "Ready", exact: true }).click();
+  await expect(a.locator(".panel")).not.toContainText("Both players tap Ready");
+  await a.click("#board svg");
+  await expect
+    .poll(() => packets.some((p) => p.length === 15 && p.readUInt8(0) === 1))
+    .toBeTruthy();
+  await b.close();
+});
