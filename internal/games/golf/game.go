@@ -6,14 +6,14 @@ import (
 )
 
 func course(m *engine.Match) {
-	m.Golf = &engine.Course{Balls: [2]engine.Vec{{50, 88}, {50, 88}}, Cup: engine.Vec{float64(20 + 30*m.Step), 12}, Bumpers: [][]engine.Vec{{{42, 50}}, {{30, 38}, {70, 60}}, {{65, 30}, {42, 62}, {22, 34}}}[m.Step]}
+	m.Golf = &engine.Course{Balls: [2]engine.Vec{{X: 50, Y: 88}, {X: 50, Y: 88}}, Cup: engine.Vec{X: float64(20 + 30*m.Step), Y: 12}, Bumpers: [][]engine.Vec{{{X: 42, Y: 50}}, {{X: 30, Y: 38}, {X: 70, Y: 60}}, {{X: 65, Y: 30}, {X: 42, Y: 62}, {X: 22, Y: 34}}}[m.Step]}
 }
 func putt(m *engine.Match, i int, c engine.Command) bool {
 	if i != m.Turn || c.Action != "putt" {
 		return false
 	}
 	x, y := c.Stroke.XY[0], c.Stroke.XY[1]
-	v := engine.Vec{float64(x) / 25, float64(y) / 25}
+	v := engine.Vec{X: float64(x) / 25, Y: float64(y) / 25}
 	speed := math.Hypot(v.X, v.Y)
 	if speed < 0.04 || speed > 4.05 {
 		return false
@@ -41,7 +41,7 @@ func putt(m *engine.Match, i int, c engine.Command) bool {
 			if d < 10 && d > 0 {
 				dx /= d
 				dy /= d
-				b = engine.Vec{o.X + 10*dx, o.Y + 10*dy}
+				b = engine.Vec{X: o.X + 10*dx, Y: o.Y + 10*dy}
 				dot := v.X*dx + v.Y*dy
 				v.X -= 1.9 * dot * dx
 				v.Y -= 1.9 * dot * dy

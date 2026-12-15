@@ -8,12 +8,12 @@ import (
 )
 
 func setupCarrom(m *engine.Match) {
-	t := &physics.Table{Balls: []physics.Disc{{300, 510, false}, {300, 300, false}}}
+	t := &physics.Table{Balls: []physics.Disc{{X: 300, Y: 510, Down: false}, {X: 300, Y: 300, Down: false}}}
 	for ring := 1; ring <= 2; ring++ {
 		for i := 0; i < 6*ring; i++ {
 			angle := float64(i) * math.Pi / float64(3*ring)
 			radius := float64(ring) * 33
-			t.Balls = append(t.Balls, physics.Disc{300 + radius*math.Cos(angle), 300 + radius*math.Sin(angle), false})
+			t.Balls = append(t.Balls, physics.Disc{X: 300 + radius*math.Cos(angle), Y: 300 + radius*math.Sin(angle), Down: false})
 		}
 	}
 	m.Table = t

@@ -51,11 +51,11 @@ func tick(m *engine.Match) {
 	}
 }
 func serve(a *engine.Arena, i int) {
-	a.Players = [2]engine.Vec{{20, 80}, {80, 80}}
+	a.Players = [2]engine.Vec{{X: 20, Y: 80}, {X: 80, Y: 80}}
 	a.Pending = [2]int{20, 80}
 	a.Delay = 24
-	a.Ball = engine.Vec{a.Players[i].X, 65}
-	a.Velocity = engine.Vec{float64(2 - 4*i), -5}
+	a.Ball = engine.Vec{X: a.Players[i].X, Y: 65}
+	a.Velocity = engine.Vec{X: float64(2 - 4*i), Y: -5}
 }
 
 var Game = engine.LiveRules{Rules: engine.Rules{Setup: setup, Play: engine.Ready}, Input: control, Step: tick}
