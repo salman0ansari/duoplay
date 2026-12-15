@@ -11,6 +11,14 @@ import (
 
 func Validate(r *Match) error {
 	switch r.Game {
+	case "blink":
+		if len(r.Line) < 2 || r.Step > 6 {
+			return errors.New("invalid sequence")
+		}
+	case "truth", "typing", "word", "bollywood", "would":
+		if r.Step >= len(r.Private.Deck) {
+			return errors.New("invalid round")
+		}
 	case "sudoku":
 		if len(r.Line) != 81 || len(r.Private.Deck) != 81 {
 			return errors.New("invalid sudoku")
