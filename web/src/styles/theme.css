@@ -124,7 +124,7 @@
     gap: 0;
   }
   body:has(.room) #bubble {
-    right: calc(var(--side-inset) + 135px);
+    right: calc(var(--side-inset) + 90px);
   }
   :root.focus .room {
     width: var(--full-width);
@@ -137,5 +137,45 @@
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+  }
+}
+#board:is(
+  .sudoku,
+  .maze,
+  .chess,
+  .checkers,
+  .crossword,
+  .platform,
+  .tower,
+  .pingpong,
+  .foosball,
+  .football,
+  .blink
+) {
+  aspect-ratio: auto;
+  min-height: 95cqw;
+  overflow: visible;
+}
+#board:is(.pingpong, .foosball, .football) svg {
+  aspect-ratio: 1;
+}
+[data-mode="light"] body:has(.room) header {
+  background: #f8f8ff;
+}
+[data-mode="light"] #log .mine {
+  color: #211933;
+}
+[data-mode="light"] #log .theirs .messageStatus {
+  color: #564d72;
+}
+[data-mode="light"] .home .star {
+  color: white;
+}
+@media (orientation: landscape) and (max-height: 520px) and (min-width: 530px) {
+  #board.sudoku {
+    min-height: 0;
+  }
+  #board.sudoku > div:first-child {
+    width: 70%;
   }
 }

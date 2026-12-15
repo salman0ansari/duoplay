@@ -3,8 +3,6 @@ import { useSession, show } from "../../stores/session";
 import { usePreferences } from "../../stores/preferences";
 import { fullscreen } from "../../hooks/useExperience";
 import { push, addToHome } from "../../services/install";
-import { send } from "../../services/session";
-import { faces } from "../../games/ludo/Controls";
 import css from "./Settings.module.css";
 export function Settings() {
   const r = useSession((s) => s.room),
@@ -97,35 +95,6 @@ export function Settings() {
               <button onClick={() => show("switch")}>Switch games</button>
               <button onClick={() => show("stats")}>Head to head</button>
             </div>
-          </>
-        )}
-        {r?.Game === "ludo" && (
-          <>
-            <small>Avatar</small>
-            <div>
-              {faces.map((f, i) => (
-                <button
-                  key={i}
-                  aria-pressed={r.Avatars[r.You] === i}
-                  onClick={() => send("avatar", i)}
-                >
-                  {f || "Initial"}
-                </button>
-              ))}
-            </div>
-            {r.You === 0 && !r.History.length && !r.Die && (
-              <div>
-                {[-1, 15, 30, 60].map((n) => (
-                  <button
-                    key={n}
-                    aria-pressed={(r.TimerSeconds || 30) === n}
-                    onClick={() => send("timer", n)}
-                  >
-                    {n === -1 ? "No clock" : n + "s"}
-                  </button>
-                ))}
-              </div>
-            )}
           </>
         )}
       </div>

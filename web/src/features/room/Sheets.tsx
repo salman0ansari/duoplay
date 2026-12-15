@@ -76,6 +76,11 @@ export function Sheets() {
       {sheet === "help" && (
         <>
           <h2>How to play</h2>
+          {r && (
+            <button className="primary" onClick={() => show("settings")}>
+              Settings
+            </button>
+          )}
           {!r && (
             <p>
               Pick a game and share the room link or code. Switch games in the

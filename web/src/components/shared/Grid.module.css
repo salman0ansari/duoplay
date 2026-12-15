@@ -1,5 +1,6 @@
 .grid {
   display: grid;
+  flex: none;
   width: 100%;
   aspect-ratio: 1;
   gap: 1px;
