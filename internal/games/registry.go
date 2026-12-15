@@ -7,6 +7,7 @@ import (
 	"duoplay/internal/games/blink"
 	"duoplay/internal/games/blocks"
 	"duoplay/internal/games/bollywood"
+	"duoplay/internal/games/bowling"
 	"duoplay/internal/games/carrom"
 	"duoplay/internal/games/categories"
 	"duoplay/internal/games/chain"
@@ -35,6 +36,7 @@ import (
 	"duoplay/internal/games/mind"
 	"duoplay/internal/games/mines"
 	"duoplay/internal/games/mystery"
+	"duoplay/internal/games/paper"
 	"duoplay/internal/games/penalty"
 	"duoplay/internal/games/pool"
 	"duoplay/internal/games/racing"
@@ -44,6 +46,7 @@ import (
 	"duoplay/internal/games/snakes"
 	"duoplay/internal/games/song"
 	"duoplay/internal/games/sudoku"
+	"duoplay/internal/games/tower"
 	"duoplay/internal/games/truth"
 	"duoplay/internal/games/ttt"
 	"duoplay/internal/games/typing"
@@ -65,6 +68,9 @@ func Has(id string) bool               { return engine.Has(id) }
 func IDs() []string                    { return engine.IDs() }
 func Start(id string, first int) Match { return engine.Start(id, first) }
 func init() {
+	engine.Register("paper", paper.Game)
+	engine.Register("tower", tower.Game)
+	engine.Register("bowling", bowling.Game)
 	engine.Register("bollywood", bollywood.Game)
 	engine.Register("would", would.Game)
 	engine.Register("truth", truth.Game)
