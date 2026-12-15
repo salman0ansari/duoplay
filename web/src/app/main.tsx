@@ -14,3 +14,4 @@ createRoot(document.getElementById("root")!).render(
     <Router />
   </Providers>,
 );
+import "../services/install";
