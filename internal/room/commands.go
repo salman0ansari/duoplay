@@ -1,6 +1,7 @@
-package server
+package room
 
 import (
+	"duoplay/internal/social"
 	"strings"
 	"time"
 )
@@ -87,18 +88,8 @@ func (r *Room) handle(i int, c Command) bool {
 		if text == "" || len([]rune(text)) > 300 {
 			return false
 		}
-		id := uint64(1)
-		if n := len(r.Chat); n > 0 {
-			id = r.Chat[n-1].ID + 1
-		}
-		msg := Message{Player: i, Text: text, ID: id, SentAt: time.Now().UnixMilli()}
-		if original := r.message(c.MessageID); original != nil {
-			msg.Reply = &Quote{original.ID, original.Player, original.Text}
-		}
-		r.Chat = append(r.Chat, msg)
-		if len(r.Chat) > 80 {
-			r.Chat = r.Chat[1:]
-		}
+		var msg Message
+		r.Chat, msg = social.Add(r.Chat, i, text, r.message(c.MessageID), time.Now().UnixMilli())
 		r.persist()
 		r.emit(map[string]any{"Message": msg, "SaveError": r.Unsaved})
 	case "react":

@@ -1,4 +1,4 @@
-package server
+package room
 
 import (
 	"encoding/json"
@@ -98,7 +98,7 @@ func TestPersistenceAndSwitch(t *testing.T) {
 	old, dir := rooms, dataDir
 	defer func() { rooms = old; dataDir = dir }()
 	rooms = map[string]*Room{}
-	if err := loadRooms(t.TempDir()); err != nil {
+	if err := LoadRooms(t.TempDir()); err != nil {
 		t.Fatal(err)
 	}
 	c := Command{Game: "draw", Name: "A", Key: strings.Repeat("x", 40)}
@@ -111,7 +111,7 @@ func TestPersistenceAndSwitch(t *testing.T) {
 	r.handle(0, Command{Action: "stroke", Stroke: Stroke{Width: 5}})
 	r.handle(0, Command{Action: "chat", Text: "hello"})
 	rooms = map[string]*Room{}
-	if err := loadRooms(dataDir); err != nil {
+	if err := LoadRooms(dataDir); err != nil {
 		t.Fatal(err)
 	}
 	p, i, msg := join(c)

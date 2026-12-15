@@ -1,40 +1,15 @@
-package server
+package room
 
 import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
-	"io/fs"
-	"log"
 	"net/http"
-	"os"
-	"time"
 )
-
-func Run(root fs.FS) {
-	dir := os.Getenv("DUOPLAY_DATA")
-	if dir == "" {
-		dir = "duoplay-data"
-	}
-	if err := loadRooms(dir); err != nil {
-		log.Fatal(err)
-	}
-
-	http.HandleFunc("/live", live)
-	http.HandleFunc("/duos", duos)
-	http.Handle("/", http.FileServer(http.FS(root)))
-	port := os.Getenv("PORT")
-	if port == "" {
-		port = "8080"
-	}
-	log.Print("DuoPlay listening on :" + port)
-	server := http.Server{Addr: ":" + port, ReadHeaderTimeout: 5 * time.Second, IdleTimeout: 60 * time.Second}
-	log.Fatal(server.ListenAndServe())
-}
 
 // Recover the mutually paired rooms of this browser, even if its recent list
 // has rolled over. Never send the other player's credential to the client.
-func duos(w http.ResponseWriter, req *http.Request) {
+func Duos(w http.ResponseWriter, req *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("Content-Type", "application/json")
 	var input struct{ Key string }

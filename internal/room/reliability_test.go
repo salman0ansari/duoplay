@@ -1,4 +1,4 @@
-package server
+package room
 
 import (
 	"duoplay/internal/games"
@@ -19,7 +19,7 @@ import (
 func isolatedRooms(t *testing.T) {
 	t.Helper()
 	old, blocked, dir := rooms, unavailable, dataDir
-	if err := loadRooms(t.TempDir()); err != nil {
+	if err := LoadRooms(t.TempDir()); err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { rooms, unavailable, dataDir = old, blocked, dir })
@@ -52,7 +52,7 @@ func TestCreateIDSurvivesLostResponseAndRestart(t *testing.T) {
 	if msg != "" || r != first || i != 0 || len(rooms) != 1 {
 		t.Fatal("lost response duplicated room", msg)
 	}
-	if err := loadRooms(dataDir); err != nil {
+	if err := LoadRooms(dataDir); err != nil {
 		t.Fatal(err)
 	}
 	r, i, msg = join(c)
@@ -84,7 +84,7 @@ func TestPersistentProposalIdentity(t *testing.T) {
 	if second <= first {
 		t.Fatal("proposal ID reused")
 	}
-	if err := loadRooms(dataDir); err != nil {
+	if err := LoadRooms(dataDir); err != nil {
 		t.Fatal(err)
 	}
 	r = rooms[r.Code]
@@ -119,7 +119,7 @@ func TestIsolateBrokenRoomAndRestoreOldSnapshots(t *testing.T) {
 	if err = os.WriteFile(broken, []byte("{"), 0600); err != nil {
 		t.Fatal(err)
 	}
-	if err = loadRooms(dataDir); err != nil {
+	if err = LoadRooms(dataDir); err != nil {
 		t.Fatal(err)
 	}
 	if healthy := rooms[r.Code]; healthy == nil || healthy.Proposal != "draw" || healthy.ProposalID == 0 || healthy.keys != r.keys {
@@ -146,7 +146,7 @@ func TestRecoverUnflushedInkAndIncorrectGuess(t *testing.T) {
 		t.Fatal(err)
 	}
 	// No pointer-up, chat, save or disconnect before restoring the room.
-	if err = loadRooms(dataDir); err != nil {
+	if err = LoadRooms(dataDir); err != nil {
 		t.Fatal(err)
 	}
 	r = rooms[r.Code]
@@ -161,7 +161,7 @@ func TestRecoverUnflushedInkAndIncorrectGuess(t *testing.T) {
 	if err = os.WriteFile(path+".ink", pending, 0600); err != nil {
 		t.Fatal(err)
 	}
-	if err = loadRooms(dataDir); err != nil {
+	if err = LoadRooms(dataDir); err != nil {
 		t.Fatal(err)
 	}
 	r = rooms[r.Code]
@@ -172,7 +172,7 @@ func TestRecoverUnflushedInkAndIncorrectGuess(t *testing.T) {
 	if !r.handle(0, Command{Action: "clear"}) {
 		t.Fatal("clear")
 	}
-	if err = loadRooms(dataDir); err != nil || len(rooms[r.Code].Ink) != 0 {
+	if err = LoadRooms(dataDir); err != nil || len(rooms[r.Code].Ink) != 0 {
 		t.Fatal("cleared ink reappeared", err)
 	}
 }
@@ -207,7 +207,7 @@ func TestLiveReconnectAndAcknowledgements(t *testing.T) {
 	isolatedRooms(t)
 	var handlers sync.WaitGroup
 	mux := http.NewServeMux()
-	mux.HandleFunc("/live", func(w http.ResponseWriter, req *http.Request) { handlers.Add(1); defer handlers.Done(); live(w, req) })
+	mux.HandleFunc("/live", func(w http.ResponseWriter, req *http.Request) { handlers.Add(1); defer handlers.Done(); Live(w, req) })
 	server := httptest.NewServer(mux)
 	var sockets []*websocket.Conn
 	t.Cleanup(func() {
@@ -288,7 +288,7 @@ func TestEveryGameResumesOpeningPosition(t *testing.T) {
 		t.Run(id, func(t *testing.T) {
 			isolatedRooms(t)
 			r := pair(t, id)
-			if err := loadRooms(dataDir); err != nil {
+			if err := LoadRooms(dataDir); err != nil {
 				t.Fatal(err)
 			}
 			reopened := rooms[r.Code]
@@ -344,7 +344,7 @@ func TestRoomIsolationAndSaveFailureWarning(t *testing.T) {
 	}
 	dataDir = valid
 	a.persist()
-	if err := loadRooms(dataDir); err != nil || a.Unsaved || rooms[a.Code].Private.Choices[0] != "Chai" {
+	if err := LoadRooms(dataDir); err != nil || a.Unsaved || rooms[a.Code].Private.Choices[0] != "Chai" {
 		t.Fatal("recovery failed", err)
 	}
 }
