@@ -1,27 +1,17 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import { motion } from "framer-motion";
 import useSound from "use-sound";
-import {
-  entry,
-  loadDuos,
-  icon,
-  cover,
-  games,
-  featured,
-  randomGame,
-} from "../../services/session";
+import { entry } from "../../stores/session";
+import { icon as icons } from "../../components/ui/icons";
+import { rooms } from "../../utils/history";
+import { PairedRooms } from "../pairing/PairedRooms";
+import { cover, games, featured, randomGame } from "../../games/library";
 import { groups } from "../../games/registry";
 import type { Meta } from "../../games/types";
 import css from "./Lobby.module.css";
 import click from "./click";
 
 const catalog: Record<string, Meta> = games;
-const icons = (id: string) => (
-  <span
-    style={{ display: "contents" }}
-    dangerouslySetInnerHTML={{ __html: icon(id) }}
-  />
-);
 const categories: Record<string, string> = { ...groups };
 for (const [name, ids] of Object.entries({
   Board: "ludo snakes connect dots ttt reversi",
@@ -34,10 +24,6 @@ for (const [name, ids] of Object.entries({
   for (const id of ids.split(" ")) categories[id] = name;
 type Saved = { game: string; names: string; code: string };
 export default function Lobby() {
-  const paired = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    loadDuos(paired.current);
-  }, []);
   const [play] = useSound(click, { volume: 0.3 });
   const [filter, setFilter] = useState("All");
   const [query, setQuery] = useState("");
@@ -45,7 +31,7 @@ export default function Lobby() {
     JSON.parse(localStorage.duoFavorites || "[]"),
   );
   const [history, setHistory] = useState(false);
-  const saved: Saved[] = JSON.parse(localStorage.duoRooms || "[]").filter(
+  const saved: Saved[] = rooms().filter(
     (x: Saved) =>
       Object.hasOwn(catalog, x.game) && /^[A-Z2-7]{8}$/.test(x.code),
   );
@@ -66,7 +52,12 @@ export default function Lobby() {
     const g = catalog[id],
       fav = favorites.includes(id);
     return (
-      <motion.div key={id} className={css.tile} whileTap={{ scale: 0.985 }}>
+      <motion.div
+        key={id}
+        className={css.tile}
+        whileTap={{ scale: 0.985 }}
+        whileHover={{ y: -4 }}
+      >
         <button
           className={"card " + id}
           data-id={id}
@@ -120,10 +111,7 @@ export default function Lobby() {
           <p>{Object.keys(catalog).length} games. Just the two of you.</p>
         </div>
         <div className="actions">
-          <button
-            id="random"
-            onClick={() => choose(randomGame(catalog, undefined))}
-          >
+          <button id="random" onClick={() => choose(randomGame())}>
             {icons("random")}Surprise me
           </button>
           <button className="join" onClick={() => entry(undefined, "")}>
@@ -131,7 +119,7 @@ export default function Lobby() {
           </button>
         </div>
       </div>
-      <div id="duos" ref={paired} />
+      <PairedRooms />
       {saved
         .slice(0, history ? saved.length : 1)
         .map(({ code, game, names }, i) => (
