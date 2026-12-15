@@ -1,0 +1,24 @@
+name: DuoPlay tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - run: make test
+      - run: go vet ./internal/...
+      - working-directory: web
+        run: |
+          bunx playwright install --with-deps chromium
+          bunx playwright test

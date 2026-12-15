@@ -1,5 +1,5 @@
-import { moreGames, renderMoreGame, moreProgress } from "./more-games.js";
-import { arcade, playArcade } from "./arcade.js";
+import { moreGames, renderMoreGame, moreProgress } from "./classic/index.js";
+import { arcade, playArcade } from "./arcade/index.js";
 export const additions = {
   ...arcade,
   draw: {
