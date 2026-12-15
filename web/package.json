@@ -6,7 +6,9 @@
     "build": "tsc --noEmit && vite build",
     "dev": "vite",
     "test": "vitest run src",
-    "lint": "eslint src"
+    "lint": "eslint src",
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build"
   },
   "dependencies": {
     "@react-three/drei": "10",
