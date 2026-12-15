@@ -13,6 +13,8 @@ jobs:
       - uses: actions/setup-go@v6
         with:
           go-version-file: go.mod
+      - name: Verify the Go-only Noust build from a fresh checkout
+        run: go build -trimpath -buildvcs=false -o bin/play-hisalman-in .
       - uses: actions/setup-node@v6
         with:
           node-version: 24
@@ -20,6 +22,13 @@ jobs:
         with:
           bun-version: 1.4.5
       - run: make test
+      - name: Check that the committed browser bundle is current
+        run: |
+          if [ -n "$(git status --porcelain --untracked-files=all -- web/dist)" ]; then
+            echo "::error::Run make web and commit the updated web/dist directory."
+            git status --short -- web/dist
+            exit 1
+          fi
       - run: go vet ./internal/...
       - working-directory: web
         run: |

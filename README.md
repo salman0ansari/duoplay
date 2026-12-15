@@ -87,10 +87,10 @@ Outside Ludo, **Stats** shows wins and draws across completed games for your two
 
 ## Build
 
-Install Go 1.27.5+, Node.js 22.12+ and Bun. Build the web assets before compiling Go. Only the resulting binary is needed on the server.
+Go 1.27.5+ can build directly from a fresh checkout. The repository includes the production React bundle in `web/dist` so Noust can embed the frontend with its standard Go builder. Only the resulting binary is needed on the server.
 
 ```sh
-make build
+go build -trimpath -buildvcs=false -o duoplay .
 ./duoplay
 ```
 
@@ -131,6 +131,8 @@ For other proxies, preserve the original Host header and enable WebSocket upgrad
 > Anyone who can reach the lobby can create a room. The first guest with the invite claims the second seat. For a site limited to two people, enable authentication at the reverse proxy before sharing the URL.
 
 ## Development
+
+For frontend changes, install Node.js 22.12+ and Bun. Run `make web` and commit the regenerated `web/dist` alongside your source changes. CI checks the bundle against a fresh Vite build.
 
 Run the binary on port 8080 and use `cd web && bun run dev` for Vite with live updates. It proxies the room endpoints to Go. Use `make build` to refresh the embedded client.
 
