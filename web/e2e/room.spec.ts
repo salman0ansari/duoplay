@@ -84,3 +84,46 @@ test("two seats can open all 54 games in one room", async ({
   expect(errors).toEqual([]);
   await b.close();
 });
+
+test("a chess move reaches both seats and survives a reload", async ({
+  page: a,
+  browser,
+}) => {
+  const b = await browser.newPage();
+  await a.goto("/");
+  await a.click("[data-id=chess]");
+  await a.fill("[name=nick]", "White");
+  await a.click("dialog form button");
+  await a.waitForSelector("#board [aria-label=e2]");
+  await b.goto(a.url());
+  await b.fill("[name=nick]", "Black");
+  await b.click("dialog form button");
+  await b.waitForSelector("#board [aria-label=e2]");
+  await expect(a.locator(".players")).toContainText("Black");
+  const first = (await a.locator("#board [aria-label=e2]").isEnabled()) ? a : b;
+  await first.click("#board [aria-label=e2]");
+  await first.click("#board [aria-label=e4]");
+  for (const p of [a, b])
+    await expect(p.locator("#board [aria-label=e4]")).toHaveText("♟");
+  await a.reload();
+  await expect(a.locator("#board [aria-label=e4]")).toHaveText("♟");
+  await b.close();
+});
+test("theme persists and the installed lobby opens offline", async ({
+  page,
+  context,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Settings" }).click();
+  await page.getByRole("button", { name: "light", exact: true }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-mode", "light");
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.locator(".card")).toHaveCount(54);
+  await expect(page.locator("html")).toHaveAttribute("data-mode", "light");
+  await context.setOffline(false);
+});
