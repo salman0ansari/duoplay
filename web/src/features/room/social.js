@@ -1,4 +1,4 @@
-import { esc } from "./games.js";
+import { esc } from "../../games/catalog.js";
 const $ = (s) => document.querySelector(s);
 export const randomGame = (games, current) => {
   const ids = Object.keys(games).filter((k) => k !== current);
@@ -22,7 +22,7 @@ export function switcher(r, games, modal, send, random = false) {
       .filter(([id]) => id !== r.Game)
       .map(
         ([id, g]) =>
-          `<button data-game="${id}"><img src="${g.art || id + ".webp"}" alt="">${g.title}</button>`,
+          `<button data-game="${id}"><img src="${g.art || "assets/covers/" + id + ".webp"}" alt="">${g.title}</button>`,
       )
       .join("")}</div><button class="primary" id="lucky">Surprise me</button>`,
   );
@@ -40,14 +40,16 @@ export function stats(r, games, modal) {
     `<h2>Head to head</h2><p>All time · ${wins(0) + wins(1) + draws} competitive games</p><div class="record"><div>${esc(r.Names[0])}<strong>${wins(0)}</strong></div><small>${draws} draws</small><div>${esc(r.Names[1] || "Partner")}<strong>${wins(1)}</strong></div></div><table><thead><tr><th>Game</th><th>Red</th><th>Draw</th><th>Blue</th></tr></thead><tbody>${Object.entries(
       games,
     )
-      .filter(([id]) => id !== "mind" && id !== "escape")
+      .filter(
+        ([id]) => !["mind", "escape", "city", "jigsaw", "mystery"].includes(id),
+      )
       .map(([id, g]) => {
         const v = r.Totals[id];
         return `<tr><td>${g.title}</td><td>${v?.Wins[0] || 0}</td><td>${v?.Draws || 0}</td><td>${v?.Wins[1] || 0}</td></tr>`;
       })
       .join(
         "",
-      )}</tbody></table><p>Escapes together · ${r.Totals.escape?.Together || 0}</p><p>Same Mind · ${together?.Together || 0} / ${(together?.Matches || 0) * 6} in sync</p><small>Completed games on these two browser profiles.</small>`,
+      )}</tbody></table><p>Cities built · ${r.Totals.city?.Together || 0} · Puzzles · ${r.Totals.jigsaw?.Together || 0} · Cases · ${r.Totals.mystery?.Together || 0}</p><p>Escapes together · ${r.Totals.escape?.Together || 0}</p><p>Same Mind · ${together?.Together || 0} / ${(together?.Matches || 0) * 6} in sync</p><small>Completed games on these two browser profiles.</small>`,
   );
 }
 let previewTimer, partnerTimer;

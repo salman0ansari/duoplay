@@ -5,7 +5,7 @@
   </picture>
 </p>
 
-<h3 align="center">Nineteen games. One room for two.</h3>
+<h3 align="center">34 games. One room for two.</h3>
 <p align="center">Send one invite, play a few rounds and pick up where you left off.</p>
 
 <p align="center">
@@ -24,7 +24,7 @@
 
 ## Play
 
-1. Open DuoPlay on a phone or computer. **Ludo** and **Snakes & Ladders** are featured at the top. Choose any title under **More games**, or tap **Surprise me**.
+1. Open DuoPlay on a phone or computer. **Ludo** and **Snakes & Ladders** are featured at the top. Search by name, filter by category or star favourites on this browser. **Surprise me** picks a random game.
 2. Enter a name and send the link or eight-character room code to your partner.
 3. In games other than Ludo, use **Switch** to suggest a new game, or **Random** to draw one. Once your partner accepts, the new game opens for both of you. The invite and chat stay the same.
 
@@ -67,14 +67,30 @@ Outside Ludo, **Stats** shows wins and draws across completed games for your two
 | ❌ Tic-Tac-Toe | Place X or O and complete a line of three before your partner. |
 | ◐ Reversi | Trap and flip discs on a 6×6 board. Most discs wins. |
 | ✊ Rock Paper Scissors | Pick in secret. First to three wins, or most wins after five rounds. |
+| 🏏 Gully Cricket | Pick 1–6 in secret. A match means out. Chase the first innings in six balls. |
+| 🏎️ Mini Racing | Dodge barriers and collect boosts across three lanes. First to 1,000 m wins. |
+| ⛳ Mini Golf | Aim and putt around bumpers on three holes. Earn more points for fewer strokes. |
+| 🎴 Color Clash | Match colours or symbols, stack draw penalties and empty your hand. |
+| 🏸 Badminton | Move under the shuttle for an automatic return. First to five wins. |
+| ⚽ Penalty Shootout | Take five kicks each and predict your partner’s dives. |
+| 🧱 Falling Blocks | Complete rows to add obstacles to the other field. |
+| 🔎 Murder Mystery | Inspect clues together and identify the suspect. |
+| 🏙️ City Builder | Balance shops, power, housing and parks across 25 lots. |
+| 🧩 Jigsaw | Swap picture tiles together. Optionally share a photo before the first move. |
+| 🎯 Archery Arcade | Tap the moving target for 45 seconds. |
+| 🐍 Snake Duel | Steer around walls and trails while collecting fruit. |
+| 💎 Minesweeper Duel | Race to uncover safe cells. Each mine costs three points. |
+| ✍️ Name Place Animal Thing | Enter four words per letter. The server checks initials and duplicates. Players judge category fit. |
+| 🎭 Dumb Charades | Act out six films in person or with optional video. |
+
+**Photos and video.** Jigsaw crops and compresses a chosen photo locally, then saves it in the current room snapshot. Anyone in the room can see it. Camera play requires HTTPS or localhost. Direct video uses WebRTC with Google STUN and no microphone. If direct video fails, disconnect and have both players select server relay before reconnecting. Relay forwards low-resolution JPEG frames through the room server at up to five frames per second. DuoPlay excludes these frames and signaling from snapshots and chat.
 
 ## Build
 
-Install Go 1.27.5 or newer. The binary includes the UI, font and game artwork.
+Install Go 1.27.5+, Node.js 22.12+ and Bun. Build the web assets before compiling Go. Only the resulting binary is needed on the server.
 
 ```sh
-go test ./...
-CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o duoplay .
+make build
 ./duoplay
 ```
 
@@ -116,15 +132,29 @@ For other proxies, preserve the original Host header and enable WebSocket upgrad
 
 ## Development
 
+Run the binary on port 8080 and use `cd web && bun run dev` for Vite with live updates. It proxies the room endpoints to Go. Use `make build` to refresh the embedded client.
+
 ```sh
-gofmt -w *.go internal/brand/main.go
-npx prettier --write "web/*.{js,css,html}"
-go vet ./...
-go test -race ./...
+make test
+go vet ./internal/...
+gofmt -w main.go internal
+cd web
+bun run prettier --write src e2e index.html
+bunx playwright install chromium
+bunx playwright test
 ```
 
-- **Game logic** lives in `game.go`, `games.go` and `decks.go`. The server checks turns and decides results.
-- **Rooms** use `main.go` for WebSockets and `storage.go` for snapshots and head-to-head totals.
-- **Browser UI** lives in `web/`. Rebuild after edits. Node is only needed for the Prettier command above.
-- **Artwork** is pre-rendered. The Blender source is in `art/covers.py`. Run `go run ./internal/brand` to regenerate both README wordmarks. The in-game logo is separate.
-- **Typeface** is Outfit, included under the [SIL Open Font License](web/OFL.txt).
+The Playwright test starts a disposable server on port 8112. It uses two independent browser contexts and a simulated camera. Run `make build` first.
+
+| Location | Responsibility |
+| --- | --- |
+| `main.go` | Embed the Vite build and start the HTTP server. |
+| `internal/server` | Authenticate seats, coordinate rooms and clocks, transport updates and save snapshots. |
+| `internal/games` | Register rules in `match.go`, validate saved state and resolve moves. The server advances live games at 20 Hz. |
+| `web/src/features` | React lobby, room shell, pairing controls and chat. |
+| `web/src/services` and `stores` | WebSocket lifecycle and Zustand session updates. |
+| `web/src/games` | Game views and metadata. The original boards use DOM adapters. Ludo retains its board, pawns and control logic. |
+
+The lobby uses Framer Motion and use-sound. Mini Racing loads PixiJS, Badminton loads Phaser and Snake Duel loads Kaboom. These three games have Canvas fallbacks. Kaboom is unmaintained and isolated in its own renderer. Mini Golf loads React Three Fiber, Drei and Rapier for the course. Go computes the scored shot trajectory. On devices without WebGL 2 the SVG overlay can render the whole course.
+
+Artwork sources live in `art/covers.py`. Run `go run ./internal/brand` to regenerate the README wordmarks. Outfit is bundled under the [SIL Open Font License](web/src/assets/OFL.txt).
