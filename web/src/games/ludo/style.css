@@ -211,15 +211,6 @@
   }
 }
 
-.lastMove {
-  pointer-events: none;
-  outline: 0.55cqw dashed var(--color);
-  outline-offset: 0.2cqw;
-  border-radius: 35%;
-  z-index: 1;
-  background: #ffdc5f70;
-}
-
 .victory {
   position: absolute;
   inset: 33% 6%;
@@ -317,11 +308,6 @@
 /* Destination labels can span more than one cell without resizing the track. */
 .ludoBoard {
   grid-template: repeat(15, minmax(0, 1fr)) / repeat(15, minmax(0, 1fr));
-}
-.lastMove {
-  background: none;
-  outline-color: #361a5c;
-  outline-width: 0.4cqw;
 }
 .room:has(.ludoBoard) .player {
   min-width: 0;

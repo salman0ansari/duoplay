@@ -7,7 +7,6 @@ function at([x, y]: number[]) {
 }
 export default function Ludo(props: Props) {
   const { r, active, mine } = props,
-    last = [...r.History].reverse().find((h) => h.Pawn >= 0),
     targets = new Map<number, number[]>();
   if (active && mine && !r.PauseVotes.every(Boolean))
     for (const i of r.Legal) {
@@ -57,14 +56,6 @@ export default function Ludo(props: Props) {
         </div>
       ))}
       <Pawns {...props} />
-      {last && (
-        <span
-          className={"lastMove p" + last.Player}
-          style={at(
-            pos(last.Player, last.Pieces[last.Player][last.Pawn], last.Pawn),
-          )}
-        />
-      )}
       {[...targets].map(([d, ids]) => {
         const capture =
           unsafe(d) &&
@@ -85,7 +76,6 @@ export default function Ludo(props: Props) {
             }
           >
             {ids.join("·")}
-            {capture ? " ⚡" : ""}
           </span>
         );
       })}
