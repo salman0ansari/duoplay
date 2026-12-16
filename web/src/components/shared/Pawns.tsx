@@ -31,8 +31,12 @@ function Pawn({
     pin = useRef<HTMLSpanElement>(null);
   const [spark, setSpark] = useState<number[]>([]);
   const cols = Math.ceil(Math.sqrt(n)),
-    dx = ((j % cols) - (cols - 1) / 2) / cols,
-    dy = (Math.floor(j / cols) - (Math.ceil(n / cols) - 1) / 2) / cols;
+    // Ludo pins overlap instead of shrinking to fit. Seat one sees the board
+    // turned around, so flip the order to keep the front row in front.
+    gap = ludo ? [0, 0.5, 0.36][cols - 1] * (r.You ? 1 : -1) : 1 / cols,
+    scale = ludo ? [1, 0.85, 0.7][cols - 1] : 1 / cols,
+    dx = ((j % cols) - (cols - 1) / 2) * gap,
+    dy = (Math.floor(j / cols) - (Math.ceil(n / cols) - 1) / 2) * gap;
   useLayoutEffect(() => {
     const b = ref.current!;
     function burst(x: number, y: number, delay: number, count: number) {
@@ -148,7 +152,7 @@ function Pawn({
         style={{
           left: (100 * (x + 0.5 + dx)) / size + "%",
           top: (100 * (y + 0.5 + dy)) / size + "%",
-          width: (v < 0 ? 108 : 87) / size / cols + "%",
+          width: ((v < 0 ? 108 : 87) * scale) / size + "%",
           fontSize: move ? (v < 0 ? 4.4 : 3.2) / cols + "cqw" : undefined,
         }}
         onClick={move}
