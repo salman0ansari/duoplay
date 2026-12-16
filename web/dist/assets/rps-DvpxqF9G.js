@@ -1,0 +1,1 @@
+import{j as s}from"./runtime-BWhFQKn8.js";import{Q as r}from"./Question-BqVVGz14.js";import"./Answer-CCxvqoyY.js";import"./index--u3FsamA.js";function a(o){return s.jsx(r,{...o,label:"Rock · Paper · Scissors",options:["Rock","Paper","Scissors"]})}export{a as default};

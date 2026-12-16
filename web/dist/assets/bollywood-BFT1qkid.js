@@ -1,0 +1,1 @@
+import{j as r}from"./runtime-BWhFQKn8.js";import{Q as t}from"./Question-BqVVGz14.js";import"./Answer-CCxvqoyY.js";import"./index--u3FsamA.js";function a(o){return r.jsx(t,{...o,label:"Bollywood Trivia"})}export{a as default};

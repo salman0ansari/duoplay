@@ -7,6 +7,7 @@ import { show } from "../../stores/session";
 import { icon } from "../../components/ui/icons";
 import { Skeleton } from "../../components/ui/Skeleton";
 import { Dice, Pause, useTurn } from "../../games/ludo/Controls";
+import { Summary } from "../../games/ludo/Summary";
 import { Chat, reactions } from "../chat/Chat";
 const styles: Record<string, string> = {
   snakes: "snakeBoard",
@@ -190,6 +191,7 @@ export default function Room({ r, busy }: { r: State; busy: boolean }) {
             </>
           )}
         </div>
+        {ludo && r.Winner >= 0 && <Summary r={r} />}
         {ludo && (
           <div className="quick">
             {reactions.map((v) => (
