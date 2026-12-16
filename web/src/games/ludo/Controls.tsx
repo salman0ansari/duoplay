@@ -160,34 +160,15 @@ export function Dice({ r, board }: DiceProps) {
     ludo = r.Game === "ludo",
     choice = ludo && r.Legal.length > 0;
   if (ludo && r.PauseVotes.every(Boolean)) return <>Game paused</>;
-  if (mine && choice)
-    return (
-      <>
-        <div>
-          <strong>
-            <Cube r={r} board={board} />
-          </strong>
-          <small>Numbers show targets</small>
-        </div>
-        <div className={"moves p" + r.You}>
-          {r.Legal.map((i) => (
-            <button
-              key={i}
-              data-move={i}
-              aria-label={"Move pawn " + (i + 1) + " by " + r.Die}
-              onClick={() => send("move", i)}
-            >
-              {i + 1}
-            </button>
-          ))}
-        </div>
-      </>
-    );
   return (
     <>
       <div>
         <strong>{mine ? "Your turn" : "Partner’s turn"}</strong>
-        <small>{r.Note || (mine ? "Tap to roll" : "Waiting for a move")}</small>
+        <small>
+          {mine && choice
+            ? "Tap a pawn to move"
+            : r.Note || (mine ? "Tap to roll" : "Waiting for a move")}
+        </small>
       </div>
       <button
         className="primary"

@@ -280,9 +280,6 @@
 .roomtitle h2 + #pause {
   margin-left: auto;
 }
-.panel:has(.moves) strong {
-  overflow: visible;
-}
 .target.capture {
   background: #7e2440;
   border-color: #ffe591;

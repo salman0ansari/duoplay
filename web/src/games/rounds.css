@@ -281,22 +281,6 @@ body:has(.room) header {
 .panel .primary {
   flex-shrink: 0;
 }
-.panel .moves {
-  display: flex;
-  align-items: center;
-  flex-shrink: 0;
-  gap: 4px;
-}
-.moves button {
-  width: 44px;
-  height: 44px;
-  border-radius: 15px;
-  background: color-mix(in srgb, var(--color) 68%, #131025);
-  border: 1px solid #fff4;
-  color: white;
-  font-size: 18px;
-  font-weight: 700;
-}
 #proposal:empty,
 #proposal:not(:empty) + .roomactions {
   display: none;
@@ -1015,13 +999,6 @@ canvas.drawing {
     min-height: 44px;
     padding: 6px;
   }
-  .panel .moves {
-    gap: 2px;
-  }
-  .moves button {
-    width: 40px;
-    height: 44px;
-  }
   .roomactions,
   #proposal:not(:empty) {
     margin: 0;
@@ -1077,9 +1054,6 @@ canvas.drawing {
   }
   .roomactions button {
     min-height: 41px;
-  }
-  .room .moves {
-    gap: 3px;
   }
   .room .panel .primary {
     min-height: 47px;
