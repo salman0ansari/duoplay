@@ -100,10 +100,10 @@
   box-shadow: none;
 }
 .rollDice {
-  --die: 58px;
+  --die: clamp(58px, calc(100svh - 98vw - 300px), 96px);
   padding: 0;
   border: 0;
-  border-radius: 14px;
+  border-radius: 22%;
   background: none;
 }
 .rollDice:disabled {
@@ -298,4 +298,35 @@
   font-size: 5.6cqw;
   white-space: normal;
   overflow-wrap: anywhere;
+}
+
+@media (orientation: portrait), (min-height: 521px) {
+  .room:has(.ludoBoard) {
+    width: min(98vw, 760px, calc(100svh - 366px));
+  }
+}
+@media (max-width: 600px) and (orientation: portrait) {
+  .room:has(.ludoBoard) {
+    width: min(98vw, calc(100svh - 300px));
+  }
+}
+@media (max-width: 600px) and (min-height: 780px) {
+  .room:has(.ludoBoard) .players {
+    margin: 14px 0;
+  }
+  .room:has(.ludoBoard) .player {
+    padding: 11px;
+  }
+  .room .panel:has(.rollDice) {
+    margin-top: 22px;
+  }
+  .quick {
+    gap: 8px;
+    margin-top: 20px;
+  }
+  .quick button {
+    width: 50px;
+    height: 50px;
+    font-size: 26px;
+  }
 }
