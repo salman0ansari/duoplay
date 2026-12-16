@@ -37,7 +37,7 @@ func (r *Room) record() {
 	result.Matches++
 	switch {
 	case r.Game == "city" && r.Note == "Out of land":
-	case r.Game == "escape" || r.Game == "city" || r.Game == "jigsaw" || r.Game == "mystery":
+	case r.Game == "platform" || r.Game == "truth" || r.Game == "would" || r.Game == "maze" || r.Game == "sudoku" || r.Game == "crossword" || r.Game == "escape" || r.Game == "city" || r.Game == "jigsaw" || r.Game == "mystery":
 		result.Together++
 	case r.Game == "mind":
 		result.Together += r.Points[0]

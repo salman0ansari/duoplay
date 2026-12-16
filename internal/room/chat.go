@@ -1,5 +1,6 @@
 package room
 
+import "time"
 import (
 	"encoding/json"
 )
@@ -27,4 +28,22 @@ func (r *Room) chatUpdate(msg *Message) {
 			}
 		}
 	}
+}
+
+var notifications *social.Notifications
+
+func EnablePush() (string, error) {
+	n, err := social.Setup(database.DB)
+	if err != nil {
+		return "", err
+	}
+	notifications = n
+	return n.Public, nil
+}
+func (r *Room) notifyOffline(i int) {
+	if notifications == nil || r.Online[i] || r.keys[i] == "" || time.Since(r.lastPush[i]) < time.Minute {
+		return
+	}
+	r.lastPush[i] = time.Now()
+	go notifications.Notify(r.keys[i], r.Code)
 }

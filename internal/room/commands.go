@@ -92,6 +92,7 @@ func (r *Room) handle(i int, c Command) bool {
 		r.Chat, msg = social.Add(r.Chat, i, text, r.message(c.MessageID), time.Now().UnixMilli())
 		r.persist()
 		r.emit(map[string]any{"Message": msg, "SaveError": r.Unsaved})
+		r.notifyOffline(1 - i)
 	case "react":
 		switch text {
 		case "❤️", "😂", "🔥", "👏", "😮", "😘":

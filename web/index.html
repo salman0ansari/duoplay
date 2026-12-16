@@ -7,28 +7,13 @@
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
     <meta name="theme-color" content="#100f21" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
     <title>DuoPlay · Games for two</title>
-    <link rel="stylesheet" href="/src/app/base.css" />
-    <link rel="stylesheet" href="/src/games/rounds.css" />
-    <link rel="stylesheet" href="/src/games/classic/style.css" />
-    <link rel="stylesheet" href="/src/games/ludo/style.css" />
-    <link rel="stylesheet" href="/src/games/arcade/style.css" />
     <link rel="icon" href="assets/logo.svg" />
     <script type="module" src="/src/app/main.tsx"></script>
   </head>
   <body>
-    <header>
-      <a href="/"><img src="assets/logo.svg" width="41" alt="" />DuoPlay</a>
-      <nav>
-        <button id="sound" aria-label="Toggle sound"></button
-        ><button id="help" aria-label="How to play"></button>
-      </nav>
-    </header>
     <div id="root"></div>
-    <dialog>
-      <button id="close" aria-label="Close">×</button>
-      <section></section>
-    </dialog>
-    <div id="toast" role="status"></div>
   </body>
 </html>

@@ -11,6 +11,38 @@ import (
 
 func Validate(r *Match) error {
 	switch r.Game {
+	case "paper", "tower":
+		if len(r.Line) == 0 {
+			return errors.New("missing position")
+		}
+	case "blink":
+		if len(r.Line) < 2 || r.Step > 6 {
+			return errors.New("invalid sequence")
+		}
+	case "truth", "typing", "word", "bollywood", "would":
+		if r.Step >= len(r.Private.Deck) {
+			return errors.New("invalid round")
+		}
+	case "sudoku":
+		if len(r.Line) != 81 || len(r.Private.Deck) != 81 {
+			return errors.New("invalid sudoku")
+		}
+	case "crossword":
+		if len(r.Options) == 0 || len(r.Line) != len(r.Options)*len(r.Options) || len(r.Private.Answer) != len(r.Line) {
+			return errors.New("invalid crossword")
+		}
+	case "maze":
+		if len(r.Line) != 121 {
+			return errors.New("invalid maze")
+		}
+	case "checkers":
+		if len(r.Line) != 64 {
+			return errors.New("invalid checkers board")
+		}
+	case "dominoes":
+		if r.Cards == nil {
+			return errors.New("missing tiles")
+		}
 	case "categories":
 		if len(r.Private.Deck) != 5 || r.Step >= 5 {
 			return errors.New("invalid letters")
@@ -43,7 +75,7 @@ func Validate(r *Match) error {
 		if len(r.Private.Deck) != 6 || r.Step > 5 {
 			return errors.New("invalid movies")
 		}
-	case "racing", "archery", "badminton", "snake", "blocks":
+	case "pingpong", "foosball", "football", "platform", "racing", "archery", "badminton", "snake", "blocks":
 		if r.Live == nil {
 			return errors.New("missing arena")
 		}
