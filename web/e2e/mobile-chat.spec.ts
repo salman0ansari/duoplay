@@ -13,7 +13,7 @@ async function join(a: Page, b: Page) {
   await a.tap("dialog form button");
   await a.waitForSelector("#board.ludoBoard");
   await b.goto(a.url());
-  await b.fill("[name=nick]", "Two");
+  await b.fill("[name=nick]", "LongPlayerNameHere");
   await b.click("dialog form button");
   await Promise.all([a.waitForSelector("#pause"), b.waitForSelector("#pause")]);
 }
@@ -70,6 +70,11 @@ test("mobile chat keeps drafts and its composer in the visible viewport", async 
   ]) {
     await a.setViewportSize({ width, height });
     await expect(input).toBeInViewport({ ratio: 1 });
+    await expect
+      .poll(() =>
+        a.locator("#chat").evaluate((el) => el.scrollWidth - el.clientWidth),
+      )
+      .toBe(0);
     await expect(a.locator(".sendMessage")).toBeInViewport({ ratio: 1 });
   }
   await a.touchscreen.tap(340, 75);

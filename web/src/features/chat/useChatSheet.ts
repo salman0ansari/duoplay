@@ -20,6 +20,12 @@ export function useChatSheet(open: boolean, close: () => void) {
       layer.classList.toggle("compact", layer.clientHeight < 510);
       layer.classList.toggle("short", layer.clientHeight < 270);
     }
+    // Suppress the browser's fling gesture only on the drag handle.
+    const handle = sheet.current!.querySelector(".sheetHandle")!;
+    function dragging(event: Event) {
+      if (event.cancelable) event.preventDefault();
+    }
+    handle.addEventListener("touchmove", dragging, { passive: false });
     layer.showModal();
     fit();
     view?.addEventListener("resize", fit);
@@ -29,6 +35,7 @@ export function useChatSheet(open: boolean, close: () => void) {
       view?.removeEventListener("resize", fit);
       view?.removeEventListener("scroll", fit);
       window.removeEventListener("resize", fit);
+      handle.removeEventListener("touchmove", dragging);
       layer.close();
     };
   }, [open]);
