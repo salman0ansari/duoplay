@@ -28,14 +28,14 @@
 2. Enter a name and send the link or eight-character room code to your partner.
 3. In games other than Ludo, use **Switch** to suggest a new game, or **Random** to draw one. Once your partner accepts, the new game opens for both of you. The invite and chat stay the same.
 
-**Pair once.** In any two-player room open chat and choose **Pair up**. Your partner accepts in their chat. The lobby then offers **Play** to rejoin or **Choose game** to suggest another game. The server remembers this room for both browser profiles across restarts. Either player can unpair from chat. Unpairing removes the shortcut and keeps room access and chat intact. Clearing browser data loses your seat key.
+**Pair once.** In any two-player room open chat and choose **… → Pair up**. Your partner accepts in their chat. The lobby then offers **Play** to rejoin or **Choose game** to suggest another game. The server remembers this room for both browser profiles across restarts. Either player can unpair from chat. Unpairing removes the shortcut and keeps room access and chat intact. Clearing browser data loses your seat key.
 
-Tap the speech bubble to chat. Use the emoji buttons below the Ludo board for quick reactions. While chat is closed, dots show when your partner is typing and incoming messages briefly appear at the top. Tap outside chat once to dismiss it safely, then tap again to play. Only a typing signal is shared before you send a message.
+Tap the speech bubble to chat. On a phone, tap or drag the handle up for fullscreen. Swipe down to shrink or dismiss the sheet. Closing chat keeps your draft. Scroll up to read earlier messages and use the down arrow to catch up. Tap the smiley or use the emoji buttons below the Ludo board for quick reactions. While chat is closed, dots show when your partner is typing and incoming messages briefly appear at the top. Tap outside chat once to dismiss it safely, then tap again to play. Only a typing signal is shared before you send a message.
 
 - **Chat** shows the local time beside each message. One tick means the server accepted the message, two mean a partner browser acknowledged delivery, and two blue ticks mean the conversation was visible at the latest message. The unread badge counts messages in the retained history.
 - **Reply** by swiping right on a message or using the arrow shown on hover or keyboard focus. Tap the quote to find the original in recent messages.
 - **Ludo** turns have no time limit. Both players must agree to pause and either can resume.
-- **Board controls.** Movable pawns glow. Tap a pawn or a stack to move.
+- **Board controls.** Tap the gold ring around the die or the **Tap to roll** prompt. Movable pawns glow. Tap a pawn or a stack to move. If chat is open, **Your turn** takes you back to the board.
 
 Open **Settings** in the lobby or **How to play → Settings** in a room. Choose a theme and accent, enable game music, toggle celebrations and haptics, or enter fullscreen. Swipe horizontally across the lobby to change categories. Swipe down on a mobile sheet to dismiss it.
 
