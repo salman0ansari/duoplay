@@ -206,7 +206,13 @@ export function Dice({ r, busy }: { r: Room; busy: boolean }) {
       >
         <span className="dicePrompt">
           <span>
-            {mine ? "Your turn" : busy ? r.Names[r.Turn] : "Waiting for"}
+            {mine
+              ? "Your turn"
+              : busy
+                ? r.Names[r.Turn]
+                : r.Legal.length
+                  ? "Choosing a pawn"
+                  : "Waiting for a roll"}
           </span>
           <strong>{action}</strong>
         </span>
