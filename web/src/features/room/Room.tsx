@@ -67,6 +67,11 @@ export default function Room({ r, busy }: { r: State; busy: boolean }) {
           ? "Your turn"
           : "Partner’s turn"
         : games[g].title;
+  // Chess keeps its last move in Note, which the board already shows.
+  const note =
+    g === "draw" && r.LastGuess
+      ? "Last guess · " + r.LastGuess
+      : g !== "chess" && r.Note;
   return (
     <>
       <main className={"room" + (ludo ? " arrive" : "")}>
@@ -175,11 +180,7 @@ export default function Room({ r, busy }: { r: State; busy: boolean }) {
             <>
               <div>
                 <strong>{status}</strong>
-                <small>
-                  {g === "draw" && r.LastGuess
-                    ? "Last guess · " + r.LastGuess
-                    : r.Note || games[g].rules}
-                </small>
+                {note && <small>{note}</small>}
               </div>
               {live && !r.Locked[me] && (
                 <button className="primary" onClick={() => send("ready")}>
