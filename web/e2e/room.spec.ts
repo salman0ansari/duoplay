@@ -158,8 +158,24 @@ test("Ludo keeps the original controls, pauses by agreement and resumes", async 
   await expect(a.locator("#pause")).toHaveText("Pause");
   const mover = (await a.locator(".rollDice").isEnabled()) ? a : b;
   await expect(a.locator(".cube")).toHaveAttribute("aria-label", "Die –");
-  await mover.locator(".rollDice").click();
+  const waiting = mover === a ? b : a;
+  await expect(mover.locator(".rollDice")).toContainText("Tap to roll");
+  await expect(mover.locator(".rollArrow")).toBeVisible();
+  await expect(waiting.locator(".rollDice")).toBeDisabled();
+  await expect(waiting.locator(".rollArrow")).toHaveCount(0);
+  await mover.click("#bubble");
+  await mover.click(".chatTurn");
+  await expect(mover.locator("#chat")).toBeHidden();
+  await expect(mover.locator(".rollDice")).toBeEnabled();
+  await mover.locator(".dicePrompt").click();
   await expect(a.locator(".cube")).toHaveAttribute("aria-label", /Die [1-6]/);
+  if ((await a.locator(".cube").getAttribute("aria-label")) === "Die 6") {
+    await expect(mover.locator(".dicePrompt")).toContainText("Choose a pawn");
+    await mover.locator("button.pawn").first().click();
+    await expect(mover.locator(".dicePrompt")).toContainText("Roll again");
+  } else {
+    await expect(waiting.locator(".dicePrompt")).toContainText("Tap to roll");
+  }
   await b.close();
 });
 test("live controls use the negotiated binary format", async ({
