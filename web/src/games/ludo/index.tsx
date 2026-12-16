@@ -7,12 +7,11 @@ function at([x, y]: number[]) {
 }
 export default function Ludo(props: Props) {
   const { r, active, mine } = props,
-    targets = new Map<number, number[]>();
+    targets = new Set<number>();
   if (active && mine && !r.PauseVotes.every(Boolean))
     for (const i of r.Legal) {
-      const v = r.Pieces[r.Turn][i],
-        d = v < 0 ? 0 : v + r.Die;
-      targets.set(d, [...(targets.get(d) ?? []), i + 1]);
+      const v = r.Pieces[r.Turn][i];
+      targets.add(v < 0 ? 0 : v + r.Die);
     }
   return (
     <>
@@ -56,7 +55,7 @@ export default function Ludo(props: Props) {
         </div>
       ))}
       <Pawns {...props} />
-      {[...targets].map(([d, ids]) => {
+      {[...targets].map((d) => {
         const capture =
           unsafe(d) &&
           r.Pieces[1 - r.Turn].some(
@@ -65,18 +64,9 @@ export default function Ludo(props: Props) {
         return (
           <span
             key={d}
-            className={
-              "target upright p" + r.Turn + (capture ? " capture" : "")
-            }
+            className={"target p" + r.Turn + (capture ? " capture" : "")}
             style={at(pos(r.Turn, d))}
-            title={
-              "Landing square for pawn " +
-              ids.join("·") +
-              (capture ? " · Capture" : "")
-            }
-          >
-            {ids.join("·")}
-          </span>
+          />
         );
       })}
       {r.Winner >= 0 && (

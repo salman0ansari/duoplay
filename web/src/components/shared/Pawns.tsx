@@ -153,14 +153,13 @@ function Pawn({
           left: (100 * (x + 0.5 + dx)) / size + "%",
           top: (100 * (y + 0.5 + dy)) / size + "%",
           width: ((v < 0 ? 108 : 87) * scale) / size + "%",
-          fontSize: move ? (v < 0 ? 4.4 : 3.2) / cols + "cqw" : undefined,
         }}
         onClick={move}
         aria-label={move ? "Move pawn " + (i + 1) : undefined}
       >
         {ludo && (
           <span ref={pin} className="piece" aria-hidden="true">
-            <i>{move ? i + 1 : ""}</i>
+            <i />
           </span>
         )}
       </Tag>
