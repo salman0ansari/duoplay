@@ -1,4 +1,4 @@
-import { Fragment, Suspense, useRef } from "react";
+import { Fragment, Suspense } from "react";
 import type { Room as State } from "../../games/types";
 import { games, randomGame, together } from "../../games/library";
 import { views } from "../../games/registry";
@@ -43,7 +43,6 @@ export default function Room({ r, busy }: { r: State; busy: boolean }) {
     active = online && r.Winner < 0,
     mine = r.Turn === me,
     View = views[g]!,
-    board = useRef<HTMLDivElement>(null),
     banner = useTurn(r, busy);
   const live = !!r.Live || g === "hockey";
   const turn =
@@ -109,7 +108,6 @@ export default function Room({ r, busy }: { r: State; busy: boolean }) {
         <div className="playfield">
           <div
             id="board"
-            ref={board}
             className={
               ludo
                 ? "ludoBoard" + (me === 0 ? " rotated" : "")
@@ -172,7 +170,7 @@ export default function Room({ r, busy }: { r: State; busy: boolean }) {
               </button>
             </>
           ) : ludo || g === "snakes" ? (
-            <Dice r={r} board={board} busy={busy} />
+            <Dice r={r} busy={busy} />
           ) : (
             <>
               <div>

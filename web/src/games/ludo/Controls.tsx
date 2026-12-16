@@ -1,10 +1,4 @@
-import {
-  useRef,
-  useEffect,
-  useState,
-  useLayoutEffect,
-  type RefObject,
-} from "react";
+import { useRef, useEffect, useState, useLayoutEffect } from "react";
 import { useSession } from "../../stores/session";
 import { send } from "../../services/session";
 import { buzz, chime } from "../../engine/audio/sound";
@@ -106,14 +100,12 @@ export function useTurn(r: Room, busy: boolean) {
   }, [length, busy]);
   return banner;
 }
-type CubeProps = { r: Room; board: RefObject<HTMLDivElement | null> };
-function Cube({ r, board }: CubeProps) {
+function Cube({ r }: { r: Room }) {
   const el = useRef<HTMLSpanElement>(null),
     prev = useSession((s) => s.prev);
   useLayoutEffect(() => {
     if (
       !el.current ||
-      !board.current ||
       !prev ||
       prev.Round !== r.Round ||
       prev.History.length === r.History.length ||
@@ -122,27 +114,26 @@ function Cube({ r, board }: CubeProps) {
       still()
     )
       return;
-    const rect = board.current.getBoundingClientRect(),
-      end = el.current.getBoundingClientRect();
-    const dx = end.left - rect.left - rect.width * 0.2,
-      dy = end.top - rect.top - rect.height * 0.32;
+    // Tumble in place with two shrinking hops. Sitting half a die behind the
+    // screen keeps the front face at its resting size when the spin ends.
+    const size = el.current.offsetWidth;
     const frames = Array.from({ length: 49 }, (_, j) => {
       const t = j / 48,
-        u = 1 - (1 - t) ** 2,
-        h = Math.abs(Math.sin(3 * Math.PI * t)) * (1 - t) ** 2;
+        u = 1 - (1 - t) ** 3,
+        hop = Math.abs(Math.sin(2 * Math.PI * t)) * (1 - t) * size * 0.45;
       return {
         transform:
-          "translate3d(" +
-          -dx * (1 - u) +
-          "px," +
-          (-dy * (1 - u) - h * rect.width * 0.23) +
-          "px,0) perspective(440px) rotateX(" +
+          "translateY(" +
+          -hop +
+          "px) perspective(" +
+          size * 5 +
+          "px) translateZ(" +
+          -size / 2 +
+          "px) rotateX(" +
           720 * u +
           "deg) rotateY(" +
           360 * u +
-          "deg) scale(" +
-          (1 + h * 0.3) +
-          ")",
+          "deg)",
       };
     });
     el.current.animate(frames, rollTime);
@@ -173,7 +164,7 @@ function Cube({ r, board }: CubeProps) {
     </span>
   );
 }
-export function Dice({ r, board, busy }: CubeProps & { busy: boolean }) {
+export function Dice({ r, busy }: { r: Room; busy: boolean }) {
   const mine = r.Turn === r.You;
   if (r.Game === "ludo") {
     if (r.PauseVotes.every(Boolean)) return <>Game paused</>;
@@ -184,7 +175,7 @@ export function Dice({ r, board, busy }: CubeProps & { busy: boolean }) {
         disabled={busy || !mine || r.Legal.length > 0}
         onClick={() => send("roll")}
       >
-        <Cube r={r} board={board} />
+        <Cube r={r} />
       </button>
     );
   }
@@ -195,7 +186,7 @@ export function Dice({ r, board, busy }: CubeProps & { busy: boolean }) {
         <small>{r.Note || (mine ? "Tap to roll" : "Waiting for a move")}</small>
       </div>
       <button className="primary" disabled={!mine} onClick={() => send("roll")}>
-        <Cube r={r} board={board} />
+        <Cube r={r} />
         {mine ? "Roll dice" : "Rolled " + (r.Die || "–")}
       </button>
     </>
