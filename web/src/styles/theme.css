@@ -1,0 +1,181 @@
+:root {
+  --highlight: #c6abff;
+}
+#random,
+#accept,
+.primary,
+.home button[aria-pressed="true"]:not(.card) {
+  background-color: var(--highlight);
+  color: #191527;
+}
+.home .card:focus-visible {
+  outline: 3px solid var(--highlight);
+}
+.home .art img {
+  transition: transform 0.36s ease;
+}
+.home .card:is(:hover, :focus-visible) .art img {
+  transform: translateY(-4%) rotate(-4deg) scale(1.05);
+}
+.confetti {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 8;
+  overflow: hidden;
+}
+.confetti i {
+  position: absolute;
+  width: 8px;
+  height: 13px;
+}
+:root[data-mode="light"] {
+  color-scheme: light;
+  --line: #23194025;
+  --dim: #564d72;
+}
+[data-mode="light"] body {
+  background:
+    radial-gradient(ellipse at top, #eae3ff, transparent 64%), #f8f8ff;
+  color: #211933;
+}
+[data-mode="light"]
+  :is(
+    .card,
+    .panel,
+    .resume,
+    .duo,
+    dialog:not(#chatLayer),
+    #chat,
+    .player:not(.active),
+    #proposal:not(:empty),
+    input,
+    .selectgame button
+  ) {
+  background: #fff;
+  color: #211933;
+  border-color: #23194021;
+}
+[data-mode="light"] :is(.card, .resume, dialog:not(#chatLayer), #chat) {
+  box-shadow: 0 8px 28px #29126410;
+}
+[data-mode="light"]
+  :is(.card .meta, .intro p, .player small, .panel small, .resume small) {
+  color: #5f5778;
+}
+[data-mode="light"] .home button[aria-label^="Favourite"] {
+  color: white;
+  background: #1915279c;
+}
+[data-mode="light"] #board {
+  --dim: #ded9f4;
+  --line: #ffffff33;
+}
+[data-mode="light"] #log .theirs {
+  background: #eeebfa;
+  color: #211933;
+}
+[data-mode="light"] #log .mine {
+  color: white;
+}
+:root.focus body:has(.room) header a {
+  display: none;
+}
+:root.focus body:has(.room) header {
+  padding: 0;
+  justify-content: end;
+}
+:root.focus .room {
+  width: min(94vw, calc(100dvh - 300px));
+}
+@media (max-width: 600px) {
+  dialog[open]:not(#chatLayer, .stackTray) {
+    margin: auto auto 0;
+    width: 100%;
+    max-width: 100%;
+    border-radius: 26px 26px 0 0;
+    padding-bottom: max(24px, env(safe-area-inset-bottom));
+    max-height: 90dvh;
+    overscroll-behavior: contain;
+    animation: rise 0.23s ease-out;
+  }
+  dialog:not(#chatLayer, .stackTray)::before {
+    content: "";
+    display: block;
+    position: absolute;
+    top: 10px;
+    left: 44%;
+    width: 12%;
+    height: 5px;
+    border-radius: 5px;
+    background: var(--dim);
+    opacity: 0.5;
+  }
+  @keyframes rise {
+    from {
+      transform: translateY(30%);
+      opacity: 0;
+    }
+  }
+}
+@media (orientation: landscape) and (max-height: 520px) and (min-width: 530px) {
+  body:has(.room) header a {
+    font-size: 0;
+    gap: 0;
+  }
+  body:has(.room) #bubble {
+    right: calc(var(--side-inset) + 90px);
+  }
+  :root.focus .room {
+    width: var(--full-width);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *:before,
+  *:after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+#board:is(
+  .sudoku,
+  .maze,
+  .chess,
+  .checkers,
+  .crossword,
+  .platform,
+  .tower,
+  .pingpong,
+  .foosball,
+  .football,
+  .blink
+) {
+  aspect-ratio: auto;
+  min-height: 95cqw;
+  overflow: visible;
+}
+#board:is(.pingpong, .foosball, .football) svg {
+  aspect-ratio: 1;
+}
+[data-mode="light"] body:has(.room) header {
+  background: #f8f8ff;
+}
+[data-mode="light"] #log .mine {
+  color: #211933;
+}
+[data-mode="light"] #log .theirs .messageStatus {
+  color: #564d72;
+}
+[data-mode="light"] .home .star {
+  color: white;
+}
+@media (orientation: landscape) and (max-height: 520px) and (min-width: 530px) {
+  #board.sudoku {
+    min-height: 0;
+  }
+  #board.sudoku > div:first-child {
+    width: 70%;
+  }
+}
