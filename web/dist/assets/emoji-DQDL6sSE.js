@@ -1,1 +1,0 @@
-import{j as t}from"./runtime-BWhFQKn8.js";import{Q as i}from"./Question-C-RQdfyn.js";import"./Answer-CNTPpEvY.js";import"./index-Ds1jjsm_.js";function s(o){return t.jsx(i,{...o,label:"India edition"})}export{s as default};

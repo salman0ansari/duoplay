@@ -9,6 +9,8 @@ import { useSession } from "../../stores/session";
 import { send } from "../../services/session";
 import { buzz, chime } from "../../engine/audio/sound";
 import type { Room } from "../types";
+const rollTime = 780;
+const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 export function Pause({ r }: { r: Room }) {
   return (
     <>
@@ -26,7 +28,7 @@ export function Pause({ r }: { r: Room }) {
 }
 export function useTurn(r: Room) {
   const prev = useRef(r.History.length),
-    hide = useRef(0),
+    timer = useRef(0),
     [banner, set] = useState("");
   useEffect(() => {
     if (r.Game !== "ludo") return;
@@ -54,9 +56,15 @@ export function useTurn(r: Room) {
           ? ""
           : latest.Note ||
             (six ? (r.Sixes === 2 ? "Double six!" : "Lucky six!") : "");
-      clearTimeout(hide.current);
-      set(text);
-      if (text) hide.current = window.setTimeout(() => set(""), 1450);
+      // Let the dice land before revealing what the roll meant.
+      const wait = latest.Pawn === -1 && !still() ? rollTime : 0;
+      clearTimeout(timer.current);
+      set("");
+      if (text)
+        timer.current = window.setTimeout(() => {
+          set(text);
+          timer.current = window.setTimeout(() => set(""), 1450);
+        }, wait);
       buzz(
         r.Winner >= 0
           ? [40, 40, 60, 40, 80]
@@ -85,7 +93,7 @@ function Cube({ r, board }: DiceProps) {
       prev.History.length === r.History.length ||
       r.History.at(-1)?.Pawn !== -1 ||
       !r.Die ||
-      matchMedia("(prefers-reduced-motion: reduce)").matches
+      still()
     )
       return;
     const rect = board.current.getBoundingClientRect(),
@@ -111,7 +119,7 @@ function Cube({ r, board }: DiceProps) {
           ")",
       };
     });
-    el.current.animate(frames, 780);
+    el.current.animate(frames, rollTime);
   }, [r.History.length]);
   const value = r.Die || 1;
   return (
