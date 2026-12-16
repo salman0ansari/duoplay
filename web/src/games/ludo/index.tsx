@@ -1,18 +1,12 @@
 import { Fragment } from "react";
-import { range, pos, track, rotate, unsafe } from "./geometry";
+import { range, track, rotate } from "./geometry";
 import type { Props } from "../types";
 import { Pawns } from "../../components/shared/Pawns";
 function at([x, y]: number[]) {
   return { gridArea: y + 1 + "/" + (x + 1) };
 }
 export default function Ludo(props: Props) {
-  const { r, active, mine } = props,
-    targets = new Set<number>();
-  if (active && mine && !r.PauseVotes.every(Boolean))
-    for (const i of r.Legal) {
-      const v = r.Pieces[r.Turn][i];
-      targets.add(v < 0 ? 0 : v + r.Die);
-    }
+  const { r } = props;
   return (
     <>
       <div className="goal" />
@@ -55,20 +49,6 @@ export default function Ludo(props: Props) {
         </div>
       ))}
       <Pawns {...props} />
-      {[...targets].map((d) => {
-        const capture =
-          unsafe(d) &&
-          r.Pieces[1 - r.Turn].some(
-            (v) => v >= 0 && v < 51 && (v + 26) % 52 === d,
-          );
-        return (
-          <span
-            key={d}
-            className={"target p" + r.Turn + (capture ? " capture" : "")}
-            style={at(pos(r.Turn, d))}
-          />
-        );
-      })}
       {r.Winner >= 0 && (
         <div className="victory">
           <strong>🏆 {r.Names[r.Winner]} wins!</strong>

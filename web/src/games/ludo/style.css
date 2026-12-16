@@ -75,20 +75,6 @@
   box-shadow: inset 0 0 1.5cqw #fff8;
 }
 
-.target {
-  align-self: center;
-  justify-self: center;
-  pointer-events: none;
-  z-index: 6;
-  width: 4.4cqw;
-  aspect-ratio: 1;
-  border: 0.7cqw solid var(--color);
-  border-radius: 50%;
-  box-shadow:
-    0 0 0 0.35cqw white,
-    inset 0 0 0 0.35cqw white;
-}
-
 .player b.avatar {
   display: grid;
   place-items: center;
@@ -272,10 +258,6 @@
 .roomtitle h2 + #pause {
   margin-left: auto;
 }
-.target.capture {
-  background: #d9204e99;
-}
-
 .hints .exposed:after {
   content: "!";
   position: absolute;
