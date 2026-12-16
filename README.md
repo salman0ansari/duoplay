@@ -109,7 +109,7 @@ Outside Ludo, **Stats** shows wins and draws across completed games for your two
 
 ## Build
 
-The server binary embeds the React app from `web/dist`, which is built and not committed. In Noust, open **Code and build** and set the build command to `bash scripts/build.sh`. The script needs Go 1.27.5+. It downloads pinned versions of Node.js and Bun, builds the frontend, then writes `bin/play-hisalman-in`. Only that binary is needed on the server.
+The server binary embeds the React app from `web/dist`, which is built and not committed. Run `bash scripts/build.sh` to build both. The script needs Go 1.27.5+. It downloads a pinned version of Bun, builds the frontend, then writes `bin/play-hisalman-in`. Only that binary is needed on the server.
 
 ```sh
 bash scripts/build.sh
