@@ -1,1 +1,0 @@
-import{j as r}from"./runtime-BWhFQKn8.js";import{A as n}from"./Answer-Kq2lphtB.js";import"./index-sKwZsZ91.js";function d({r:s,active:e,send:t}){return r.jsxs(r.Fragment,{children:[r.jsxs("small",{children:["Unscramble the word · ",s.Step+1," / 5"]}),r.jsx("h2",{children:s.Prompt}),r.jsx(n,{disabled:!e,submit:m=>t("answer",0,m)},s.Step)]})}export{d as default};

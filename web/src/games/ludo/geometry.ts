@@ -28,6 +28,3 @@ export function square(n: number) {
     x = (n - 1) % 10;
   return [y % 2 ? 9 - x : x, 9 - y];
 }
-export function unsafe(v: number) {
-  return v >= 0 && v < 51 && v % 13 !== 0 && v % 13 !== 8;
-}

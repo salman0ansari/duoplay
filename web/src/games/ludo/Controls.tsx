@@ -9,7 +9,6 @@ import { useSession } from "../../stores/session";
 import { send } from "../../services/session";
 import { buzz, chime } from "../../engine/audio/sound";
 import type { Room } from "../types";
-export const faces = ["", "🐯", "🐼", "🦊", "🐸", "🐱", "🐧", "🦁"];
 export function Pause({ r }: { r: Room }) {
   return (
     <>
@@ -70,29 +69,7 @@ export function useTurn(r: Room) {
                 : 14,
       );
     }
-    if (
-      r.Turn !== r.You ||
-      r.Winner >= 0 ||
-      !r.Online.every(Boolean) ||
-      r.PauseVotes.every(Boolean)
-    )
-      return;
-    let timer = window.setTimeout(act, 1450);
-    function act() {
-      if (document.hidden || document.body.matches(":has(dialog[open])")) {
-        timer = window.setTimeout(act, 400);
-        return;
-      }
-      if (r.Legal.length) {
-        if (
-          localStorage.autoMove === "on" &&
-          new Set(r.Legal.map((i) => r.Pieces[r.You][i])).size === 1
-        )
-          send("move", r.Legal[0]);
-      } else if (localStorage.autoRoll === "on") send("roll");
-    }
-    return () => clearTimeout(timer);
-  }, [r.Rev, r.Online, r.PauseVotes]);
+  }, [r.Rev]);
   return banner;
 }
 type DiceProps = { r: Room; board: RefObject<HTMLDivElement | null> };

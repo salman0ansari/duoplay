@@ -145,7 +145,6 @@ test("Ludo keeps the original controls, pauses by agreement and resumes", async 
   await b.click("dialog form button");
   await b.waitForSelector("#pause");
   for (const p of [a, b]) {
-    await expect(p.locator("#board")).toHaveAttribute("data-theme", "Midnight");
     await expect(p.locator("#board .pawn")).toHaveCount(8);
     await expect(p.locator(".roomactions")).toHaveCount(0);
     await expect(p.locator("#sound")).toBeVisible();

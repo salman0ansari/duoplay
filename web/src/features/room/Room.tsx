@@ -6,7 +6,7 @@ import { send, invite } from "../../services/session";
 import { show } from "../../stores/session";
 import { icon } from "../../components/ui/icons";
 import { Skeleton } from "../../components/ui/Skeleton";
-import { Dice, Pause, faces, useTurn } from "../../games/ludo/Controls";
+import { Dice, Pause, useTurn } from "../../games/ludo/Controls";
 import { Chat, reactions } from "../chat/Chat";
 const styles: Record<string, string> = {
   snakes: "snakeBoard",
@@ -93,11 +93,7 @@ export default function Room({ r }: { r: State }) {
                 }
               >
                 <b className={ludo ? "avatar" : ""}>
-                  {ludo
-                    ? faces[r.Avatars[i]] ||
-                      Array.from(n)[0]?.toUpperCase() ||
-                      "?"
-                    : ""}
+                  {ludo ? Array.from(n)[0]?.toUpperCase() || "?" : ""}
                 </b>
                 <div>
                   <strong id={"name" + i}>
@@ -115,13 +111,8 @@ export default function Room({ r }: { r: State }) {
             ref={board}
             className={
               ludo
-                ? "ludoBoard" +
-                  (me === 0 ? " rotated" : "") +
-                  (localStorage.danger === "on" ? " hints" : "")
+                ? "ludoBoard" + (me === 0 ? " rotated" : "")
                 : styles[g] || "duoGame " + g
-            }
-            data-theme={
-              ludo ? localStorage.boardTheme || "Midnight" : undefined
             }
           >
             <Suspense fallback={<Skeleton />}>

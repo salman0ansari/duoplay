@@ -84,54 +84,14 @@
   text-shadow: 0 1px 3px #0005;
   font-size: 17px;
 }
-#board[data-theme="Midnight"] {
+#board.ludoBoard {
   background: #252541;
   border-color: #424663;
 }
-[data-theme="Midnight"] .cell:not([class*=" c"], .safe) {
+.ludoBoard .cell:not([class*=" c"], .safe) {
   background: #2c304e;
   border-color: #505479;
 }
-[data-theme="Pastel"] :is(.base, .cell, .goal) {
-  filter: saturate(0.65) brightness(1.13);
-}
-#board[data-theme="Pastel"] {
-  border-color: #f6d6ee;
-}
-#board[data-theme="Wooden"] {
-  background: repeating-linear-gradient(
-    5deg,
-    #edc89a,
-    #ffe2b7 4px,
-    #efcf94 8px
-  );
-  border-color: #915633;
-}
-[data-theme="Wooden"] .cell:not([class*=" c"], .safe) {
-  background: transparent;
-  border-color: #86583e80;
-}
-[data-theme="Wooden"] .base {
-  filter: sepia(0.45);
-}
-#board[data-theme="Neon"] {
-  background: #120e28;
-  border-color: #46f8cd;
-  box-shadow: 0 0 18px #18dfe588;
-}
-[data-theme="Neon"] .cell:not([class*=" c"], .safe) {
-  background: #130c30;
-  border-color: #9760ee;
-}
-[data-theme="Neon"] .base {
-  background: #180e32;
-  box-shadow: inset 0 0 5cqw var(--color);
-}
-[data-theme="Neon"] .base div {
-  background: #fff1;
-  border: 0.6cqw solid var(--color);
-}
-
 .room .panel:has(.rollDice) {
   justify-content: center;
   /* The light theme styles panels through an id selector. */
@@ -258,23 +218,6 @@
 .roomtitle h2 + #pause {
   margin-left: auto;
 }
-.hints .exposed:after {
-  content: "!";
-  position: absolute;
-  top: -65%;
-  right: -45%;
-  display: grid;
-  place-items: center;
-  background: #ffbd32;
-  color: #211931;
-  font-size: 3cqw;
-  font-weight: 800;
-  border-radius: 50%;
-  width: 4cqw;
-  height: 4cqw;
-  pointer-events: none;
-}
-
 @media (prefers-reduced-motion: no-preference) {
   .room:has(.ludoBoard) .active {
     animation: turnGlow 1.6s infinite alternate;

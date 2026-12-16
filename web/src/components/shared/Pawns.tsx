@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState, Fragment } from "react";
 import { motion } from "framer-motion";
 import { useSession } from "../../stores/session";
 import type { Props } from "../../games/types";
-import { range, pos, square, unsafe } from "../../games/ludo/geometry";
+import { range, pos, square } from "../../games/ludo/geometry";
 type Token = { p: number; i: number; v: number; xy: number[] };
 function Pawn({
   r,
@@ -130,13 +130,6 @@ function Pawn({
       { duration: Math.min(750, path.length * 115), easing: "ease-in-out" },
     );
   }, [v, r.Round]);
-  const exposed =
-    p === r.You &&
-    unsafe(v) &&
-    r.Pieces[1 - p].some((t) => {
-      const d = (v + 26 - t + 52) % 52;
-      return t >= 0 && t < 51 && d > 0 && d <= 6 && t + d < 51;
-    });
   const Tag = move ? "button" : "div";
   return (
     <>
@@ -145,7 +138,6 @@ function Pawn({
         className={
           "pawn p" +
           p +
-          (ludo && exposed ? " exposed" : "") +
           (y === (r.You ? 0 : 14) ? " edgePin" : "") +
           (n > 1 ? " stackedPin" : "")
         }

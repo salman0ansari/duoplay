@@ -41,13 +41,6 @@ func (r *Room) handle(i int, c Command) bool {
 		}
 		r.persist()
 		r.emit(nil)
-	case "avatar":
-		if r.Game != "ludo" || c.Piece < 0 || c.Piece >= 8 {
-			return false
-		}
-		r.Avatars[i] = c.Piece
-		r.persist()
-		r.emit(nil)
 	case "heart":
 		msg := r.message(c.MessageID)
 		if msg == nil {
