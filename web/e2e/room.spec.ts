@@ -5,6 +5,8 @@ test("two seats can open all 54 games in one room", async ({
   page: a,
 }) => {
   const b = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  for (const page of [a, b])
+    await page.emulateMedia({ reducedMotion: "reduce" });
   const errors: string[] = [];
   for (const page of [a, b])
     page.on("pageerror", (e) => errors.push(e.message));
