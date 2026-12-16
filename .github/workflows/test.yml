@@ -1,10 +1,18 @@
 name: DuoPlay tests
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
 permissions:
   contents: read
+# New commits replace a pull request's older run; every push to main is tested.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
-  test:
+  go:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
         with:
@@ -13,15 +21,36 @@ jobs:
       - uses: actions/setup-go@v6
         with:
           go-version-file: go.mod
+          cache: false
+      # Only this job saves the Go cache: one saved by e2e would lack the
+      # race-detector packages.
+      - uses: actions/cache@v5
+        with:
+          path: |
+            ~/.cache/go-build
+            ~/go/pkg/mod
+          key: go-${{ runner.os }}-${{ hashFiles('go.mod', 'go.sum') }}
+          restore-keys: go-${{ runner.os }}-
       - name: Verify the Go-only Noust build from a fresh checkout
         run: go build -trimpath -buildvcs=false -o bin/play-hisalman-in .
+      - run: make test-go
+      - run: go vet ./...
+
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.ref }}
+          persist-credentials: false
       - uses: actions/setup-node@v6
         with:
           node-version: 24
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.5
-      - run: make test
+      - run: make web
       - name: Check that the committed browser bundle is current
         run: |
           if [ -n "$(git status --porcelain --untracked-files=all -- web/dist)" ]; then
@@ -29,8 +58,46 @@ jobs:
             git status --short -- web/dist
             exit 1
           fi
-      - run: go vet ./internal/...
+      - run: make test-web
+
+  # Serves the committed web/dist; the web job proves that it matches the source.
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.ref }}
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+          cache: false
+      - uses: actions/cache/restore@v5
+        with:
+          path: |
+            ~/.cache/go-build
+            ~/go/pkg/mod
+          key: go-${{ runner.os }}-${{ hashFiles('go.mod', 'go.sum') }}
+          restore-keys: go-${{ runner.os }}-
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      # Same flags as the go job's build, so its cached packages are reused.
+      - run: go build -trimpath -buildvcs=false -o duoplay .
       - working-directory: web
-        run: |
-          bunx playwright install --with-deps chromium
-          bunx playwright test
+        run: bun install --frozen-lockfile
+      # ubuntu-latest already has Chromium's system libraries, so no --with-deps.
+      - working-directory: web
+        run: bunx playwright install --only-shell chromium
+      - working-directory: web
+        run: bunx playwright test --reporter=list,html
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: web/playwright-report/
+          retention-days: 7

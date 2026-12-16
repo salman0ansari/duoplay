@@ -1,6 +1,7 @@
 import { defineConfig } from "@playwright/test";
 export default defineConfig({
   testDir: "./e2e",
+  fullyParallel: true,
   webServer: {
     command: "../duoplay",
     url: "http://localhost:8112",
