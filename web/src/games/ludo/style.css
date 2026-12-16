@@ -148,8 +148,9 @@
 
 .room .panel:has(.rollDice) {
   justify-content: center;
-  background: none;
-  border-color: transparent;
+  /* The light theme styles panels through an id selector. */
+  background: none !important;
+  border-color: transparent !important;
   box-shadow: none;
 }
 .rollDice {
@@ -164,8 +165,8 @@
 }
 .rollDice:enabled {
   box-shadow:
-    0 0 0 3px var(--accent),
-    0 0 22px color-mix(in srgb, var(--accent) 60%, transparent);
+    0 0 0 3px var(--highlight, #c6abff),
+    0 0 22px color-mix(in srgb, var(--highlight, #c6abff) 60%, transparent);
 }
 .cube {
   position: relative;
