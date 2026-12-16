@@ -26,62 +26,76 @@ export function Pause({ r }: { r: Room }) {
     </>
   );
 }
-export function useTurn(r: Room) {
-  const prev = useRef(r.History.length),
+// How long the newest roll takes to land.
+function playing(r: Room, prev?: Room | null) {
+  if (
+    r.Game !== "ludo" ||
+    prev?.Round !== r.Round ||
+    prev.History.length >= r.History.length ||
+    still()
+  )
+    return 0;
+  const { Pawn } = r.History.at(-1)!;
+  if (Pawn === -1) return rollTime;
+  return 0;
+}
+// Keep the previous turn on screen until the newest roll has landed.
+export function useSettled(r?: Room | null) {
+  const prev = useSession((s) => s.prev),
+    [done, settle] = useState(""),
+    key = r ? [r.Code, r.Round, r.History.length].join() : "",
+    wait = r ? playing(r, prev) : 0,
+    busy = wait > 0 && done !== key;
+  useEffect(() => {
+    if (!busy) return;
+    const timer = setTimeout(() => settle(key), wait);
+    return () => clearTimeout(timer);
+  }, [key, wait, busy]);
+  return {
+    busy,
+    room: r && busy ? { ...r, Turn: r.History.at(-1)!.Player, Legal: [] } : r,
+  };
+}
+function play(tones: number[], pattern: number | number[]) {
+  tones.forEach((v, i) => setTimeout(() => chime(v), i * 90));
+  buzz(pattern);
+}
+export function useTurn(r: Room, busy: boolean) {
+  const length = r.History.length,
+    started = useRef(length),
+    ended = useRef(length),
     timer = useRef(0),
     [banner, set] = useState("");
   useEffect(() => {
-    if (r.Game !== "ludo") return;
-    const latest = r.History.at(-1),
-      fresh = latest && r.History.length !== prev.current;
-    prev.current = r.History.length;
-    if (fresh) {
-      if (latest.Pawn !== -2) {
-        const tones =
-          r.Winner >= 0
-            ? [523, 659, 784, 1046]
-            : latest.Note === "Captured!"
-              ? [400, 210, 130]
-              : latest.Note === "Home!"
-                ? [660, 880, 1100]
-                : latest.Pawn === -1
-                  ? [270, 340, 410]
-                  : [560];
-        tones.forEach((v, i) => setTimeout(() => chime(v), i * 90));
-      }
-      const six = latest.Pawn === -1 && r.Die === 6 && r.Sixes > 0;
-      // The victory card covers the winning move.
-      const text =
-        r.Winner >= 0
-          ? ""
-          : latest.Note ||
-            (six ? (r.Sixes === 2 ? "Double six!" : "Lucky six!") : "");
-      // Let the dice land before revealing what the roll meant.
-      const wait = latest.Pawn === -1 && !still() ? rollTime : 0;
+    const latest = r.History.at(-1);
+    if (r.Game !== "ludo" || !latest) return;
+    const roll = latest.Pawn === -1;
+    if (started.current !== length) {
+      started.current = length;
       clearTimeout(timer.current);
       set("");
-      if (text)
-        timer.current = window.setTimeout(() => {
-          set(text);
-          timer.current = window.setTimeout(() => set(""), 1450);
-        }, wait);
-      buzz(
-        r.Winner >= 0
-          ? [40, 40, 60, 40, 80]
-          : latest.Note === "Captured!"
-            ? [40, 35, 60]
-            : latest.Note === "Home!"
-              ? [25, 35, 45]
-              : latest.Pawn === -1
-                ? 25
-                : 14,
-      );
+      if (roll) play([270, 340, 410], 25);
     }
-  }, [r.Rev]);
+    if (busy || ended.current === length) return;
+    ended.current = length;
+    if (r.Winner >= 0) return play([523, 659, 784, 1046], [40, 40, 60, 40, 80]);
+    if (!roll) {
+      if (latest.Note === "Captured!") play([400, 210, 130], [40, 35, 60]);
+      else if (latest.Note === "Home!") play([660, 880, 1100], [25, 35, 45]);
+      else play([560], 14);
+    }
+    const six = roll && r.Die === 6 && r.Sixes > 0,
+      text =
+        latest.Note ||
+        (six ? (r.Sixes === 2 ? "Double six!" : "Lucky six!") : "");
+    if (!text) return;
+    set(text);
+    timer.current = window.setTimeout(() => set(""), 1450);
+  }, [length, busy]);
   return banner;
 }
-type DiceProps = { r: Room; board: RefObject<HTMLDivElement | null> };
-function Cube({ r, board }: DiceProps) {
+type CubeProps = { r: Room; board: RefObject<HTMLDivElement | null> };
+function Cube({ r, board }: CubeProps) {
   const el = useRef<HTMLSpanElement>(null),
     prev = useSession((s) => s.prev);
   useLayoutEffect(() => {
@@ -147,7 +161,7 @@ function Cube({ r, board }: DiceProps) {
     </span>
   );
 }
-export function Dice({ r, board }: DiceProps) {
+export function Dice({ r, board, busy }: CubeProps & { busy: boolean }) {
   const mine = r.Turn === r.You;
   if (r.Game === "ludo") {
     if (r.PauseVotes.every(Boolean)) return <>Game paused</>;
@@ -155,7 +169,7 @@ export function Dice({ r, board }: DiceProps) {
       <button
         className="rollDice"
         aria-label={mine && !r.Legal.length ? "Roll dice" : "Dice"}
-        disabled={!mine || r.Legal.length > 0}
+        disabled={busy || !mine || r.Legal.length > 0}
         onClick={() => send("roll")}
       >
         <Cube r={r} board={board} />

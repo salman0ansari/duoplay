@@ -34,7 +34,7 @@ function progress(r: State, i: number) {
   if (together.includes(r.Game)) return "Together";
   return r.Points[i] + (r.Game === "racing" ? " m" : " pts");
 }
-export default function Room({ r }: { r: State }) {
+export default function Room({ r, busy }: { r: State; busy: boolean }) {
   const g = r.Game,
     ludo = g === "ludo",
     me = r.You,
@@ -43,7 +43,7 @@ export default function Room({ r }: { r: State }) {
     mine = r.Turn === me,
     View = views[g]!,
     board = useRef<HTMLDivElement>(null),
-    banner = useTurn(r);
+    banner = useTurn(r, busy);
   const live = !!r.Live || g === "hockey";
   const turn =
     !live &&
@@ -171,7 +171,7 @@ export default function Room({ r }: { r: State }) {
               </button>
             </>
           ) : ludo || g === "snakes" ? (
-            <Dice r={r} board={board} />
+            <Dice r={r} board={board} busy={busy} />
           ) : (
             <>
               <div>

@@ -2,13 +2,15 @@ import { useExperience } from "../hooks/useExperience";
 import { Celebration } from "../components/ui/Celebration";
 import { together } from "../games/library";
 import { useSession } from "../stores/session";
+import { useSettled } from "../games/ludo/Controls";
 import { Header } from "../components/layout/Header";
 import { Sheets } from "../features/room/Sheets";
 import Lobby from "../features/lobby/Lobby";
 import Room from "../features/room/Room";
 import { Skeleton } from "../components/ui/Skeleton";
 export default function App() {
-  const { room, connecting, notice } = useSession();
+  const { room: latest, connecting, notice } = useSession(),
+    { room, busy } = useSettled(latest);
   useExperience(room?.Game);
   return (
     <>
@@ -19,7 +21,7 @@ export default function App() {
           <Skeleton />
         </main>
       ) : room ? (
-        <Room key={room.Code + room.Round} r={room} />
+        <Room key={room.Code + room.Round} r={room} busy={busy} />
       ) : (
         <Lobby />
       )}
