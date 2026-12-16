@@ -138,7 +138,11 @@ export default function Room({ r }: { r: State }) {
               />
             </Suspense>
           </div>
-          {banner && <strong className="streak">{banner}</strong>}
+          {banner && (
+            <strong className="streak" role="status">
+              {banner}
+            </strong>
+          )}
         </div>
         <div className="panel flex" aria-live="polite">
           {!r.Online[me] ? (

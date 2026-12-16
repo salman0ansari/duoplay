@@ -1,1 +1,0 @@
-import{j as i}from"./runtime-BWhFQKn8.js";import{Q as o}from"./Question-haDlzPr_.js";import"./Answer-B6j0QqD9.js";import"./index-tVWVjUt1.js";function s(t){return i.jsx(o,{...t,label:"Think alike"})}export{s as default};

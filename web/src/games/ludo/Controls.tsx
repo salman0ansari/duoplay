@@ -27,6 +27,7 @@ export function Pause({ r }: { r: Room }) {
 }
 export function useTurn(r: Room) {
   const prev = useRef(r.History.length),
+    hide = useRef(0),
     [banner, set] = useState("");
   useEffect(() => {
     if (r.Game !== "ludo") return;
@@ -47,10 +48,16 @@ export function useTurn(r: Room) {
                   : [560];
         tones.forEach((v, i) => setTimeout(() => chime(v), i * 90));
       }
-      if (latest.Pawn === -1 && r.Die === 6 && r.Sixes > 0) {
-        set(r.Sixes === 2 ? "Double six!" : "Lucky six!");
-        setTimeout(() => set(""), 1450);
-      }
+      const six = latest.Pawn === -1 && r.Die === 6 && r.Sixes > 0;
+      // The victory card covers the winning move.
+      const text =
+        r.Winner >= 0
+          ? ""
+          : latest.Note ||
+            (six ? (r.Sixes === 2 ? "Double six!" : "Lucky six!") : "");
+      clearTimeout(hide.current);
+      set(text);
+      if (text) hide.current = window.setTimeout(() => set(""), 1450);
       buzz(
         r.Winner >= 0
           ? [40, 40, 60, 40, 80]
