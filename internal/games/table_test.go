@@ -1,6 +1,8 @@
 package games
 
 import (
+	"duoplay/internal/games/carrom"
+	"duoplay/internal/games/pool"
 	"math"
 	"testing"
 )
@@ -19,13 +21,13 @@ func TestTables(t *testing.T) {
 		}
 	}
 	m := Start("pool", 0)
-	m.poolResult(0, []int{8}, 8)
+	pool.Result(&m, 0, []int{8}, 8)
 	if m.Winner != 1 {
 		t.Fatal("early eight")
 	}
 	m = Start("pool", 0)
 	m.Points[0] = 7
-	m.poolResult(0, []int{8}, 8)
+	pool.Result(&m, 0, []int{8}, 8)
 	if m.Winner != 0 {
 		t.Fatal("legal eight")
 	}
@@ -33,7 +35,7 @@ func TestTables(t *testing.T) {
 	for i := range m.Table.Balls {
 		m.Table.Balls[i].Down = i != 0
 	}
-	m.carromResult(0, []int{1, 2})
+	carrom.Result(&m, 0, []int{1, 2})
 	if m.Winner != 0 || m.Points[0] != 4 {
 		t.Fatal("queen")
 	}

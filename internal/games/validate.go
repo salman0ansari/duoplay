@@ -1,9 +1,48 @@
 package games
 
-import "errors"
+import (
+	"errors"
+)
+import (
+	"duoplay/internal/games/blocks"
+	"duoplay/internal/games/quiz"
+	"duoplay/internal/games/song"
+)
 
-func (r *Match) Validate() error {
+func Validate(r *Match) error {
 	switch r.Game {
+	case "paper", "tower":
+		if len(r.Line) == 0 {
+			return errors.New("missing position")
+		}
+	case "blink":
+		if len(r.Line) < 2 || r.Step > 6 {
+			return errors.New("invalid sequence")
+		}
+	case "truth", "typing", "word", "bollywood", "would":
+		if r.Step >= len(r.Private.Deck) {
+			return errors.New("invalid round")
+		}
+	case "sudoku":
+		if len(r.Line) != 81 || len(r.Private.Deck) != 81 {
+			return errors.New("invalid sudoku")
+		}
+	case "crossword":
+		if len(r.Options) == 0 || len(r.Line) != len(r.Options)*len(r.Options) || len(r.Private.Answer) != len(r.Line) {
+			return errors.New("invalid crossword")
+		}
+	case "maze":
+		if len(r.Line) != 121 {
+			return errors.New("invalid maze")
+		}
+	case "checkers":
+		if len(r.Line) != 64 {
+			return errors.New("invalid checkers board")
+		}
+	case "dominoes":
+		if r.Cards == nil {
+			return errors.New("missing tiles")
+		}
 	case "categories":
 		if len(r.Private.Deck) != 5 || r.Step >= 5 {
 			return errors.New("invalid letters")
@@ -36,12 +75,12 @@ func (r *Match) Validate() error {
 		if len(r.Private.Deck) != 6 || r.Step > 5 {
 			return errors.New("invalid movies")
 		}
-	case "racing", "archery", "badminton", "snake", "blocks":
+	case "pingpong", "foosball", "football", "platform", "racing", "archery", "badminton", "snake", "blocks":
 		if r.Live == nil {
 			return errors.New("missing arena")
 		}
 		for i := range 2 {
-			if r.Game == "blocks" && (len(r.Live.Fields[i]) != 128 || r.Live.Shape[i] < 0 || r.Live.Shape[i] >= len(shapes)) {
+			if r.Game == "blocks" && (len(r.Live.Fields[i]) != 128 || r.Live.Shape[i] < 0 || r.Live.Shape[i] >= len(blocks.Shapes)) {
 				return errors.New("invalid blocks")
 			}
 			if r.Game == "snake" {
@@ -66,7 +105,7 @@ func (r *Match) Validate() error {
 			}
 		}
 	case "song":
-		if r.Step > 10 || r.Reveal && songKey(r.Prompt) == "" {
+		if r.Step > 10 || r.Reveal && song.Key(r.Prompt) == "" {
 			return errors.New("invalid song round")
 		}
 	case "escape":
@@ -95,7 +134,7 @@ func (r *Match) Validate() error {
 			return errors.New("invalid move index")
 		}
 	}
-	if deck, ok := decks[r.Game]; ok {
+	if deck, ok := quiz.Decks[r.Game]; ok {
 		if r.Step >= Rounds || len(r.Private.Deck) != Rounds {
 			return errors.New("invalid question state")
 		}
