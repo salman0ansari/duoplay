@@ -18,6 +18,14 @@ func Run(root fs.FS) {
 		log.Fatal(err)
 	}
 
+	key, err := room.EnablePush()
+	if err != nil {
+		log.Fatal(err)
+	}
+	http.HandleFunc("/push-key", func(w http.ResponseWriter, req *http.Request) {
+		w.Header().Set("Cache-Control", "no-store")
+		w.Write([]byte(key))
+	})
 	http.HandleFunc("/live", room.Live)
 	http.HandleFunc("/duos", room.Duos)
 	http.Handle("/", http.FileServer(http.FS(root)))

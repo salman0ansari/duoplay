@@ -1,0 +1,1 @@
+import{j as a,_ as n}from"./runtime-f1zYKpMS.js";import{A as o}from"./Arena-BdctYtCN.js";const s=async(...t)=>(await n(async()=>{const{start:r}=await import("./renderer-B2gBgmm2.js");return{start:r}},[])).start(...t);function _(t){return a.jsx(o,{...t,controls:[["←",-1],["↑",-20],["↓",20],["→",1]],engine:s})}export{_ as default};

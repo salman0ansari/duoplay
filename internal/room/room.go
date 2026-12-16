@@ -17,6 +17,7 @@ type Stroke = games.Stroke
 const tie = games.Tie
 
 type Room struct {
+	lastPush         [2]time.Time
 	skating, ticking bool
 	PairVotes        [2]bool
 	TimerSeconds     int
@@ -149,7 +150,7 @@ func (r *Room) play(i int, c Command) bool {
 			return false
 		}
 		// Simultaneous answers and drawing guesses have their own question guard.
-		if c.Rev != r.Rev && !((r.Game == "hockey" || r.Live != nil) && c.Action == "ready") && !(r.Game == "mines" && c.Action == "dig") && c.Action != "answer" && c.Action != "guess" && c.Action != "clear" {
+		if c.Rev != r.Rev && !(r.Game == "maze" && c.Action == "walk") && !((r.Game == "hockey" || r.Live != nil) && c.Action == "ready") && !(r.Game == "mines" && c.Action == "dig") && c.Action != "answer" && c.Action != "guess" && c.Action != "clear" {
 			return false
 		}
 		d, err := rand.Int(rand.Reader, big.NewInt(6))
