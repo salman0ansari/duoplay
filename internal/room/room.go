@@ -17,6 +17,7 @@ type Stroke = games.Stroke
 const tie = games.Tie
 
 type Room struct {
+	lastPush         [2]time.Time
 	skating, ticking bool
 	PairVotes        [2]bool
 	TimerSeconds     int

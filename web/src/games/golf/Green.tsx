@@ -3,7 +3,7 @@ import { Cylinder, Box } from "@react-three/drei";
 import { Physics, RigidBody } from "@react-three/rapier";
 import type { Room } from "../types";
 // The bumpers settle onto the turf locally. Go owns the competitive ball path.
-export default function Green({ g }: { g: Room["Golf"] }) {
+export default function Green({ g }: { g: NonNullable<Room["Golf"]> }) {
   return (
     <Canvas
       orthographic
