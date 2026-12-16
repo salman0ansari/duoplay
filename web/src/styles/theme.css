@@ -46,7 +46,6 @@
     .resume,
     .duo,
     dialog:not(#chatLayer),
-    #chat,
     .player:not(.active),
     #proposal:not(:empty),
     input,
@@ -56,7 +55,7 @@
   color: #211933;
   border-color: #23194021;
 }
-[data-mode="light"] :is(.card, .resume, dialog:not(#chatLayer), #chat) {
+[data-mode="light"] :is(.card, .resume, dialog:not(#chatLayer)) {
   box-shadow: 0 8px 28px #29126410;
 }
 [data-mode="light"]
@@ -70,13 +69,6 @@
 [data-mode="light"] #board {
   --dim: #ded9f4;
   --line: #ffffff33;
-}
-[data-mode="light"] #log .theirs {
-  background: #eeebfa;
-  color: #211933;
-}
-[data-mode="light"] #log .mine {
-  color: white;
 }
 :root.focus body:has(.room) header a {
   display: none;
@@ -161,12 +153,6 @@
 }
 [data-mode="light"] body:has(.room) header {
   background: #f8f8ff;
-}
-[data-mode="light"] #log .mine {
-  color: #211933;
-}
-[data-mode="light"] #log .theirs .messageStatus {
-  color: #564d72;
 }
 [data-mode="light"] .home .star {
   color: white;

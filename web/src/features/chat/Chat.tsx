@@ -1,66 +1,111 @@
-import { useRef, useEffect, useState } from "react";
+import { useRef, useEffect, useLayoutEffect, useState } from "react";
 import { send } from "../../services/session";
 import { icon } from "../../components/ui/icons";
 import { useSession } from "../../stores/session";
 import type { Room, Message } from "../../types/protocol";
+import { useChatSheet } from "./useChatSheet";
+import { MessageList } from "./MessageList";
+import "./chat.css";
+
 export const reactions = ["❤️", "😂", "🔥", "👏", "😮", "😘"];
-export function Chat({ r }: { r: Room }) {
-  const [open, setOpen] = useState(false),
-    [text, set] = useState(""),
-    [reply, quote] = useState<Message>(),
-    [preview, peek] = useState(false);
+
+function Pairing({ r, done }: { r: Room; done: () => void }) {
+  const me = r.You,
+    other = 1 - me;
+  const requested = r.PairVotes[me];
+  return (
+    <button
+      className="pair"
+      onClick={() => {
+        done();
+        if (
+          confirm(
+            requested
+              ? "Remove pairing or cancel request? Your chat stays available."
+              : "Pair with " +
+                  r.Names[other] +
+                  " to reopen this room from the lobby?",
+          )
+        )
+          send(requested ? "unpair" : "pair");
+      }}
+    >
+      {icon("people")}
+      {r.PairVotes.every(Boolean)
+        ? "Unpair"
+        : requested
+          ? "Cancel pairing request"
+          : r.PairVotes[other]
+            ? "Accept pairing"
+            : "Pair up"}
+    </button>
+  );
+}
+
+export function Chat({ r, turn }: { r: Room; turn?: string }) {
+  const [open, setOpen] = useState(false);
+  const [text, setText] = useState("");
+  const [reply, quote] = useState<Message>();
+  const [preview, peek] = useState(false);
+  const [atEnd, setAtEnd] = useState(true);
+  const [menu, setMenu] = useState<"reactions" | "pairing" | null>(null);
   const typing = useSession((s) => s.typing),
     reaction = useSession((s) => s.reaction);
-  const dialog = useRef<HTMLDialogElement>(null),
-    log = useRef<HTMLDivElement>(null),
-    input = useRef<HTMLInputElement>(null),
-    idle = useRef(0),
-    start = useRef(0),
-    top = useRef(0);
+  const input = useRef<HTMLTextAreaElement>(null),
+    idle = useRef(0);
+  const { dialog, sheet, expanded, expand, handle } = useChatSheet(open, close);
   const me = r.You,
     other = 1 - me,
-    paired = r.PairVotes.every(Boolean),
-    latest = r.Chat.filter((m) => m.Player === other).at(-1),
+    partner = r.Names[other];
+  const incoming = r.Chat.filter((m) => m.Player === other);
+  const latest = incoming.at(-1),
     id = latest?.ID ?? 0;
-  const unread = id > r.Seen[me];
+  const unread = incoming.filter((m) => m.ID > r.Seen[me]).length;
+
   useEffect(() => {
     function receipt() {
       if (!id || !r.Online[me]) return;
-      if (open && !document.hidden && unread) send("seen", id);
+      if (open && atEnd && !document.hidden && unread) send("seen", id);
       else if (id > r.Delivered[me]) send("delivered", id);
     }
     receipt();
     document.addEventListener("visibilitychange", receipt);
     return () => document.removeEventListener("visibilitychange", receipt);
-  }, [open, id, me, unread, r.Online[me], r.Delivered[me]]);
+  }, [open, atEnd, id, me, unread, r.Online[me], r.Delivered[me]]);
   useEffect(() => {
     if (!id) return;
     peek(true);
-    const t = setTimeout(() => peek(false), 3600);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => peek(false), 3600);
+    return () => clearTimeout(timer);
   }, [id]);
-  useEffect(() => {
-    if (open) {
-      dialog.current?.showModal();
-      input.current?.focus();
-      if (log.current) log.current.scrollTop = log.current.scrollHeight;
-    } else dialog.current?.close();
-  }, [open, r.Chat.at(-1)?.ID]);
+  useEffect(() => () => clearTimeout(idle.current), []);
+  useLayoutEffect(() => {
+    if (!open) return;
+    const el = input.current!;
+    el.style.height = "auto";
+    el.style.height = el.scrollHeight + "px";
+  }, [open, text]);
+  function stopTyping() {
+    clearTimeout(idle.current);
+    if (r.Online[me]) send("typing", 0);
+  }
   function close() {
+    stopTyping();
+    setMenu(null);
     setOpen(false);
-    send("typing", 0);
+    expand(false);
+    setAtEnd(true);
   }
   function respond(m: Message) {
+    setMenu(null);
     quote(m);
-    input.current?.focus();
+    input.current?.focus({ preventScroll: true });
   }
   return (
     <>
       <button
         id="bubble"
-        data-count={
-          r.Chat.filter((m) => m.Player === other && m.ID > r.Seen[me]).length
-        }
+        data-count={unread}
         aria-label="Chat"
         aria-expanded={open}
         className={(unread ? "unread " : "") + (typing ? "typing" : "")}
@@ -68,11 +113,11 @@ export function Chat({ r }: { r: Room }) {
       >
         {icon("chat")}
       </button>
-      {preview && unread && !open && (
-        <div id="chatPreview" onClick={() => setOpen(true)}>
-          <strong>{r.Names[other]}</strong>
+      {preview && unread > 0 && !open && (
+        <button id="chatPreview" onClick={() => setOpen(true)}>
+          <strong>{partner}</strong>
           <span>{latest?.Text}</span>
-        </div>
+        </button>
       )}
       {reaction && (
         <span key={reaction.id} className="reaction">
@@ -82,163 +127,173 @@ export function Chat({ r }: { r: Room }) {
       <dialog
         ref={dialog}
         id="chatLayer"
-        onClick={(e) => {
-          if (e.target === e.currentTarget) close();
-        }}
         aria-label="Room chat"
         onCancel={close}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) close();
+          else if (!(e.target as Element).closest("[data-menu]")) setMenu(null);
+        }}
       >
-        <div id="chat">
-          <div
-            className="flex"
-            onTouchStart={(e) => (top.current = e.touches[0].clientY)}
-            onTouchEnd={(e) => {
-              if (e.changedTouches[0].clientY - top.current > 55) close();
-            }}
-          >
-            <strong>Room chat</strong>
-            {r.Names[1] && (
-              <button
-                className="pair"
-                onClick={() => {
-                  if (
-                    confirm(
-                      (r.PairVotes[me]
-                        ? "Remove pairing or cancel request?"
-                        : "Pair with " +
-                          r.Names[other] +
-                          " to reopen this room from the lobby?") +
-                        " Your chat stays available.",
-                    )
-                  )
-                    send(r.PairVotes[me] ? "unpair" : "pair");
-                }}
-              >
-                {paired
-                  ? "Paired · Manage"
-                  : r.PairVotes[me]
-                    ? "Pairing requested"
-                    : r.PairVotes[other]
-                      ? "Accept pairing"
-                      : "Pair up"}
-              </button>
-            )}
-            <button id="closeChat" aria-label="Close chat" onClick={close}>
-              ×
-            </button>
-          </div>
-          <div id="log" ref={log} role="log">
-            {r.Chat.map((m) => (
-              <div
-                key={m.ID}
-                id={"msg" + m.ID}
-                className={m.Player === me ? "mine" : "theirs"}
-                onDoubleClick={() => send("heart", m.ID)}
-                onTouchStart={(e) => (start.current = e.touches[0].clientX)}
-                onTouchEnd={(e) => {
-                  if (
-                    Math.abs(e.changedTouches[0].clientX - start.current) > 65
-                  )
-                    respond(m);
-                }}
-              >
-                {m.Reply && (
-                  <div
-                    className="quote"
+        <div id="chat" ref={sheet} className={expanded ? "expanded" : ""}>
+          <div className="chatHead">
+            <button
+              className="sheetHandle"
+              aria-label={expanded ? "Collapse chat" : "Expand chat"}
+              aria-expanded={expanded}
+              {...handle}
+            />
+            <div className="chatBar">
+              <span className={"chatAvatar p" + other}>
+                {Array.from(partner)[0]?.toUpperCase() || "?"}
+              </span>
+              <div className="chatName">
+                <strong>{partner || "Room chat"}</strong>
+                <small id="typing" aria-live="polite">
+                  {typing
+                    ? "Typing…"
+                    : r.Online[other]
+                      ? "Online"
+                      : partner
+                        ? "Offline"
+                        : "Waiting for partner"}
+                </small>
+              </div>
+              {turn && (
+                <button className="chatTurn" onClick={close}>
+                  {turn}
+                  {icon("arrow")}
+                </button>
+              )}
+              {partner && (
+                <div data-menu="">
+                  <button
+                    aria-label="Chat options"
+                    className="chatIcon"
+                    aria-expanded={menu === "pairing"}
                     onClick={() =>
-                      document
-                        .getElementById("msg" + m.Reply?.ID)
-                        ?.scrollIntoView({ block: "center" })
+                      setMenu(menu === "pairing" ? null : "pairing")
                     }
                   >
-                    {r.Names[m.Reply.Player]} · {m.Reply.Text}
-                  </div>
-                )}
-                {m.Text}
-                <div className="messageStatus">
-                  <button
-                    aria-label="Heart"
-                    onClick={() => send("heart", m.ID)}
-                  >
-                    {m.Hearts.some(Boolean) ? "♥" : "♡"}
+                    {icon("more")}
                   </button>
-                  {new Date(m.SentAt).toLocaleTimeString([], {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })}
-                  {m.Player === me && (
-                    <span
-                      className="tick"
-                      aria-label={
-                        r.Seen[other] >= m.ID
-                          ? "Seen"
-                          : r.Delivered[other] >= m.ID
-                            ? "Delivered"
-                            : "Sent"
-                      }
-                      style={{
-                        color: r.Seen[other] >= m.ID ? "#116dbe" : undefined,
-                      }}
-                    >
-                      {r.Seen[other] >= m.ID
-                        ? "✓✓"
-                        : r.Delivered[other] >= m.ID
-                          ? "✓✓"
-                          : "✓"}
-                    </span>
+                  {menu === "pairing" && (
+                    <Pairing r={r} done={() => setMenu(null)} />
                   )}
                 </div>
+              )}
+              <button
+                id="closeChat"
+                className="chatIcon"
+                aria-label="Close chat"
+                onClick={close}
+              >
+                {icon("close")}
+              </button>
+            </div>
+          </div>
+          <MessageList
+            r={r}
+            open={open}
+            respond={respond}
+            atEnd={atEnd}
+            onEndChange={setAtEnd}
+            unread={unread}
+          />
+          <div className="chatFooter">
+            {reply && (
+              <div id="reply">
+                <div className="quote">
+                  <strong>{r.Names[reply.Player]}</strong>
+                  <span>{reply.Text}</span>
+                </div>
                 <button
-                  className="replyAction"
-                  aria-label="Reply"
-                  onClick={() => respond(m)}
+                  className="chatIcon"
+                  aria-label="Cancel reply"
+                  onClick={() => quote(undefined)}
                 >
-                  ↩
+                  {icon("close")}
                 </button>
               </div>
-            ))}
-          </div>
-          <div id="typing">{typing ? r.Names[other] + " is typing…" : ""}</div>
-          {reply && (
-            <div id="reply">
-              <div className="quote">{reply.Text}</div>
-              <button onClick={() => quote(undefined)}>×</button>
-            </div>
-          )}
-          <div className="quick">
-            {reactions.map((v) => (
-              <button key={v} onClick={() => send("react", 0, v)}>
-                {v}
-              </button>
-            ))}
-          </div>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (text.trim() && send("chat", reply?.ID, text)) {
-                set("");
-                quote(undefined);
-                send("typing", 0);
-              }
-            }}
-          >
-            <input
-              ref={input}
-              value={text}
-              onChange={(e) => {
-                set(e.target.value);
-                send("typing", +!!e.target.value);
-                clearTimeout(idle.current);
-                idle.current = window.setTimeout(() => send("typing", 0), 2000);
+            )}
+            {menu === "reactions" && (
+              <div className="quick" data-menu="">
+                {reactions.map((v) => (
+                  <button
+                    key={v}
+                    onClick={() => {
+                      send("react", 0, v);
+                      setMenu(null);
+                    }}
+                  >
+                    {v}
+                  </button>
+                ))}
+              </div>
+            )}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (text.trim() && send("chat", reply?.ID, text)) {
+                  setText("");
+                  quote(undefined);
+                  stopTyping();
+                  input.current?.focus({ preventScroll: true });
+                }
               }}
-              maxLength={300}
-              placeholder="Message…"
-              aria-label="Message"
-            />
-            <button className="primary" aria-label="Send">
-              {icon("arrow")}
-            </button>
-          </form>
+            >
+              <div className="writeMessage">
+                <button
+                  type="button"
+                  className="chatIcon"
+                  data-menu=""
+                  aria-label="Quick reactions"
+                  aria-expanded={menu === "reactions"}
+                  onClick={() =>
+                    setMenu(menu === "reactions" ? null : "reactions")
+                  }
+                >
+                  {icon("smile")}
+                </button>
+                <textarea
+                  ref={input}
+                  rows={1}
+                  value={text}
+                  placeholder="Message…"
+                  aria-label="Message"
+                  maxLength={300}
+                  onKeyDown={(e) => {
+                    if (
+                      e.key === "Enter" &&
+                      !e.shiftKey &&
+                      !e.nativeEvent.isComposing &&
+                      matchMedia("(pointer: fine)").matches
+                    ) {
+                      e.preventDefault();
+                      e.currentTarget.form?.requestSubmit();
+                    }
+                  }}
+                  onChange={(e) => {
+                    setText(e.target.value);
+                    clearTimeout(idle.current);
+                    send("typing", +!!e.target.value);
+                    idle.current = window.setTimeout(
+                      () => send("typing", 0),
+                      2000,
+                    );
+                  }}
+                />
+              </div>
+              <button
+                type="submit"
+                className="sendMessage"
+                aria-label="Send"
+                disabled={!text.trim() || !r.Online[me]}
+                onMouseDown={(e) => e.preventDefault()}
+              >
+                {icon("up")}
+              </button>
+            </form>
+          </div>
         </div>
       </dialog>
     </>

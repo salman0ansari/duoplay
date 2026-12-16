@@ -80,8 +80,8 @@ test("two seats can open all 54 games in one room", async ({
   await expect(a.locator("#board.ludoBoard .pawn")).toHaveCount(8);
   await expect(a.locator("#pause")).toBeVisible();
   await a.click("#bubble");
-  await a.fill("#chat input", "hello");
-  await a.click("#chat form button");
+  await a.fill("#chat textarea", "hello");
+  await a.click("#chat button[type=submit]");
   await expect(b.locator("#log")).toContainText("hello");
   expect(errors).toEqual([]);
   await b.close();
