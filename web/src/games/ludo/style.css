@@ -100,19 +100,96 @@
   box-shadow: none;
 }
 .rollDice {
-  --die: clamp(58px, calc(100svh - 98vw - 300px), 96px);
-  padding: 0;
+  --die: clamp(54px, calc(100svh - 98vw - 326px), 74px);
+  --gold: #ffda72;
+  gap: 10px;
+  max-width: 100%;
+  padding: 6px 14px;
   border: 0;
-  border-radius: 22%;
+  border-radius: 22px;
   background: none;
+  color: var(--gold);
+}
+[data-mode="light"] .rollDice {
+  color: #784609;
 }
 .rollDice:disabled {
   opacity: 1;
+  gap: 20px;
+  color: inherit;
 }
-.rollDice:enabled {
+.rollDice:disabled .diceFace {
+  opacity: 0.66;
+}
+.dicePrompt {
+  min-width: 0;
+  text-align: left;
+  line-height: 1.15;
+}
+.dicePrompt > span {
+  display: block;
+  color: var(--dim);
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 4px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.panel .dicePrompt strong {
+  font-size: clamp(18px, 5.7cqw, 24px);
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+.rollArrow {
+  width: 36px;
+  height: 32px;
+  align-self: flex-start;
+}
+.diceFace {
+  border-radius: 22%;
+  display: block;
+  flex: none;
+}
+.rollDice:enabled .diceFace {
   box-shadow:
-    0 0 0 3px var(--highlight, #c6abff),
-    0 0 22px color-mix(in srgb, var(--highlight, #c6abff) 60%, transparent);
+    0 0 0 3px #51350f,
+    0 0 0 6px var(--gold),
+    0 0 24px #ffb13960;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rollDice:enabled .diceFace {
+    animation: diceGlow 1.25s ease-in-out infinite alternate;
+  }
+  .rollArrow {
+    animation: pointToDie 1.15s ease-in-out infinite alternate;
+  }
+  .rollDice:enabled .dicePrompt {
+    animation: rollReminder 0.58s 5s ease-in-out;
+  }
+}
+@keyframes diceGlow {
+  to {
+    box-shadow:
+      0 0 0 3px #51350f,
+      0 0 0 6px var(--gold),
+      0 0 0 11px #ffcd5426,
+      0 0 34px #ffa219aa;
+  }
+}
+@keyframes pointToDie {
+  to {
+    translate: 4px 6px;
+  }
+}
+@keyframes rollReminder {
+  35%,
+  70% {
+    translate: 4px 0;
+  }
+  50% {
+    translate: 0 0;
+  }
 }
 .cube {
   position: relative;
@@ -219,7 +296,7 @@
   margin-left: auto;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .room:has(.ludoBoard) .active {
+  .room:has(.ludoBoard) .active .avatar {
     animation: turnGlow 1.6s infinite alternate;
   }
 }
@@ -318,7 +395,7 @@
     padding: 11px;
   }
   .room .panel:has(.rollDice) {
-    margin-top: 22px;
+    margin-top: 14px;
   }
   .quick {
     gap: 8px;

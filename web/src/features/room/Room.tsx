@@ -44,6 +44,7 @@ export default function Room({ r, busy }: { r: State; busy: boolean }) {
     mine = r.Turn === me,
     View = views[g]!,
     banner = useTurn(r, busy);
+  const playingLudo = ludo && active && !r.PauseVotes.every(Boolean);
   const live = !!r.Live || g === "hockey";
   const turn =
     !live &&
@@ -94,7 +95,11 @@ export default function Room({ r, busy }: { r: State; busy: boolean }) {
               {i === 1 && <span>{r.Score.join(" : ")}</span>}
               <div
                 className={
-                  "player p" + i + (turn && i === r.Turn ? " active" : "")
+                  "player p" +
+                  i +
+                  (turn && (!ludo || playingLudo) && i === r.Turn
+                    ? " active"
+                    : "")
                 }
               >
                 <b className={ludo ? "avatar" : ""}>
@@ -247,7 +252,10 @@ export default function Room({ r, busy }: { r: State; busy: boolean }) {
           </div>
         )}
       </main>
-      <Chat r={r} />
+      <Chat
+        r={r}
+        turn={playingLudo && mine && !busy ? "Your turn" : undefined}
+      />
     </>
   );
 }

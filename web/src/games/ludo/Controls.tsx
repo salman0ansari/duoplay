@@ -67,6 +67,19 @@ function play(tones: number[], pattern: number | number[]) {
   buzz(pattern);
 }
 export function useTurn(r: Room, busy: boolean) {
+  const myTurn =
+    r.Game === "ludo" &&
+    r.Online.every(Boolean) &&
+    r.Winner < 0 &&
+    r.Turn === r.You &&
+    !r.PauseVotes.every(Boolean);
+  const previouslyMine = useRef(false);
+  useEffect(() => {
+    if (myTurn && !previouslyMine.current && !document.hidden) {
+      play([660, 880], 18);
+    }
+    previouslyMine.current = myTurn;
+  }, [myTurn]);
   const length = r.History.length,
     started = useRef(length),
     ended = useRef(length),
@@ -92,12 +105,15 @@ export function useTurn(r: Room, busy: boolean) {
     }
     const six = roll && r.Die === 6 && r.Sixes > 0,
       text =
-        latest.Note ||
-        (six ? (r.Sixes === 2 ? "Double six!" : "Lucky six!") : "");
+        latest.Note === "No move"
+          ? "No moves available"
+          : latest.Note ||
+            (six ? (r.Sixes === 2 ? "Double six!" : "Lucky six!") : "");
     if (!text) return;
     set(text);
     timer.current = window.setTimeout(() => set(""), 1450);
   }, [length, busy]);
+  useEffect(() => () => clearTimeout(timer.current), []);
   return banner;
 }
 function Cube({ r }: { r: Room }) {
@@ -168,14 +184,49 @@ export function Dice({ r, busy }: { r: Room; busy: boolean }) {
   const mine = r.Turn === r.You;
   if (r.Game === "ludo") {
     if (r.PauseVotes.every(Boolean)) return <>Game paused</>;
+    const latest = r.History.at(-1);
+    const canRoll = !busy && mine && r.Legal.length === 0;
+    const action = busy
+      ? latest?.Pawn === -1
+        ? "Rolling…"
+        : "Moving…"
+      : !mine
+        ? r.Names[r.Turn] + "’s turn"
+        : r.Legal.length
+          ? "Choose a pawn"
+          : latest?.Player === r.You
+            ? "Roll again"
+            : "Tap to roll";
     return (
       <button
         className="rollDice"
-        aria-label={mine && !r.Legal.length ? "Roll dice" : "Dice"}
-        disabled={busy || !mine || r.Legal.length > 0}
+        disabled={!canRoll}
+        aria-label={canRoll ? "Roll dice" : action}
         onClick={() => send("roll")}
       >
-        <Cube r={r} />
+        <span className="dicePrompt">
+          <span>
+            {mine ? "Your turn" : busy ? r.Names[r.Turn] : "Waiting for"}
+          </span>
+          <strong>{action}</strong>
+        </span>
+        {canRoll && (
+          <svg
+            className="rollArrow"
+            aria-hidden="true"
+            viewBox="0 0 42 36"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="3.3"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M3 9 Q27 -1 35 28 M21 23 L35 29 39 15" />
+          </svg>
+        )}
+        <span className="diceFace">
+          <Cube r={r} />
+        </span>
       </button>
     );
   }
