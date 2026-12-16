@@ -1,0 +1,2 @@
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/renderer-FNLEkunR.js","assets/runtime-BWhFQKn8.js"])))=>i.map(i=>d[i]);
+import{j as a,_ as n}from"./runtime-BWhFQKn8.js";import{A as o}from"./Arena-DyBH2Bwy.js";const e=async(...t)=>(await n(async()=>{const{start:r}=await import("./renderer-FNLEkunR.js");return{start:r}},__vite__mapDeps([0,1]))).start(...t);function _(t){return a.jsx(o,{...t,controls:[["Left",10],["Centre",25],["Right",40]],engine:e})}export{_ as default};

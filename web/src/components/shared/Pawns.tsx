@@ -1,10 +1,8 @@
 import { useLayoutEffect, useRef, useState, Fragment } from "react";
 import { motion } from "framer-motion";
-import { createPortal } from "react-dom";
 import { useSession } from "../../stores/session";
 import type { Props } from "../../games/types";
 import { range, pos, square, unsafe } from "../../games/ludo/geometry";
-import { Sheet } from "../ui/Sheet";
 type Token = { p: number; i: number; v: number; xy: number[] };
 function Pawn({
   r,
@@ -197,8 +195,7 @@ function Pawn({
   );
 }
 export function Pawns({ r, active, mine, send }: Props) {
-  const [tray, set] = useState<Token[]>([]),
-    stacks: Record<string, Token[]> = {},
+  const stacks: Record<string, Token[]> = {},
     ludo = r.Game === "ludo",
     size = ludo ? 15 : 10;
   for (const p of [0, 1])
@@ -227,17 +224,10 @@ export function Pawns({ r, active, mine, send }: Props) {
           };
         return (
           <Fragment key={key}>
-            {ludo && stack.length > 1 ? (
-              <button
-                className="stack upright"
-                style={style}
-                aria-label={"Inspect stack of " + stack.length + " pawns"}
-                onClick={() => set(stack)}
-              />
-            ) : first ? (
+            {first ? (
               <div
                 className="cellMove"
-                style={style}
+                style={{ ...style, zIndex: stack.length > 1 ? 5 : undefined }}
                 onClick={() => send("move", first.i)}
               />
             ) : null}
@@ -254,30 +244,6 @@ export function Pawns({ r, active, mine, send }: Props) {
           </Fragment>
         );
       })}
-      {!!tray.length &&
-        createPortal(
-          <Sheet className="stackTray" close={() => set([])}>
-            <strong>Stacked pawns</strong>
-            {tray.map((t) => {
-              const label = (t.p ? "Blue" : "Red") + " · Pawn " + (t.i + 1);
-              return legal(t) ? (
-                <button
-                  key={label}
-                  onClick={() => {
-                    send("move", t.i);
-                    set([]);
-                  }}
-                >
-                  {label} → Move
-                </button>
-              ) : (
-                <p key={label}>{label}</p>
-              );
-            })}
-            <button onClick={() => set([])}>Close</button>
-          </Sheet>,
-          document.body,
-        )}
     </>
   );
 }

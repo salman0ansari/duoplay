@@ -1,0 +1,1 @@
+import{j as t}from"./runtime-BWhFQKn8.js";import{F as o}from"./Field-D8qjcCSx.js";function a(r){return t.jsx(o,{...r,table:!0,player:(e,i)=>t.jsx("rect",{x:i?92:4,y:e.Y-12,width:4,height:24,rx:2})})}export{a as default};

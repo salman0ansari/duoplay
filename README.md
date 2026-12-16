@@ -35,7 +35,7 @@ Tap the speech bubble to chat. Use the emoji buttons below the Ludo board for qu
 - **Chat** shows the local time beside each message. One tick means the server accepted the message, two mean a partner browser acknowledged delivery, and two blue ticks mean the conversation was visible at the latest message. The unread badge counts messages in the retained history.
 - **Reply** by swiping right on a message or using the arrow shown on hover or keyboard focus. Tap the quote to find the original in recent messages.
 - **Ludo** defaults to the Midnight board. Turns have no time limit. Both players must agree to pause and either can resume.
-- **Board controls** show numbered destinations, a lightning bolt for captures and a dashed ring on the latest move. Tap a stack to inspect its pawns.
+- **Board controls** show numbered destinations, a lightning bolt for captures and a dashed ring on the latest move. Tap a pawn or a stack to move.
 
 Open **Settings** in the lobby or **How to play → Settings** in a room. Choose a theme and accent, enable game music, toggle celebrations and haptics, or enter fullscreen. Swipe horizontally across the lobby to change categories. Swipe down on a mobile sheet to dismiss it.
 

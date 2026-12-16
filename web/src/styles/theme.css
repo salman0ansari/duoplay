@@ -89,7 +89,7 @@
   width: min(94vw, calc(100dvh - 300px));
 }
 @media (max-width: 600px) {
-  dialog[open]:not(#chatLayer, .stackTray) {
+  dialog[open]:not(#chatLayer) {
     margin: auto auto 0;
     width: 100%;
     max-width: 100%;
@@ -99,7 +99,7 @@
     overscroll-behavior: contain;
     animation: rise 0.23s ease-out;
   }
-  dialog:not(#chatLayer, .stackTray)::before {
+  dialog:not(#chatLayer)::before {
     content: "";
     display: block;
     position: absolute;
