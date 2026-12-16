@@ -1,0 +1,19 @@
+.loading {
+  width: 100%;
+  min-height: 160px;
+  aspect-ratio: 1;
+  border-radius: 18px;
+  background: linear-gradient(
+    110deg,
+    #ffffff08 34%,
+    #ffffff21 48%,
+    #ffffff08 62%
+  );
+  background-size: 250% 100%;
+  animation: shine 1.4s infinite linear;
+}
+@keyframes shine {
+  to {
+    background-position: -165% 0;
+  }
+}
