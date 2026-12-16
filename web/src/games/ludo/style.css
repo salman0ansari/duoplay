@@ -151,10 +151,31 @@
   border: 0.6cqw solid var(--color);
 }
 
+.room .panel:has(.rollDice) {
+  justify-content: center;
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+}
+.rollDice {
+  --die: 58px;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+}
+.rollDice:disabled {
+  opacity: 1;
+}
+.rollDice:enabled {
+  box-shadow:
+    0 0 0 3px var(--accent),
+    0 0 22px color-mix(in srgb, var(--accent) 60%, transparent);
+}
 .cube {
   position: relative;
-  width: 32px;
-  height: 32px;
+  width: var(--die, 32px);
+  height: var(--die, 32px);
   transform-style: preserve-3d;
   display: block;
   flex: none;
@@ -164,33 +185,33 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  padding: 4px;
-  border-radius: 7px;
+  padding: 12%;
+  border-radius: 22%;
   background: linear-gradient(145deg, white, #dad8f1);
   box-shadow: inset 0 0 3px #51447b50;
   backface-visibility: hidden;
 }
 .cube .die i {
-  width: 5px;
-  height: 5px;
+  width: 64%;
+  height: 64%;
 }
 .cube .die:nth-child(1) {
-  transform: translateZ(16px);
+  transform: translateZ(calc(var(--die, 32px) / 2));
 }
 .cube .die:nth-child(2) {
-  transform: rotateY(180deg) translateZ(16px);
+  transform: rotateY(180deg) translateZ(calc(var(--die, 32px) / 2));
 }
 .cube .die:nth-child(3) {
-  transform: rotateY(90deg) translateZ(16px);
+  transform: rotateY(90deg) translateZ(calc(var(--die, 32px) / 2));
 }
 .cube .die:nth-child(4) {
-  transform: rotateX(90deg) translateZ(16px);
+  transform: rotateX(90deg) translateZ(calc(var(--die, 32px) / 2));
 }
 .cube .die:nth-child(5) {
-  transform: rotateX(-90deg) translateZ(16px);
+  transform: rotateX(-90deg) translateZ(calc(var(--die, 32px) / 2));
 }
 .cube .die:nth-child(6) {
-  transform: rotateY(-90deg) translateZ(16px);
+  transform: rotateY(-90deg) translateZ(calc(var(--die, 32px) / 2));
 }
 
 #board.ludoBoard button.pawn {

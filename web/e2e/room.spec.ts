@@ -157,9 +157,10 @@ test("Ludo keeps the original controls, pauses by agreement and resumes", async 
   await expect(a.locator(".panel")).toHaveText("Game paused");
   await a.click("#pause");
   await expect(a.locator("#pause")).toHaveText("Pause");
-  const mover = (await a.locator(".panel .primary").isEnabled()) ? a : b;
-  await mover.locator(".panel .primary").click();
-  await expect(a.locator(".panel")).not.toContainText("Tap to roll");
+  const mover = (await a.locator(".rollDice").isEnabled()) ? a : b;
+  await expect(a.locator(".cube")).toHaveAttribute("aria-label", "Die –");
+  await mover.locator(".rollDice").click();
+  await expect(a.locator(".cube")).toHaveAttribute("aria-label", /Die [1-6]/);
   await b.close();
 });
 test("live controls use the negotiated binary format", async ({

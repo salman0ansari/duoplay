@@ -14,7 +14,7 @@ function buzz(pattern: number | number[] = 12) {
 document.addEventListener("click", (e) => {
   if (
     (e.target as Element).closest("button:enabled") &&
-    !(e.target as Element).closest(".panel .primary, .pawn")
+    !(e.target as Element).closest(".panel .primary, .rollDice, .pawn")
   )
     buzz();
 });

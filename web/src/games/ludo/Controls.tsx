@@ -156,27 +156,29 @@ function Cube({ r, board }: DiceProps) {
   );
 }
 export function Dice({ r, board }: DiceProps) {
-  const mine = r.Turn === r.You,
-    ludo = r.Game === "ludo",
-    choice = ludo && r.Legal.length > 0;
-  if (ludo && r.PauseVotes.every(Boolean)) return <>Game paused</>;
+  const mine = r.Turn === r.You;
+  if (r.Game === "ludo") {
+    if (r.PauseVotes.every(Boolean)) return <>Game paused</>;
+    return (
+      <button
+        className="rollDice"
+        aria-label={mine && !r.Legal.length ? "Roll dice" : "Dice"}
+        disabled={!mine || r.Legal.length > 0}
+        onClick={() => send("roll")}
+      >
+        <Cube r={r} board={board} />
+      </button>
+    );
+  }
   return (
     <>
       <div>
         <strong>{mine ? "Your turn" : "Partner’s turn"}</strong>
-        <small>
-          {mine && choice
-            ? "Tap a pawn to move"
-            : r.Note || (mine ? "Tap to roll" : "Waiting for a move")}
-        </small>
+        <small>{r.Note || (mine ? "Tap to roll" : "Waiting for a move")}</small>
       </div>
-      <button
-        className="primary"
-        disabled={!mine || choice}
-        onClick={() => send("roll")}
-      >
+      <button className="primary" disabled={!mine} onClick={() => send("roll")}>
         <Cube r={r} board={board} />
-        {choice || !mine ? "Rolled " + (r.Die || "–") : "Roll dice"}
+        {mine ? "Roll dice" : "Rolled " + (r.Die || "–")}
       </button>
     </>
   );
