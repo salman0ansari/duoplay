@@ -112,8 +112,8 @@ Outside Ludo, **Stats** shows wins and draws across completed games for your two
 The server binary embeds the React app from `web/dist`, which is built and not committed. In Noust, open **Code and build** and set the build command to `bash scripts/build.sh`. The script needs Go 1.27.5+. It downloads pinned versions of Node.js and Bun, builds the frontend, then writes `bin/play-hisalman-in`. Only that binary is needed on the server.
 
 ```sh
-go build -trimpath -buildvcs=false -o duoplay .
-./duoplay
+bash scripts/build.sh
+./bin/play-hisalman-in
 ```
 
 Open [localhost:8080](http://localhost:8080). To test both seats on one computer, use separate browser profiles.
