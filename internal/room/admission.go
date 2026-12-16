@@ -103,7 +103,6 @@ func admit(c Command, p *peer) (*Room, int, string) {
 			r.Online[i] = true
 			r.startHockey()
 			r.startArena()
-			r.syncClock(false)
 			r.persist()
 			r.emit(nil)
 		}

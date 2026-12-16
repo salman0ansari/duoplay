@@ -67,8 +67,6 @@ export const snapshot = z.object({
   SaveError: b,
   PairVotes: pair,
   PauseVotes: pair,
-  TimerSeconds: n,
-  Deadline: n,
   Avatars: nums,
   ServerTime: n,
   Delivered: nums,

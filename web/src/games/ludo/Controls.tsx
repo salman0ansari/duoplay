@@ -10,28 +10,9 @@ import { send } from "../../services/session";
 import { buzz, chime } from "../../engine/audio/sound";
 import type { Room } from "../types";
 export const faces = ["", "🐯", "🐼", "🦊", "🐸", "🐱", "🐧", "🦁"];
-export function Clock({ r }: { r: Room }) {
-  const [seconds, set] = useState(0);
-  useEffect(() => {
-    const end =
-      performance.now() +
-      Math.min((r.TimerSeconds || 30) * 1000, r.Deadline - r.ServerTime);
-    const tick = () =>
-      set(Math.max(0, Math.ceil((end - performance.now()) / 1000)));
-    tick();
-    const timer = setInterval(tick, 250);
-    return () => clearInterval(timer);
-  }, [r.Deadline, r.ServerTime]);
-  return (
-    <strong className={"clock" + (seconds <= 5 ? " urgent" : "")}>
-      {seconds}s
-    </strong>
-  );
-}
 export function Pause({ r }: { r: Room }) {
   return (
     <>
-      {!!r.Deadline && <Clock r={r} />}
       <button id="pause" onClick={() => send("pause")}>
         {r.PauseVotes.every(Boolean)
           ? "Resume"

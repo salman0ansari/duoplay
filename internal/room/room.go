@@ -20,10 +20,6 @@ type Room struct {
 	lastPush         [2]time.Time
 	skating, ticking bool
 	PairVotes        [2]bool
-	TimerSeconds     int
-	Deadline         int64
-	Remaining        int64
-	clock            *time.Timer
 	Avatars          [2]int
 	Delivered, Seen  [2]uint64
 	// Serialize one room’s mutations and durable writes; never lock another room.
@@ -72,8 +68,11 @@ func (r *Room) view(i int) any {
 		Word       string
 		Totals     map[string]Record
 		SaveError  bool
-	}{r, r.Private.Hands[i], frames, r.Private.Fleets[i], time.Now().UnixMilli(), i, choices, word, r.totals(), r.Unsaved}
+		// Always zero. Tabs opened before the Ludo clock was removed reject updates without them.
+		TimerSeconds, Deadline int
+	}{r, r.Private.Hands[i], frames, r.Private.Fleets[i], time.Now().UnixMilli(), i, choices, word, r.totals(), r.Unsaved, 0, 0}
 }
+func (r *Room) paused() bool { return r.PauseVotes[0] && r.PauseVotes[1] }
 func (r *Room) emit(event any) {
 	for i, peers := range r.peers {
 		if len(peers) == 0 {

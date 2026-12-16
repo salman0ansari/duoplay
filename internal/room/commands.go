@@ -38,21 +38,7 @@ func (r *Room) handle(i int, c Command) bool {
 		}
 		if was != r.paused() {
 			r.Rev++
-			r.syncClock(false)
 		}
-		r.persist()
-		r.emit(nil)
-	case "timer":
-		if r.Game != "ludo" || i != 0 || len(r.History) > 0 || r.Round != c.Round || r.Die != 0 {
-			return false
-		}
-		switch c.Piece {
-		case -1, 15, 30, 60:
-			r.TimerSeconds = c.Piece
-		default:
-			return false
-		}
-		r.syncClock(true)
 		r.persist()
 		r.emit(nil)
 	case "avatar":
@@ -118,15 +104,11 @@ func (r *Room) handle(i int, c Command) bool {
 		}
 		r.persist()
 	default:
-		before := r.Round
 		if !r.play(i, c) {
 			return false
 		}
 		r.startHockey()
 		r.startArena()
-		if r.Round != before || c.Action == "move" || (c.Action == "roll" && len(r.Legal) == 0) {
-			r.syncClock(true)
-		}
 		r.persist()
 		if r.Table != nil {
 			defer func() { r.Table.Motion = nil }()

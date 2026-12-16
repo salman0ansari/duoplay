@@ -272,14 +272,6 @@
   }
 }
 
-.roomtitle .clock {
-  margin-left: auto;
-  font-size: 16px;
-  font-variant-numeric: tabular-nums;
-}
-.roomtitle .urgent {
-  color: #ffad68;
-}
 .roomtitle #pause {
   border-radius: 20px;
   padding: 8px 14px;
@@ -315,7 +307,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .room:has(.clock, .ludoBoard) .active {
+  .room:has(.ludoBoard) .active {
     animation: turnGlow 1.6s infinite alternate;
   }
 }

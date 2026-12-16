@@ -84,7 +84,6 @@ func Live(w http.ResponseWriter, req *http.Request) {
 		defer r.update.Unlock()
 		delete(r.peers[i], p)
 		r.Online[i] = len(r.peers[i]) > 0
-		r.syncClock(false)
 		r.persist()
 		r.emit(nil)
 	}()
@@ -142,7 +141,6 @@ func (r *Room) dispatch(i int, p *peer, c Command) bool {
 	if len(c.Text) > 1500 && c.Action != "photo" && c.Action != "signal" {
 		return true
 	}
-	r.expire(time.Now().UnixMilli())
 	accepted := r.handle(i, c)
 	if (c.Action == "answer" || c.Action == "guess") && c.RequestID != "" && len(c.RequestID) <= 128 {
 		// Accepted is server acceptance, not a durability guarantee: a failed

@@ -239,7 +239,6 @@ func decodeRoom(path string, data []byte) (*Room, error) {
 			r.Chat[j].ID = uint64(j + 1)
 		}
 	}
-	r.Deadline = 0
 	r.Online = [2]bool{}
 	if err = validateRoom(r); err != nil {
 		return nil, err

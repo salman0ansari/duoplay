@@ -1,0 +1,1 @@
+import{j as e}from"./runtime-f1zYKpMS.js";import{Q as t}from"./Question-D17fjOZc.js";import"./Answer-CAokbtvz.js";import"./index-Cm0emnhD.js";function u(r){return e.jsx(t,{...r,label:r.mine?"Your preference":"Predict your partner"})}export{u as default};

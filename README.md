@@ -34,7 +34,7 @@ Tap the speech bubble to chat. Use the emoji buttons below the Ludo board for qu
 
 - **Chat** shows the local time beside each message. One tick means the server accepted the message, two mean a partner browser acknowledged delivery, and two blue ticks mean the conversation was visible at the latest message. The unread badge counts messages in the retained history.
 - **Reply** by swiping right on a message or using the arrow shown on hover or keyboard focus. Tap the quote to find the original in recent messages.
-- **Ludo** defaults to the Midnight board and a 30-second clock. A turn covers the roll and pawn choice. Expiry passes the turn. Bonus rolls start new turns. Disconnects freeze the clock. Both players must agree to pause and either can resume.
+- **Ludo** defaults to the Midnight board. Turns have no time limit. Both players must agree to pause and either can resume.
 - **Board controls** show numbered destinations, a lightning bolt for captures and a dashed ring on the latest move. Tap a stack to inspect its pawns.
 
 Open **Settings** in the lobby or **How to play → Settings** in a room. Choose a theme and accent, enable game music, toggle celebrations and haptics, or enter fullscreen. Swipe horizontally across the lobby to change categories. Swipe down on a mobile sheet to dismiss it.
@@ -175,7 +175,7 @@ The Playwright suite starts a disposable server on port 8112. It uses two indepe
 | --- | --- |
 | `main.go` | Embed the Vite build and start the HTTP server. |
 | `internal/server` | Serve embedded assets, start HTTP routes and negotiate the optional binary WebSocket protocol. |
-| `internal/room` | Manage seats, clocks, pairing, persistence and the 20 Hz loop. |
+| `internal/room` | Manage seats, pairing, persistence and the 20 Hz loop. |
 | `internal/social` and `internal/storage` | Handle chat, push subscriptions and SQLite storage. |
 | `internal/engine` | Share match types, game interfaces and physics. |
 | `internal/games/<id>` | Own the rules for one game. Register each game in `internal/games/registry.go`. |

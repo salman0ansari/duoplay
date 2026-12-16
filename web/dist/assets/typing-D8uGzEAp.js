@@ -1,1 +1,0 @@
-import{j as e}from"./runtime-f1zYKpMS.js";import{A as n}from"./Answer-0tCnJSsD.js";import"./index-BoGcbfHm.js";function o({r:s,active:t,send:r}){return e.jsxs(e.Fragment,{children:[e.jsxs("small",{children:["Type the exact phrase · ",s.Step+1," / 5"]}),e.jsx("h2",{children:s.Prompt}),e.jsx(n,{disabled:!t,submit:i=>r("answer",0,i)},s.Step)]})}export{o as default};
