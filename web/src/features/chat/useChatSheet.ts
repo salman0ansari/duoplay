@@ -4,6 +4,7 @@ export function useChatSheet(open: boolean, close: () => void) {
   const dialog = useRef<HTMLDialogElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
   const [expanded, expand] = useState(false);
+  const dragged = useRef(false);
   const drag = useRef<{ y: number; height: number } | null>(null);
 
   useLayoutEffect(() => {
@@ -39,22 +40,20 @@ export function useChatSheet(open: boolean, close: () => void) {
     const panel = sheet.current!;
     const resized = panel.offsetHeight;
     panel.style.removeProperty("height");
-    if (e.type === "pointercancel") return;
+    if (e.type === "pointercancel" || Math.abs(delta) < 5) return;
+    dragged.current = true;
     if (matchMedia("(min-width: 701px) and (pointer: fine)").matches) {
-      if (Math.abs(delta) < 5) expand(!expanded);
-      else {
-        expand(false);
-        panel.style.setProperty("--desktop-height", resized + "px");
-      }
+      expand(false);
+      panel.style.setProperty("--desktop-height", resized + "px");
     } else if (delta > 55) {
       if (expanded && delta < 145) expand(false);
       else close();
     } else if (delta < -35) expand(true);
-    else if (Math.abs(delta) < 5) expand(!expanded);
   }
   const handle = {
     onPointerDown(e: PointerEvent<HTMLButtonElement>) {
       if (!e.isPrimary || e.button !== 0) return;
+      dragged.current = false;
       e.currentTarget.setPointerCapture(e.pointerId);
       drag.current = { y: e.clientY, height: sheet.current!.offsetHeight };
     },
@@ -66,7 +65,8 @@ export function useChatSheet(open: boolean, close: () => void) {
     onPointerUp: finish,
     onPointerCancel: finish,
     onClick(e: React.MouseEvent) {
-      if (!e.detail) expand(!expanded);
+      // Resize on click, after touch hit testing has finished.
+      if (!e.detail || !dragged.current) expand(!expanded);
     },
   };
   return { dialog, sheet, expanded, expand, handle };

@@ -24,6 +24,7 @@ html:has(#chatLayer[open]) {
 }
 #chatLayer::backdrop {
   background: #08071b66;
+  backdrop-filter: none;
 }
 #chat {
   --surface: #1d1b32;

@@ -51,6 +51,7 @@ export function Chat({ r, turn }: { r: Room; turn?: string }) {
   const [menu, setMenu] = useState<"reactions" | "pairing" | null>(null);
   const typing = useSession((s) => s.typing),
     reaction = useSession((s) => s.reaction);
+  const backdropPress = useRef(false);
   const input = useRef<HTMLTextAreaElement>(null),
     idle = useRef(0);
   const { dialog, sheet, expanded, expand, handle } = useChatSheet(open, close);
@@ -129,8 +130,11 @@ export function Chat({ r, turn }: { r: Room; turn?: string }) {
         id="chatLayer"
         aria-label="Room chat"
         onCancel={close}
+        onPointerDown={(e) => {
+          backdropPress.current = e.target === e.currentTarget;
+        }}
         onClick={(e) => {
-          if (e.target === e.currentTarget) close();
+          if (backdropPress.current && e.target === e.currentTarget) close();
           else if (!(e.target as Element).closest("[data-menu]")) setMenu(null);
         }}
       >
