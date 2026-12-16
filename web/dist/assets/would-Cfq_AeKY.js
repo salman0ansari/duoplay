@@ -1,0 +1,1 @@
+import{j as t}from"./runtime-BWhFQKn8.js";import{Q as r}from"./Question-6q9hwbKB.js";import"./Answer-C1HP9Xf7.js";import"./index-1lHr0osX.js";function s(o){return t.jsx(r,{...o,label:"Would You Rather"})}export{s as default};

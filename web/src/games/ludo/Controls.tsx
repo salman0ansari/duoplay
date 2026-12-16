@@ -141,7 +141,7 @@ function Cube({ r, board }: CubeProps) {
           "deg) rotateY(" +
           360 * u +
           "deg) scale(" +
-          (1 + h * 0.8) +
+          (1 + h * 0.3) +
           ")",
       };
     });
