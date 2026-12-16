@@ -1,1 +1,0 @@
-(function(){"use strict";self.onmessage=({data:s})=>{const r=t=>Math.floor(t/27)*3+Math.floor(t%9/3);self.postMessage(s.map((t,o)=>{if(t)return[];const f=new Set(s.filter((a,e)=>e%9===o%9||Math.floor(e/9)===Math.floor(o/9)||r(e)===r(o)));return[1,2,3,4,5,6,7,8,9].filter(a=>!f.has(a))}))}})();

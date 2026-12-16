@@ -1,1 +1,0 @@
-import{j as t}from"./runtime-BWhFQKn8.js";import{F as d}from"./Field-D8qjcCSx.js";function m(e){return t.jsx(d,{...e,player:(o,a)=>(a?[90,42]:[10,58]).map(r=>t.jsxs("g",{children:[t.jsx("path",{d:"M"+r+" 0v100",stroke:"#ddd",strokeWidth:1.4}),[-28,0,28].map(s=>t.jsx("rect",{x:r-2.5,y:o.Y+s-6,width:5,height:12,rx:2},s))]},r))})}export{m as default};

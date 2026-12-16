@@ -109,7 +109,7 @@ Outside Ludo, **Stats** shows wins and draws across completed games for your two
 
 ## Build
 
-Go 1.27.5+ can build directly from a fresh checkout. The repository includes the production React bundle in `web/dist` so Noust can embed the frontend with its standard Go builder. Only the resulting binary is needed on the server.
+The server binary embeds the React app from `web/dist`, which is built and not committed. In Noust, open **Code and build** and set the build command to `bash scripts/build.sh`. The script needs Go 1.27.5+. It downloads pinned versions of Node.js and Bun, builds the frontend, then writes `bin/play-hisalman-in`. Only that binary is needed on the server.
 
 ```sh
 go build -trimpath -buildvcs=false -o duoplay .
@@ -154,7 +154,7 @@ For other proxies, preserve the original Host header and enable WebSocket upgrad
 
 ## Development
 
-For frontend changes, install Node.js 22.12+ and Bun. Run `make web` and commit the regenerated `web/dist` alongside your source changes. CI checks the bundle against a fresh Vite build.
+For frontend changes, install Node.js 22.12+ and Bun. Run `make build` to build the frontend and the server together. Go cannot compile the server until `web/dist` exists. CI builds with `scripts/build.sh` and runs the browser tests against the result.
 
 Run the binary on port 8080 and use `cd web && bun run dev` for Vite with live updates. It proxies the room endpoints to Go. Use `make build` to refresh the embedded client.
 

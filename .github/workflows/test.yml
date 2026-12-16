@@ -31,10 +31,10 @@ jobs:
             ~/go/pkg/mod
           key: go-${{ runner.os }}-${{ hashFiles('go.mod', 'go.sum') }}
           restore-keys: go-${{ runner.os }}-
-      - name: Verify the Go-only Noust build from a fresh checkout
-        run: go build -trimpath -buildvcs=false -o bin/play-hisalman-in .
+      # Same flags as scripts/build.sh, so e2e reuses the cached packages.
+      - run: go build -trimpath -buildvcs=false ./internal/...
       - run: make test-go
-      - run: go vet ./...
+      - run: go vet ./internal/...
 
   web:
     runs-on: ubuntu-latest
@@ -50,17 +50,11 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.5
-      - run: make web
-      - name: Check that the committed browser bundle is current
-        run: |
-          if [ -n "$(git status --porcelain --untracked-files=all -- web/dist)" ]; then
-            echo "::error::Run make web and commit the updated web/dist directory."
-            git status --short -- web/dist
-            exit 1
-          fi
+      - working-directory: web
+        run: bun install --frozen-lockfile
       - run: make test-web
 
-  # Serves the committed web/dist; the web job proves that it matches the source.
+  # Tests the binary that Noust builds, using the same script.
   e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -86,10 +80,10 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.5
-      # Same flags as the go job's build, so its cached packages are reused.
-      - run: go build -trimpath -buildvcs=false -o duoplay .
-      - working-directory: web
-        run: bun install --frozen-lockfile
+      - name: Build as Noust does
+        run: |
+          bash scripts/build.sh
+          mv bin/play-hisalman-in duoplay
       # ubuntu-latest already has Chromium's system libraries, so no --with-deps.
       - working-directory: web
         run: bunx playwright install --only-shell chromium

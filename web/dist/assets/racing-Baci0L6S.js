@@ -1,2 +1,0 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/renderer-Zf-J_YE_.js","assets/runtime-BWhFQKn8.js","assets/Arena-DyBH2Bwy.js"])))=>i.map(i=>d[i]);
-import{j as n,_ as e}from"./runtime-BWhFQKn8.js";import{A as o}from"./Arena-DyBH2Bwy.js";const s=async(...t)=>(await e(async()=>{const{start:a}=await import("./renderer-Zf-J_YE_.js").then(r=>r.at);return{start:a}},__vite__mapDeps([0,1,2]))).start(...t);function c(t){return n.jsx(o,{...t,controls:[["Left",0],["Middle",1],["Right",2]],engine:s})}export{c as default};
