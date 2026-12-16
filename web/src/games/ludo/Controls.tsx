@@ -8,6 +8,7 @@ import {
 import { useSession } from "../../stores/session";
 import { send } from "../../services/session";
 import { buzz, chime } from "../../engine/audio/sound";
+import { stepTime, captureTime } from "./geometry";
 import type { Room } from "../types";
 const rollTime = 780;
 const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -26,7 +27,7 @@ export function Pause({ r }: { r: Room }) {
     </>
   );
 }
-// How long the newest roll takes to land.
+// How long the newest roll, capture or homecoming takes to land.
 function playing(r: Room, prev?: Room | null) {
   if (
     r.Game !== "ludo" ||
@@ -35,11 +36,13 @@ function playing(r: Room, prev?: Room | null) {
     still()
   )
     return 0;
-  const { Pawn } = r.History.at(-1)!;
+  const { Pawn, Player, Die, Note } = r.History.at(-1)!;
   if (Pawn === -1) return rollTime;
-  return 0;
+  if (!Note) return 0;
+  const steps = prev.Pieces[Player][Pawn] < 0 ? 1 : Die;
+  return steps * stepTime + (Note === "Captured!" ? captureTime : 0);
 }
-// Keep the previous turn on screen until the newest roll has landed.
+// Keep the previous turn on screen until that has landed, and hold back a win.
 export function useSettled(r?: Room | null) {
   const prev = useSession((s) => s.prev),
     [done, settle] = useState(""),
@@ -53,7 +56,16 @@ export function useSettled(r?: Room | null) {
   }, [key, wait, busy]);
   return {
     busy,
-    room: r && busy ? { ...r, Turn: r.History.at(-1)!.Player, Legal: [] } : r,
+    room:
+      r && busy
+        ? {
+            ...r,
+            Turn: r.History.at(-1)!.Player,
+            Legal: [],
+            Winner: -1,
+            Score: r.Score.map((v, i) => (i === r.Winner ? v - 1 : v)),
+          }
+        : r,
   };
 }
 function play(tones: number[], pattern: number | number[]) {

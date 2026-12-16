@@ -1,3 +1,5 @@
+export const stepTime = 145,
+  captureTime = 340;
 export const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 export function rotate(x: number, y: number, q: number) {
   while (q-- > 0) [x, y] = [14 - y, x];

@@ -2,7 +2,13 @@ import { useLayoutEffect, useRef, useState, Fragment } from "react";
 import { motion } from "framer-motion";
 import { useSession } from "../../stores/session";
 import type { Props } from "../../games/types";
-import { range, pos, square } from "../../games/ludo/geometry";
+import {
+  range,
+  pos,
+  square,
+  stepTime,
+  captureTime,
+} from "../../games/ludo/geometry";
 type Token = { p: number; i: number; v: number; xy: number[] };
 function Pawn({
   r,
@@ -59,7 +65,7 @@ function Pawn({
     }
     if (path.at(-1) !== v) path.push(v);
     if (count === 4 && v >= 0) {
-      if (v === 56) burst(7, 7, 145 * (path.length - 1), 36);
+      if (v === 56) burst(7, 7, stepTime * (path.length - 1), 36);
       const frames: Keyframe[] = [];
       path.forEach((t, k) => {
         const [x, y] = point(p, t, i);
@@ -83,13 +89,13 @@ function Pawn({
       if (capture)
         frames.forEach((f, i) => (f.offset = (i / (frames.length - 1)) ** 1.5));
       b.animate(frames, {
-        duration: 145 * (path.length - 1) + (capture ? 340 : 0),
+        duration: stepTime * (path.length - 1) + (capture ? captureTime : 0),
       });
       return;
     }
     if (count === 4 && v < 0) {
       const [x, y] = point(p, before, i);
-      const delay = r.Die * 145 + 340;
+      const delay = r.Die * stepTime + captureTime;
       burst(x, y, delay, 10);
       pin.current!.animate(
         [
